@@ -1,5 +1,6 @@
 import { BLOCK_LINE } from '../../../lib/blocks.mjs';
 import { plainOf } from '../../../lib/changeTo.mjs';
+import { eyebrowText } from '../../../lib/eyebrow.mjs';
 import { MARKER_TAG } from '../../../lib/section-marker.mjs';
 import { choose, type Picture } from '../../ask';
 import { t } from '../../i18n';
@@ -12,7 +13,13 @@ type Choose = Parameters<typeof mergeEdits>[2];
 type Shown = { text: string; image?: Picture };
 
 const inParagraphs = (text: string) => text.replace(/\n+/g, '\n\n');
-const sourceOf = (parts: string[]) => inParagraphs(parts.join('\n').replace(BLOCK_LINE, t.app.block));
+const sourceOf = (parts: string[]) =>
+  inParagraphs(
+    parts
+      .map((part) => eyebrowText(part) ?? part)
+      .join('\n')
+      .replace(BLOCK_LINE, t.app.block),
+  );
 const HIDDEN = new RegExp(`${MARKER_TAG}|^#+ |&#x20;`, 'gm');
 const plain = (source: string) => inParagraphs(plainOf(source.replace(HIDDEN, '')));
 

@@ -160,16 +160,16 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
     return parts.map((part, at) => ({ ...part, words: wordsOf(part), after: parts[at - 1]?.source }));
   });
   const [was, own, other] = [placed[0], changesIn(placed[0], placed[1]), changesIn(placed[0], placed[2])];
+  const isGone = (from, to) => [own, other].some(({ now }) => !now.slice(from, to).flat().length);
   let title;
   const kept = [];
   for (let at = 0; at < was.length; at++) {
     let end = at + 1;
-    while (own.joined.has(end) || other.joined.has(end)) end++;
+    while (own.joined.has(end) || other.joined.has(end) || (isLead(was[end - 1]) && end < was.length && isGone(at, end + 1))) end++;
     const withLeads = ({ now, leads }) => now.slice(at, end).flatMap((parts, i) => [...leads[at + i].splice(0), ...parts]);
-    const isGone = [own, other].some(({ now }) => !now.slice(at, end).flat().length);
     const versions = [
       was.slice(at, end),
-      ...[own, other].map((version) => (isGone ? withLeads(version) : version.now.slice(at, end).flat())),
+      ...[own, other].map((version) => (isGone(at, end) ? withLeads(version) : version.now.slice(at, end).flat())),
     ];
     const sources = versions.map(sourcesOf);
     const side = await sideOf('text', ...sources);

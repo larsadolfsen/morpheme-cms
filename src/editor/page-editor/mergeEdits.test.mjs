@@ -70,6 +70,10 @@ test('a marker or a label on a section the other one deleted is asked about, and
   const asked = [[[], ['<!-- s -->', '## B']]];
   assert.deepEqual(await mergeText(...both, 'mine'), { text: 'a\n\n## C', asked });
   assert.deepEqual(await mergeText(...both, 'theirs'), { text: both[2], asked });
+  const changed = ['a\n\n<!-- s -->\n\n## B\n\n## C', 'a\n\n## C', 'a\n\n<!-- t -->\n\n## B\n\n## C'];
+  assert.deepEqual(await mergeText(...changed, 'theirs'), { text: changed[2], asked: [[[], ['<!-- t -->', '## B']]] });
+  const renamed = ['<!-- s -->\n\n## B', '<!-- s -->\n\n## New', '<!-- t -->\n\n## B'];
+  assert.deepEqual(await mergeText(...renamed), { text: '<!-- t -->\n\n## New', asked: [] });
 });
 
 test('a paragraph one of them split or joined is asked about whole, so no piece of it comes twice', async () => {
