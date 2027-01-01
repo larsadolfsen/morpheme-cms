@@ -52,7 +52,8 @@ An app places this block in a [template](../../../apps/templates.md), in `templa
             "name": "Baked every morning",
             "description": "We start at four, so the bread is warm when you come in.",
             "image": {
-              "@id": "m3q7z"
+              "@id": "m3q7z",
+              "description": "Six loaves cooling on a wooden shelf"
             },
             "potentialAction": [
               {

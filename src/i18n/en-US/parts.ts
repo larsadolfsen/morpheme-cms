@@ -475,6 +475,7 @@ export const parts = {
         icon: 'With icon, list, and divider',
         container: 'Only the box',
         fullScreen: 'Full screen, a basic dialog from 600 dp',
+        fullScreenBottom: 'Full screen, a basic dialog from 600 dp, buttons at the bottom',
       },
       sheetKinds: {
         modal: 'Modal, a dialog on a computer',
@@ -502,6 +503,7 @@ export const parts = {
       cancel: 'Cancel',
       accept: 'Accept',
       openFullScreen: 'Open the full-screen dialog',
+      openButtonsAtBottom: 'Open it with buttons at the bottom',
       save: 'Save',
       fullScreenHeading: 'New event',
       page: 'The page behind the sheet can still be used.',

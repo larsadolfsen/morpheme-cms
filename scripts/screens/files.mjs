@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
-import { equalPanes, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
+import { equalPanes, panesOf, menuOverPanes } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
@@ -384,24 +384,38 @@ async function checkMessageOverToolbar() {
 }
 
 async function checkLibraryAlt() {
-  const label = 'library alt text';
-  const page = await browser.newPage({ locale: 'en-US' });
+  const label = 'standard alt text';
+  const standard = 'The Andromeda galaxy among thousands of stars';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  if (!(await onTestPage(page, label))) return page.close();
-  const card = await page
-    .locator(
-      '.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img[src$="andromeda.webp"]',
-    )
-    .first()
-    .getAttribute('alt');
-  if (card !== 'The Andromeda galaxy among thousands of stars')
-    problems.push(`${label}: the Cards image has alt "${card}", expected the Library's text for it`);
-  const about = await page.goto(new URL('/about/', site).href).catch(() => null);
-  if (about && about.status() < 400) {
-    const own = await page.locator('img[src$="earth-from-space.webp"]').first().getAttribute('alt');
-    if (own !== 'The Earth seen from space, with clouds over the ocean')
-      problems.push(`${label}: an image with a text of its own has alt "${own}"`);
-  }
+  await openEditor(page, site);
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const choose = async (button) => {
+    await button.click();
+    await picker.getByRole('button', { name: /andromeda\.webp/ }).click();
+    await picker.waitFor({ state: 'detached' });
+  };
+  const copied = async (place, field) => {
+    await field.waitFor();
+    const text = await field.inputValue();
+    if (text !== standard) problems.push(`${label}: an image chosen for ${place} gets the alt text "${text}"`);
+  };
+  await page.evaluate(() => (location.hash = '#new/testimonials'));
+  const form = page.locator('main');
+  await choose(form.getByRole('button', { name: /image/i }).first());
+  await copied('a testimonial', form.getByLabel('Alt text'));
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.locator('dialog[open]').getByRole('button', { name: 'Discard', exact: true }).click();
+  const text = page.locator('main .ProseMirror').first();
+  await text.click();
+  await page.keyboard.type('# Space');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('## Stars');
+  await page.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.getByText('Section settings', { exact: true }).first().click();
+  const section = page.locator('.mo-editor-side-sheet:not([hidden])');
+  await choose(section.getByRole('button', { name: /image/i }).first());
+  await copied('a section', section.getByLabel('Alt text'));
   await page.close();
 }
 

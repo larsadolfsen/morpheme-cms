@@ -42,7 +42,7 @@ A quote is a `Review`, as JSON in the `data` column of its row:
   "author": { "@type": "Person", "name": "Maya, bakery owner" },
   "disambiguatingDescription": "A customer since 2024",
   "reviewBody": "I update the menu from my phone before we open.\n\nIt takes two minutes.",
-  "image": { "@id": "m3q7z" },
+  "image": { "@id": "m3q7z", "description": "Maya behind the bakery counter" },
   "keywords": ["editing"],
   "position": 1
 }

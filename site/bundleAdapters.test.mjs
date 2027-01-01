@@ -99,18 +99,14 @@ test('the Worker reads the picture data from the build; the pages made at build 
   assert.equal(await resolution(node, './imageData.mjs'), file);
   assert.equal(await resolution(node, './imageData.mjs', { environment: 'prerender' }), null);
 
-  mkdirSync(join(site, 'src/data/files'), { recursive: true });
+  mkdirSync(join(site, 'src/data'), { recursive: true });
   mkdirSync(join(site, 'src/site'), { recursive: true });
   writeFileSync(join(site, 'src/site/config.ts'), 'export const config = {};');
   writeFileSync(join(site, 'src/data/image-manifest.json'), JSON.stringify({ '/a.jpg': { width: 4, height: 3, variants: [] } }));
-  writeFileSync(join(site, 'src/data/files/a.json'), '{"src":"/a.jpg"}');
-  writeFileSync(join(site, 'src/data/files/note.txt'), 'not a record');
   const plugin = themePlugin();
   const module = await plugin.load.call({}, '\0virtual:image-data', {});
   assert.deepEqual(JSON.parse(module.replace(/^export default |;$/g, '')), {
-    manifest: { '/a.jpg': { width: 4, height: 3, variants: [] } },
-    folder: 'src/data/files',
-    files: [{ path: 'src/data/files/a.json', oid: '', text: '{"src":"/a.jpg"}' }],
+    '/a.jpg': { width: 4, height: 3, variants: [] },
   });
 });
 

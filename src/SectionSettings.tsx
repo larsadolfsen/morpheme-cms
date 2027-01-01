@@ -7,7 +7,14 @@ import { materialIcon } from './icon';
 export type SectionValues = { color: string; image: string; alt: string; width: string };
 
 const IMAGE: Field = { name: 'image', label: t.text.sectionImage, type: 'image' };
-const ALT: Field = { name: 'alt', label: t.text.sectionImageAlt, type: 'string', hint: t.text.sectionImageAltHint, libraryText: 'image' };
+const ALT: Field = {
+  name: 'alt',
+  label: t.text.sectionImageAlt,
+  type: 'string',
+  hint: t.text.sectionImageAltHint,
+  libraryText: 'image',
+  only: { field: 'image', is: [''], not: true },
+};
 const COLOR: Field = {
   name: 'color',
   label: t.text.sectionColor,
@@ -42,7 +49,7 @@ export default function SectionSettings({
 }) {
   return (
     <FieldList
-      fields={[COLOR, ...(image ? (values.image ? [IMAGE, ALT] : [IMAGE]) : []), ...(width ? [WIDTH] : [])]}
+      fields={[COLOR, ...(image ? [IMAGE, ALT] : []), ...(width ? [WIDTH] : [])]}
       value={values}
       onChange={(next) => {
         const v = next as SectionValues;

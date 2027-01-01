@@ -1,0 +1,6 @@
+{
+  "id": "alt-text-copied",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Choosing an image copies its standard alt text into the page, and changing the standard text later never changes a page you already have"
+}

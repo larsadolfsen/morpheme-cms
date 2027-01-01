@@ -19,7 +19,8 @@
       "name": "See it for yourself",
       "description": "Set up a site in an afternoon and make your first change from your phone tonight.",
       "image": {
-        "@id": "pi7qd"
+        "@id": "pi7qd",
+        "description": "The Morpheme editor open on a phone"
       },
       "potentialAction": [
         {

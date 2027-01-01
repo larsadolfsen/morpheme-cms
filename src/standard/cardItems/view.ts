@@ -1,8 +1,8 @@
 import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
 import type { BlockData } from '../../blocks';
+import { altAt } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 import type { Image } from '../view';
 import { buttonViewOf, type Button, type ButtonView } from '../../buttons';
@@ -77,7 +77,8 @@ export type LinkCardProps = {
 
 function imageOfCard(card: LinkCardProps, ratio: string, image: (src: string) => Image) {
   const { src, crop } = cutOf(card.image!, ratio);
-  return { ...image(src), ...(card.alt?.trim() ? { alt: card.alt.trim() } : {}), ...(crop ? { crop } : {}) };
+  const alt = altAt(card.image!, card.alt);
+  return { ...image(src), ...(alt ? { alt } : {}), ...(crop ? { crop } : {}) };
 }
 
 export const cardsOf = (
@@ -126,7 +127,7 @@ export const cardsOf = (
 
 export const shownCards = (items: LinkCardProps[], data: BlockData, mediaFor: (card: LinkCardProps) => CardMedia, ratio: string) =>
   cardsOf(items, mediaFor, ratio, {
-    image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
+    image: (src) => ({ src: shownAt(src) }),
     video: (url, title) => videoViewOf({ url, title }, data),
     buttons: (card) => (card.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });

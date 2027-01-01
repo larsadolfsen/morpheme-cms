@@ -229,7 +229,11 @@ Group related ideas with an icon, a photo or just text, each linking to a page i
         "name": "With a photo",
         "disambiguatingDescription": "Media Image",
         "description": "A photo fills the top of the card, here on the secondary container.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -241,7 +245,11 @@ Group related ideas with an icon, a photo or just text, each linking to a page i
         "name": "Cropped to fit",
         "description": "Every photo is cropped to the same shape, so the cards stay aligned. This card opens a page that shows the same photo first, so the photo grows into it.",
         "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     }
   ],
@@ -2098,7 +2106,11 @@ In a narrow window the media is above the text.
         "@type": "Thing",
         "name": "Beside the text",
         "description": "The photo fills the left side of the card, from edge to edge.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -2110,7 +2122,11 @@ In a narrow window the media is above the text.
         "name": "The whole card is a link",
         "description": "This card opens a page. Its text is longer than the text of the card before it, and the photo is as high as the card.",
         "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp#format=3:2&crop=20,10,60,60"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp#format=3:2&crop=20,10,60,60",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     }
   ],
@@ -2172,7 +2188,11 @@ In a narrow window the media is above the text.
         "@type": "Thing",
         "name": "Moves with the window",
         "description": "The photo is beside the text from 840 pixels, and above it from 1200 pixels.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     }
   ],
