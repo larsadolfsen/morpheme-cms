@@ -1958,6 +1958,19 @@ async function checkEditorPageBlocks(width) {
   if (sent.length !== 1 || !saved.text.includes(`::block{#browse}\n\n::block{#${sent[0]}}`))
     problems.push(`${label}: a save sends the blocks ${sent.join(', ') || '(none)'} for a duplicated one`);
   await undo.click();
+  await page.getByRole('button', { name: 'Insert', exact: true }).click();
+  await page.locator('dialog[open] .mo-list__item-headline:visible', { hasText: /^Search$/ }).click();
+  const form = page.locator('dialog[open], .mo-editor-side-sheet').last();
+  await form.getByRole('textbox', { name: /^Hint text/ }).fill('Search the photos');
+  await form.getByRole('button', { name: 'Insert', exact: true }).click();
+  await expectBlocks(4, 'Insert');
+  const inserted = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');
+  await page.keyboard.press('ControlOrMeta+s');
+  const { page: withSearch, rows: added } = (await inserted).postDataJSON();
+  const search = added.find((row) => row.name === 'Search the photos');
+  if (!search || !withSearch.text.endsWith(`::block{#cards}\n\n::block{#${search['@id']}}`))
+    problems.push(`${label}: a save sends ${JSON.stringify(added)} for an inserted block, in the text ${withSearch.text}`);
+  await undo.click();
   await page.getByRole('tab', { name: 'Published', exact: true }).click();
   const website = page.locator('iframe').last().contentFrame();
   await website.locator('[data-carousel-show-all]').first().waitFor();

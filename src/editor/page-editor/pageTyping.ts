@@ -60,6 +60,10 @@ export type Typing = {
   move: (by: -1 | 1) => void;
   /** Puts a copy of the selected block right after it. */
   duplicate: () => Promise<void>;
+  /** Puts a new block after the selected ones, else after the part with the caret, else last. Without it the page has no place for one. */
+  insert?: (block: Record<string, any>) => Promise<void>;
+  /** The types of the page's blocks. */
+  types: () => string[];
   /** Takes the selected blocks out of the page, except those it needs. */
   remove: () => void;
   /** The element over the page that the blocks' checkboxes are drawn in. */
@@ -400,6 +404,20 @@ export async function startTyping(
     make(text.remove(docs(), removed), removed);
     announce(removed.length === 1 ? t.text.blockRemoved(nameOf(removed[0])) : t.text.blocksRemoved(removed.length));
   };
+  /** Puts the last of these new rows after the blocks `ids`, and selects it. */
+  const put = async (made: Record<string, any>[], ids: () => string[]) => {
+    const id: string = made.at(-1)!['@id'];
+    made.forEach((row) => rows.set(row['@id'], row));
+    kinds.set(id, kindOf(id));
+    await drawPart(`::block{#${id}}`);
+    if (isOff()) return;
+    const caret = active && { mark: regions[views.indexOf(active)].mark, pos: active.state.selection.head };
+    const plan = text.insert(docs(), id, ids(), caret ?? undefined);
+    make(plan, [id]);
+    select([id]);
+    const all = onPage();
+    announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === id) + 1, all.length));
+  };
   const duplicate = async () => {
     const [id] = chosen;
     const [, ...made] = withOwnBlocks([{ text: `::block{#${id}}`, creativeWorkStatus: page.creativeWorkStatus }], {
@@ -407,15 +425,7 @@ export async function startTyping(
       rowOf: (each) => rows.get(each),
       newId: () => crypto.randomUUID(),
     });
-    const copyId: string = made.at(-1)!['@id'];
-    made.forEach((row) => rows.set(row['@id'], row));
-    kinds.set(copyId, kinds.get(id)!);
-    await drawPart(`::block{#${copyId}}`);
-    if (isOff() || !onPage().some((block) => block.id === id)) return;
-    chosen = [copyId];
-    make(text.duplicate(docs(), id, copyId), chosen);
-    const all = onPage();
-    announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === copyId) + 1, all.length));
+    await put(made, () => [id]);
   };
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {
@@ -518,6 +528,8 @@ export async function startTyping(
     select,
     move,
     duplicate,
+    insert: regions.length ? (block) => put([block], () => chosen) : undefined,
+    types: () => onPage().flatMap(({ type }) => type ?? []),
     remove,
     layer,
     destroy: () => {

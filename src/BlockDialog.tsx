@@ -181,7 +181,7 @@ export function useBlockDialog(
   list: SiteBlock[] = siteBlocks,
   data: BlockData,
   template?: Template,
-  { crop = true, copy, back }: { crop?: boolean; copy?: string; back?: string } = {},
+  { crop = true, copy, back, allFields }: { crop?: boolean; copy?: string; back?: string; allFields?: boolean } = {},
 ): [BlockAsk, ReactElement] {
   const blockOf = (type: string) => (type === IMAGE ? image : type === HTML ? htmlBlock : list.find((b) => b.type === type));
   const dialog = useRef<HTMLDialogElement>(null);
@@ -362,7 +362,7 @@ export function useBlockDialog(
 
   const settingsFields = (b: NonNullable<typeof block>) => {
     const inline = b.inline;
-    if (!typedInPlace(b) || !inline?.blockSettings) return b.fields;
+    if (allFields || !typedInPlace(b) || !inline?.blockSettings) return b.fields;
     if (inline.single) return b.fields.filter((f) => !inline.fields.includes(f.name));
     const own = new Set([
       ...inline.fields,
@@ -466,7 +466,7 @@ export function useBlockDialog(
   function pick(type: string) {
     const fields = blockOf(type)!.fields;
     if (!fields.length) return done({ type, props: {} });
-    if (typedInPlace(blockOf(type))) return done({ type, props: newValue(fields) });
+    if (!allFields && typedInPlace(blockOf(type))) return done({ type, props: newValue(fields) });
     if (open?.step === 'choose' && open.live && liveSheet('fields', atLeastNow('medium')))
       return done({ type, props: newValue(fields), open: true });
     shown.current = asWritten(type, newValue(fields));

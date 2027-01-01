@@ -87,7 +87,7 @@ const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
 export async function inline(src: string) {
   const here = shownAt(src);
-  if (here === src) return src;
+  if (!here.startsWith('blob:')) return here;
   const blob = await (await fetch(here)).blob();
   return new Promise<string>((done) => {
     const reader = new FileReader();
