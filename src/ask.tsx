@@ -11,9 +11,10 @@ import { Group, SupportingText } from './ui';
 import { t } from './i18n';
 
 type Choice = { value: string; label: string };
+type Shown = { src: string; crop?: Crop };
 type Question = {
   title?: string;
-  notes?: { title: string; text?: string; image?: { src: string; crop?: Crop }; rows?: ReactNode }[];
+  notes?: { title: string; text?: string; image?: Shown; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
   input?: { label: string; value: string; hint?: string; pages?: PageGroup[]; options?: Choice[] };
@@ -54,6 +55,20 @@ export const closeChanged = () =>
     ],
     confirmLast: true,
   }).then((a) => (a?.choice ?? null) as 'keep' | 'discard' | null);
+
+function Picture({ src, crop }: Shown) {
+  const [size, setSize] = useState<{ width: number; height: number }>();
+  return (
+    <SiteImage
+      image={{ src: safeImageSrc(src) ?? '', ...size }}
+      crop={crop}
+      alt=""
+      ratio="16 / 9"
+      loading="eager"
+      onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height } }) => setSize({ width, height })}
+    />
+  );
+}
 
 export function Ask() {
   const [question, setQuestion] = useState<Question | null>(null);
@@ -143,15 +158,7 @@ export function Ask() {
                   </Group>
                 ) : (
                   <Group key={n.title} title={n.title} text>
-                    {n.image && (
-                      <SiteImage
-                        image={{ src: safeImageSrc(n.image.src) ?? '' }}
-                        crop={n.image.crop}
-                        alt=""
-                        ratio="16 / 9"
-                        loading="eager"
-                      />
-                    )}
+                    {n.image && <Picture {...n.image} />}
                     {n.text?.split(/\n\s*\n/).map((p, i) => (
                       <SupportingText key={i} medium>
                         {p}

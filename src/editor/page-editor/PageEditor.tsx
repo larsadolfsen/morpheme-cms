@@ -153,8 +153,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     setTyped(now);
   };
   const { pickImage, picker, keepPicked } = useImagePick(env);
+  const page = opened?.page;
   const open = async (from: Typed | null = null) => {
-    const found = await openPage(url);
+    const found = await openPage(page ? { id: page['@id'] } : { url });
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
@@ -165,7 +166,6 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useEffect(() => {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
-  const page = opened?.page;
   const { byId } = drawing;
   const data = useMemo(() => page && blockData(page, env), [page, env]);
   useEffect(() => {
@@ -226,8 +226,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     try {
       const mine = editsOf(nowTyped.current!);
       await keepImages(mine);
-      const found = await openPage(url);
-      if (found.page?.['@id'] !== before['@id']) throw new Error(t.preview.notHere);
+      const found = await openPage({ id: before['@id'] });
+      if (!found.page) throw new Error(t.preview.notHere);
       const theirs = found.page!;
       const rows = new Map([...byId, ...rowsById(found)]);
       const lookOf = (use: Record<string, any> | undefined) => {

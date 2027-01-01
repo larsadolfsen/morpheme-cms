@@ -23,7 +23,8 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 const { EditorState } = await import('@milkdown/kit/prose/state');
 const { eyebrowHtml } = await import('../../../lib/eyebrow.mjs');
 const { markdownNow } = await import('../../../lib/markdown.ts');
-const { pageText, textEditor } = await import('./pageText.mjs');
+const { pageText, textEditor, unitsOf } = await import('./pageText.mjs');
+const { mergeEdits } = await import('./mergeEdits.mjs');
 const editor = await textEditor().create();
 
 const isPlaced = (id) => /^b\d$/.test(id);
@@ -188,4 +189,11 @@ test('each text in the demo is saved exactly as it was', async () => {
         name,
       );
     }
+});
+
+test('two people can change a page where an aligned list follows another list', async () => {
+  const text = 'a\n\n- one\n\n<div data-align="center"></div>\n\n- two\n\nb';
+  const versions = { before: { text }, mine: { text: text.replace('a', 'A') }, theirs: { text: text.replace(/b$/, 'B') } };
+  const merged = await mergeEdits(versions, (each) => unitsOf(each, () => true), assert.fail);
+  assert.deepEqual(merged?.text?.match(/^A|one|two|B$/g), ['A', 'one', 'two', 'B']);
 });

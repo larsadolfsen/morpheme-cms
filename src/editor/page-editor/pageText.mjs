@@ -113,7 +113,7 @@ const isHeading = (part) => part?.level === 1 || part?.level === 2;
 
 const BULLETS = /^( {0,3})([-*+])(?=\s|$)/gm;
 const NUMBERS = /^( {0,3}\d+)([.)])(?=\s|$)/gm;
-const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/)[1];
+const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/m)[1];
 /** A list with another sign than the lists beside it, which Markdown would read as one list with it. */
 export function apartFrom(beside, list) {
   const signs = beside.map(signOf);

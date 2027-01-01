@@ -6,7 +6,7 @@ const partsOf = (text) =>
   [...text.trimEnd().matchAll(/(\n*)([^\n]+)/g)].map(([, gap, source]) => ({
     gap,
     source,
-    level: source.startsWith('# ') ? 1 : 0,
+    level: source.startsWith('# ') ? 1 : source.startsWith('## ') ? 2 : 0,
     isList: source.startsWith('- '),
   }));
 
@@ -39,6 +39,11 @@ test('what two people changed in different parts is kept, with each block either
     ['a', 'a\n\nmine', 'a\n\ntheirs', 'a\n\ntheirs\n\nmine'],
     ['a\n\nb\n\nc\n\nd', 'b\n\nc\n\nd\n\na', 'b\n\nc\n\na\n\nd', 'b\n\nc\n\na\n\nd'],
     ['a', 'a\n\n- mine', 'a\n\n- theirs', 'a\n\n- theirs\n\n* mine'],
+    ['a one two\n\nb\n\nc', 'b\n\nc\n\na one two', 'a one three\n\nb\n\nc', 'b\n\nc\n\na one three'],
+    ['a one two\n\nb\n\nc', 'a one three\n\nb\n\nc', 'b\n\nc\n\na one two', 'b\n\nc\n\na one three'],
+    ['a\n\nb\n\nc', 'c\n\nb\n\na', 'A\n\nb\n\nc', 'c\n\nb\n\nA'],
+    ['hello\n\nb\n\nc', 'hello\n\nb\n\nc\n\nb', 'b\n\nhello\n\nb\n\nc', 'b\n\nhello\n\nb\n\nc\n\nb'],
+    ['## One\n\na', '## One\n\na\n\nmine', '## One\n\na\n\n## New\n\nx', '## One\n\na\n\nmine\n\n## New\n\nx'],
   ])
     assert.deepEqual(await mergeText(before, mine, theirs), { text: merged, asked: [] });
 });
@@ -50,6 +55,18 @@ test('a part both changed is asked about, and a no to the question merges nothin
   assert.deepEqual(await mergeText(...both, 'theirs'), { text: 'x\n\nb\n\nC', asked });
   assert.deepEqual(await mergeText(...both), { text: undefined, asked });
   assert.deepEqual((await mergeText('a\n\nb', 'A\n\nb', 'b', 'mine')).asked, [[['A'], []]]);
+  assert.deepEqual(await mergeText('p one\n\nq two', 'q two more\n\nnew', 'p one\n\nq two again', 'theirs'), {
+    text: 'q two again\n\nnew',
+    asked: [[['q two more'], ['q two again']]],
+  });
+});
+
+test('a block either of them added stays, whoever wins the text beside it', async () => {
+  for (const side of ['mine', 'theirs'])
+    assert.deepEqual(
+      await mergeText('a\n\nb\n\nc', 'X\n\nb\n\nc', '::block{#b1}\n\nA\n\nc', side).then(({ text }) => text.includes('::block{#b1}')),
+      true,
+    );
 });
 
 test('the image and the date are merged like the text, and the title is asked about once with its heading', async () => {

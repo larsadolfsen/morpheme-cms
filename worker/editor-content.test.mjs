@@ -772,6 +772,8 @@ describe('/api/content', () => {
     const about = await open('/about/');
     assert.deepEqual([about.page.name, about.status], ['About', 'published']);
     assert.deepEqual(await open('/none/'), { page: null });
+    const byId = await ask('documents', { type: 'WebPage', action: 'open', id: about.page['@id'] });
+    assert.deepEqual(await byId.json(), about, 'a page whose address changed is found by its id');
     const stored = (await gateway.get(writer, { url: '/about/' })).value;
     await gateway.save(writer, [{ document: { ...stored, name: 'About us' }, openedAt: stored.dateModified }]);
     const changed = await open('/about/');
