@@ -308,7 +308,11 @@ export async function startTyping(
   const moved = () => (selected || picked) && tell();
   doc.addEventListener('scroll', moved, { passive: true });
   doc.addEventListener('load', moved, { capture: true });
-  const onKey = (e: KeyboardEvent) => !e.defaultPrevented && !(e.target as Element).closest('input, textarea, dialog') && undoes(e);
+  const onKey = (e: KeyboardEvent) => {
+    if (e.defaultPrevented || (e.target as Element).closest('input, textarea, dialog')) return;
+    if (e.key === 'Escape') pick(null);
+    else undoes(e);
+  };
   for (const place of [doc, document]) place.addEventListener('keydown', onKey);
   read();
   tell();

@@ -45,7 +45,11 @@ export function PagePopover({
         maxInlineSize: 'calc(100% - 2 * var(--mo-ref-space-200))',
         maxBlockSize: 'calc(100% - 2 * var(--mo-ref-space-200))',
       }}
-      onKeyDown={(e: KeyboardEvent) => e.key === 'Escape' && !inDialog(e.target) && onClose()}
+      onKeyDown={(e: KeyboardEvent) => {
+        if (e.key !== 'Escape' || inDialog(e.target)) return;
+        e.preventDefault();
+        onClose();
+      }}
     >
       <div className="mo-editor-fields">{children}</div>
     </SiteDialog>

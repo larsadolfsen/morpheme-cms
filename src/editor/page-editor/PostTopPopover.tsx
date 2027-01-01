@@ -1,10 +1,12 @@
 import { useId, useState, type ChangeEvent } from 'react';
+import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../i18n';
 import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
 import { postDateOf } from '../../pagePreview';
-import { SiteButton, SiteDatePicker, SiteSwitch, SiteTextField } from '../../themeUi';
+import { SiteDatePicker, SiteIconButton, SiteSwitch, SiteTextField } from '../../themeUi';
 import { editorDatePickerTexts } from '../components/DateTimeField';
 import { PagePopover } from '../components/PagePopover';
+import { PageToolbar } from '../components/PageToolbar';
 import type { Typed, Typing } from './pageTyping';
 
 type Alt = { alt?: string; decorative?: boolean };
@@ -30,12 +32,12 @@ export function PostTopPopover({
 }) {
   const id = useId();
   const [isPicking, setIsPicking] = useState(false);
-  const box = { place, frame, onClose: typing.closePicked };
+  const [isSetting, setIsSetting] = useState(false);
   if (mark === 'date') {
     const shown = postDateOf(frame.contentDocument!)!.dateTime;
     const time = datePublished && datePublished.length > 10 ? shown.slice(10) : '';
     return (
-      <PagePopover {...box} title={t.common.datePicker.date}>
+      <PagePopover place={place} frame={frame} title={t.common.datePicker.date} onClose={typing.closePicked}>
         <SiteDatePicker
           id={id}
           name={id}
@@ -53,21 +55,27 @@ export function PostTopPopover({
   const { alt, decorative } = altInUse(image, record);
   const change = (changed: { description?: string; decorative?: boolean }, joins?: boolean) =>
     typing.edit({ image: { ...image, description: alt, decorative, ...changed } }, joins);
+  const replace = async () => {
+    setIsPicking(true);
+    const contentUrl = await pickImage();
+    setIsPicking(false);
+    if (!contentUrl) return;
+    const shown = { alt: '', decorative: false, ...library(contentUrl) };
+    typing.edit({ image: { contentUrl, description: shown.alt, decorative: shown.decorative } });
+  };
+  if (!isSetting)
+    return (
+      <PageToolbar place={place} frame={frame} label={t.text.image}>
+        <Tooltip text={t.forms.changeImage}>
+          <SiteIconButton icon="replace_image" label={t.forms.changeImage} onClick={replace} />
+        </Tooltip>
+        <Tooltip text={t.media.imageSettings}>
+          <SiteIconButton icon="settings" label={t.media.imageSettings} onClick={() => setIsSetting(true)} />
+        </Tooltip>
+      </PageToolbar>
+    );
   return (
-    <PagePopover {...box} title={t.text.image}>
-      <SiteButton
-        kind="outlined"
-        icon="image"
-        onClick={async () => {
-          setIsPicking(true);
-          const contentUrl = await pickImage();
-          setIsPicking(false);
-          if (!contentUrl) return;
-          typing.edit({ image: library(contentUrl) ? { contentUrl } : { contentUrl, description: '', decorative: false } });
-        }}
-      >
-        {t.forms.changeImage}
-      </SiteButton>
+    <PagePopover place={place} frame={frame} title={t.media.imageSettings} onClose={() => setIsSetting(false)}>
       <SiteTextField
         label={t.media.alt}
         supporting={t.media.altHint}
