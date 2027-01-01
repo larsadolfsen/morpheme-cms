@@ -84,7 +84,7 @@ function apart(text, node, isPlaced) {
 
 /** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @param {(id: string) => boolean} isPlaced
  * @returns {Unit[]} */
-function unitsOf(text, isPlaced) {
+export function unitsOf(text, isPlaced) {
   const units = [];
   let end = 0;
   let joins = false;

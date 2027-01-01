@@ -3,6 +3,7 @@ import PagePicker, { type Group as PageGroup } from './editor/blocks/fields/Page
 import Button from '@theme/ui/Button';
 import ChoiceGroup from '@theme/ui/ChoiceGroup';
 import TextField from '@theme/ui/TextField';
+import { safeImageSrc } from '../lib/safe-url.mjs';
 import type { Warning } from './blocks';
 import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { Group, SupportingText } from './ui';
@@ -11,7 +12,7 @@ import { t } from './i18n';
 type Choice = { value: string; label: string };
 type Question = {
   title?: string;
-  notes?: { title: string; text?: string; rows?: ReactNode }[];
+  notes?: { title: string; text?: string; image?: string; rows?: ReactNode }[];
   text: string;
   choices: Choice[];
   input?: { label: string; value: string; hint?: string; pages?: PageGroup[]; options?: Choice[] };
@@ -141,6 +142,7 @@ export function Ask() {
                   </Group>
                 ) : (
                   <Group key={n.title} title={n.title} text>
+                    {n.image && <img src={safeImageSrc(n.image)} alt="" className="mo-editor-block-dialog-image" />}
                     {n.text?.split(/\n\s*\n/).map((p, i) => (
                       <SupportingText key={i} medium>
                         {p}
