@@ -89,6 +89,11 @@
     bottom: anchor(--mo-action-bar top, env(safe-area-inset-bottom));
     max-width: calc(100% - 2 * var(--mo-ref-space-200));
   }
+  @media (height < 36rem) {
+    body:has(.mo-action-bar) [data-place='corner'] .mo-fab-menu__list {
+      max-height: calc(100dvh - 2 * var(--mo-comp-fab-size, 3.5rem) - 3 * var(--mo-ref-space-200));
+    }
+  }
   body:has([data-place='corner']:not([hidden])) .mo-snackbar__stack {
     bottom: calc(anchor(--mo-action-button top) + var(--mo-ref-space-200));
   }
@@ -101,7 +106,7 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :root:has([data-place='corner'] > [href='#top']) {
+    :root:has([data-place='corner'] [href='#top']) {
       scroll-behavior: smooth;
     }
   }

@@ -11,6 +11,7 @@ export type Only = {
   field: string;
   is: string[];
   not?: boolean;
+  atLeast?: number;
   loose?: boolean;
   and?: Only;
   or?: Only;

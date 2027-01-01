@@ -2,6 +2,7 @@ export function setUpFabMenu(root: HTMLElement): () => void {
   const button = root.querySelector<HTMLButtonElement>('.mo-fab-menu__button');
   const list = root.querySelector<HTMLElement>('.mo-fab-menu__list');
   if (!button || !list) return () => {};
+  const tooltip = root.querySelector('.mo-tooltip');
   const items = () => [...list.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')];
   const isOpen = () => button.getAttribute('aria-expanded') === 'true';
 
@@ -11,7 +12,10 @@ export function setUpFabMenu(root: HTMLElement): () => void {
   function set(open: boolean, focus?: 'first' | 'button') {
     button!.setAttribute('aria-expanded', String(open));
     const name = open ? button!.dataset.closeLabel : button!.dataset.label;
-    if (name) button!.setAttribute('aria-label', name);
+    if (name) {
+      button!.setAttribute('aria-label', name);
+      tooltip!.textContent = name;
+    }
     list!.hidden = !open;
     if (open) document.addEventListener('pointerdown', outside, true);
     else document.removeEventListener('pointerdown', outside, true);
@@ -39,7 +43,7 @@ export function setUpFabMenu(root: HTMLElement): () => void {
     all[(to + all.length) % all.length].focus();
   };
   const choice = (e: MouseEvent) => {
-    if ((e.target as HTMLElement).closest('a[href], button')) set(false);
+    if ((e.target as HTMLElement).closest('a[href], button')) set(false, 'button');
   };
   const left = (e: FocusEvent) => {
     const to = e.relatedTarget as Node | null;

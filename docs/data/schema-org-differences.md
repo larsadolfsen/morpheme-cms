@@ -77,7 +77,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `containerColor` | On a `ListItem`, an app bar, or a promotion: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
-| `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `icon` | On a `ListItem`, a menu item, or an [action button](globals.md#morphemes-promotions) and its actions: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `copyText` | On an action or a `ListItem`: the text its button copies | schema.org has no field for text to copy |
 | `opensInNewTab` | On a menu item: `true` opens its page or address in a new tab | schema.org has no field for how a link opens |
 | `valueOptions` | On a form field: a radio button field's choices, each with its own `@id` and its label in `name` | schema.org's `PropertyValueSpecification` has no field for a list of choices |

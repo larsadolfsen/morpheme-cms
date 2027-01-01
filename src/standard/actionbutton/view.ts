@@ -1,3 +1,5 @@
 import type { ButtonView } from '../../buttons';
 
-export type ActionButtonView = Pick<ButtonView, 'href' | 'opens' | 'text'> & { icon: string; size: 'small' | 'medium' | 'large' };
+export type Action = Pick<ButtonView, 'href' | 'opens' | 'text'> & { icon: string };
+
+export type ActionButtonView = (Action & { size: 'small' | 'medium' | 'large' }) | { name: string; icon: string; actions: Action[] };
