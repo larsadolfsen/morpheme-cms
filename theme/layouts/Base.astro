@@ -190,9 +190,9 @@ const jsonLd = {
     <slot name="head" />
     <AppSlot name="head" />
   </head>
-  <body class="mo-body" data-copied={siteT.theme.copied} data-not-copied={siteT.theme.notCopied}>
+  <body id="top" class="mo-body" data-copied={siteT.theme.copied} data-not-copied={siteT.theme.notCopied}>
     <Promotions>
-      <Fragment slot="top">
+      <Fragment slot="header">
         <a href="#main-content" class="mo-skip-link">
           {siteT.theme.skipToContent}
         </a>
@@ -206,16 +206,18 @@ const jsonLd = {
 
       {banner && <CookieConsent />}
 
-      {
-        /* A blog post's related posts, in the footer instead of the practical links. */
-        Astro.slots.has('footer-column') ? (
-          <Footer>
-            <slot name="footer-column" slot="footer-column" />
-          </Footer>
-        ) : (
-          <Footer />
-        )
-      }
+      <Fragment slot="footer">
+        {
+          /* A blog post's related posts, in the footer instead of the practical links. */
+          Astro.slots.has('footer-column') ? (
+            <Footer>
+              <slot name="footer-column" slot="footer-column" />
+            </Footer>
+          ) : (
+            <Footer />
+          )
+        }
+      </Fragment>
     </Promotions>
 
     <script>

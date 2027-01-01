@@ -49,8 +49,15 @@
     letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
   }
   /* The last row leaves room at its end for the page's FAB, which stands over the footer when the page is scrolled up (ui/fab.css). */
-  body:has([data-fab]) .mo-footer__bottom {
+  body:has([data-fab]:not([data-place])) .mo-footer__bottom {
     padding-inline-end: calc(var(--mo-comp-fab-container-width, 3.5rem) + var(--mo-sys-grid-gutter));
+  }
+  /* An action button (site-action.css) is wider than a FAB, so the room for it is under the last row: with the footer's own padding it clears the largest one. */
+  body:has([data-place='corner']) .mo-footer {
+    padding-block-end: var(--mo-comp-fab-size, 3.5rem);
+  }
+  body:has([data-place='corner']):has(.mo-action-bar) .mo-footer {
+    padding-block-end: calc(var(--mo-comp-fab-large-size, 6rem) + var(--mo-ref-space-300));
   }
   .mo-footer__settings > div > [data-cookie-settings] {
     margin-inline-start: -0.75rem;

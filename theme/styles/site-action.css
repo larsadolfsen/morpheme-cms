@@ -2,13 +2,14 @@
 @layer components {
   /* An action bar (a promotion): a standard bottom sheet (.mo-sheet__standard.mo-is-bottom, ui.css) with a docked toolbar in it, in every
      window. The page gets room under its footer. */
-  [data-place] {
+  [data-place]:not([data-fab]) {
     z-index: 30;
     transition:
       transform var(--mo-sys-motion-spring-slow-spatial),
       opacity var(--mo-sys-motion-spring-fast-effects);
   }
   div.mo-action-bar {
+    anchor-name: --mo-action-bar;
     position: fixed;
     inset: auto 0 0;
     pointer-events: none;
@@ -59,29 +60,75 @@
         transform: translateY(calc(-100% - var(--mo-comp-app-bar-stack-offset, 0px)));
       }
       @media (prefers-reduced-motion: reduce) {
-        [data-place]:not(:has(:focus-visible)) {
+        [data-place]:not([data-fab], :has(:focus-visible)) {
           transform: none;
           opacity: 0;
         }
-        [data-place]:not(:has(:focus-visible)),
-        [data-place]:not(:has(:focus-visible)) > * {
+        [data-place]:not([data-fab], :has(:focus-visible)),
+        [data-place]:not([data-fab], :has(:focus-visible)) > * {
           pointer-events: none;
         }
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-place][data-hidden]:not(:has(:focus-visible)) {
+    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)) {
       transform: none;
       opacity: 0;
     }
-    [data-place][data-hidden]:not(:has(:focus-visible)),
-    [data-place][data-hidden]:not(:has(:focus-visible)) > * {
+    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)),
+    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)) > * {
       pointer-events: none;
     }
   }
   body:has(.mo-action-bar) {
     padding-bottom: 6rem;
+  }
+  /* An action button (a promotion): an extended FAB where the base theme places the page's FAB (ui/fab.css), over the action bar on a page that has both. */
+  [data-place='corner'] {
+    anchor-name: --mo-action-button;
+    bottom: anchor(--mo-action-bar top, env(safe-area-inset-bottom));
+  }
+  /* "Snackbars should appear above FABs" (M3, Snackbar). */
+  body:has([data-place='corner']) .mo-snackbar__stack {
+    bottom: calc(anchor(--mo-action-button top) + var(--mo-ref-space-200));
+  }
+  @supports not (bottom: anchor(top)) {
+    body:has([data-place='corner']) .mo-snackbar__stack {
+      bottom: calc(var(--mo-comp-fab-large-size, 6rem) + var(--mo-ref-space-800) + var(--mo-ref-space-500) + env(safe-area-inset-bottom));
+    }
+    body:has(.mo-action-bar) [data-place='corner'] {
+      bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
+    }
+  }
+  [data-place='corner'][data-hidden]:not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-place='corner'][data-hidden]:not(:has(:focus-visible)) {
+      scale: 0;
+    }
+    :root:has([data-place='corner'] > [href='#top']) {
+      scroll-behavior: smooth;
+    }
+  }
+  /* A button to the top of the page waits until a visitor has scrolled the height of the window. */
+  @supports (animation-timeline: scroll()) {
+    [data-place='corner']:has(> [href='#top']) {
+      animation: mo-after-one-window linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100lvh;
+    }
+  }
+  @keyframes mo-after-one-window {
+    0%,
+    99% {
+      visibility: hidden;
+    }
+    100% {
+      visibility: visible;
+    }
   }
   /* The sheet's room round what is in it is the row's (the toolbar's), which has no surface of its own (the sheet's shows),
      no line over it and no blur behind it. */

@@ -140,6 +140,21 @@ export const actionList: Field = {
   ],
 };
 
+/** The one action of an action button, which has an icon and always opens something. */
+export const actionButtonList: Field = {
+  ...actionList,
+  required: true,
+  maxItems: 1,
+  fields: [
+    ...actionList.fields!.flatMap((field) => {
+      if (field.name === 'copyText') return [];
+      if (field.name === 'to') return [{ ...field, options: field.options!.filter(({ value }) => value !== 'copy') }];
+      return [field.name === 'address' ? { ...field, hint: t.blocks.actionButton.addressHint } : field];
+    }),
+    { ...fieldOf('icon'), required: true, hint: undefined },
+  ],
+};
+
 export const promotionOf = ({ to = 'page', href, promotion }: Button, promotions: Option[] = []) => {
   if (to === 'promotion') return promotion;
   return to === 'page' ? promotions.find((o) => `#${o.value}` === href)?.value : undefined;

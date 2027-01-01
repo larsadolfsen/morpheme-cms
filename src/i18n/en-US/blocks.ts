@@ -542,6 +542,11 @@ export const blocks = {
     label: 'Action bar',
     hint: 'Buttons along the bottom of the page.',
   },
+  actionButton: {
+    label: 'Action button',
+    hint: 'One button in the bottom corner.',
+    addressHint: 'An email or a phone number becomes a link too. #top goes to the top of the page.',
+  },
   search: {
     label: 'Search',
     hint: 'Let visitors find pages and posts.',
