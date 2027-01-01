@@ -269,7 +269,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   };
 
   return (
-    <Screen title={t.common.parts.blockSettings} wide back={backFrom('block-settings')}>
+    <Screen title={t.common.parts.blockSettings} wide panel back={backFrom('block-settings')}>
       <SearchRow
         value={query}
         onChange={setQuery}

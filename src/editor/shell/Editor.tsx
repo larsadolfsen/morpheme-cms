@@ -25,6 +25,7 @@ import {
   loadPromotions,
   promotionLinks,
   menuList,
+  onWarning,
   type MenuLinks,
 } from '../data/save/github';
 import { movedRoute } from './movedRoutes.mjs';
@@ -163,6 +164,7 @@ export function Editor() {
   const stopWaiting = useRef<() => void>(undefined);
   const waitingFor = useRef<string[]>([]);
 
+  useEffect(() => onWarning((text) => siteSnackbar({ text, error: true, closeLabel: t.app.buildProgress.dismiss }, 0)), []);
   useEffect(registerWorker, []);
   useEffect(followVisualViewport, []);
   useEffect(startRipples, []);
@@ -605,6 +607,7 @@ export function Editor() {
             ) : (
               <Screen
                 title={loadingTitle ?? siteName}
+                panel={route === 'files' || route === 'block-settings'}
                 {...(route === '' ? { wide: true, status: <StartStatus builtAt={builtAt} />, home: true } : null)}
               >
                 {error ? (
