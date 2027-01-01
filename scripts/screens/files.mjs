@@ -484,12 +484,106 @@ async function checkUpload() {
   await page.close();
 }
 
+async function checkBrandImages() {
+  const label = 'logo and favicon';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const answer = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route(`${site}/api/content/head`, (r) => answer(r, { token: '', uploads: true }));
+  const sent = [];
+  await page.route(`${site}/api/content/upload`, (r) => {
+    sent.push(r.request().postDataBuffer().toString('latin1'));
+    return answer(r, { files: [{ path: 'public/media/2026/12/brand-k3p9x.webp', oid: 'a'.repeat(40), text: '' }] });
+  });
+  await page.evaluate(() => (location.hash = '#company/logo'));
+  await page.reload();
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const logo = page.locator('[data-logo-preview] img');
+  const change = async (button) => {
+    await page.getByRole('button', { name: button }).click();
+    await picker.locator('[data-media-tile]').first().waitFor();
+  };
+  const upload = async (file) => {
+    const chooser = page.waitForEvent('filechooser');
+    await picker.getByRole('button', { name: 'Upload a new image' }).click();
+    await (await chooser).setFiles(file);
+    await picker.waitFor({ state: 'detached' });
+  };
+  const logoText = () => logo.evaluate((img) => fetch(img.src).then((r) => r.text()));
+  const changed = (was) => page.waitForFunction((src) => document.querySelector('[data-logo-preview] img').src !== src, was);
+  const source = () => logo.evaluate((img) => img.src);
+
+  let was = await source();
+  await change('Change logo');
+  let arrive;
+  const arrived = new Promise((resolve) => (arrive = resolve));
+  await page.route(/\/images\/uploads\//, (r) => arrived.then(() => r.continue()));
+  await picker.locator('[data-media-tile]').first().click();
+  await picker.waitFor({ state: 'detached' });
+  for (const name of ['Change logo', 'Change favicon'])
+    if (await page.getByRole('button', { name }).isEnabled())
+      problems.push(`${label}: "${name}" can be pressed while the chosen image is on its way`);
+  arrive();
+  await changed(was);
+  await page.unroute(/\/images\/uploads\//);
+
+  was = await source();
+  await change('Change logo');
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><path fill="#c00" d="M0 0h10v10z"/></svg>';
+  await upload({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+  await changed(was);
+  const text = await logoText();
+  if (!text.includes('<path') || text.includes('script')) problems.push(`${label}: an uploaded SVG became "${text.slice(0, 200)}"`);
+  if (sent.length) problems.push(`${label}: an SVG was sent to the files`);
+
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 40;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#c00';
+    context.fillRect(10, 10, 20, 20);
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+    return canvas.toDataURL().split(',')[1];
+  });
+  was = await source();
+  await change('Change logo');
+  await upload({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await changed(was);
+  if (sent.length !== 1) problems.push(`${label}: an uploaded PNG was sent to the files ${sent.length} times, not once`);
+  const cornerOf = (image) =>
+    image.evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 40;
+      const context = canvas.getContext('2d');
+      context.drawImage(img, 0, 0, 40, 40);
+      return context.getImageData(1, 1, 1, 1).data[3];
+    });
+  if (await cornerOf(logo)) problems.push(`${label}: a transparent logo from a browser without WebP got a background`);
+
+  const icon = page.locator('main .mo-list__item-leading-image img');
+  const before = await icon.getAttribute('src');
+  await change('Change favicon');
+  await picker.locator('[data-media-tile]').first().click();
+  await page
+    .waitForFunction((src) => document.querySelector('main .mo-list__item-leading-image img')?.getAttribute('src') !== src, before)
+    .catch(() => problems.push(`${label}: the favicon didn't change`));
+  if ((await cornerOf(icon)) !== 255) problems.push(`${label}: the favicon has no background`);
+  await page.close();
+}
+
 export function register(unit) {
   for (const width of [375, 768, 840, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
   unit('checkFilesSelection', () => checkFilesSelection());
   unit('checkFilesDialog', () => checkFilesDialog());
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
   unit('checkUpload', () => checkUpload());
+  unit('checkBrandImages', () => checkBrandImages());
   unit('checkUnlistedPost', () => checkUnlistedPost());
   unit('checkMessageOverToolbar', () => checkMessageOverToolbar());
   unit('checkLibraryAlt', () => checkLibraryAlt());

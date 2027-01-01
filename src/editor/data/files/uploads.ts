@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { type RefObject, useState } from 'react';
 import { config } from '@site/config';
 import { FILE_MAX_BYTES, IMAGE_WIDTHS } from '../../../../lib/mediaFile.mjs';
 import { settings } from '../../../../site/settings';
 import type { FileCredit } from '../../../fileTags.mjs';
 import { t } from '../../../i18n';
-import { pickedEnding, pickImage, publicPath, showAs } from '../../../images';
+import { isSvg, pickedEnding, pickImage, publicPath, showAs } from '../../../images';
 import { slugify } from '../../../schema';
 import type { Env } from '../../shell/App';
 import { type RepoFile, takesUploads, upload } from '../save/github';
@@ -98,13 +98,23 @@ export async function uploadFile(file: File): Promise<RepoFile[]> {
   return send(file.name, file);
 }
 
-export function useUploads({ notify, onUploaded }: Pick<Env, 'notify' | 'onUploaded'>, { inGit = false } = {}) {
+export type Original = { src: string; file: File };
+
+export function useUploads(
+  { notify, onUploaded }: Pick<Env, 'notify' | 'onUploaded'>,
+  { inGit = false, original }: { inGit?: boolean; original?: RefObject<Original | null> } = {},
+) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [uploading, setUploading] = useState(false);
 
   async function uploadPicked(): Promise<{ path: string } | null> {
     const file = await pickImage();
     if (!file) return null;
+    const keep = <T extends { path: string }>(image: T) => {
+      if (original) original.current = { src: publicPath(image.path), file };
+      return image;
+    };
+    if (original && isSvg(file)) return keep({ path: URL.createObjectURL(file) });
     const sends = !inGit && takesUploads();
     notify({ text: t.app.preparingImage });
     setUploading(true);
@@ -113,12 +123,12 @@ export function useUploads({ notify, onUploaded }: Pick<Env, 'notify' | 'onUploa
         const files = await uploadImage(file);
         onUploaded(files);
         notify(null);
-        return files[0];
+        return keep(files[0]);
       }
       const prepared = await prepareImage(file);
       setUploads((u) => [...u, prepared]);
       notify(null);
-      return prepared;
+      return keep(prepared);
     } catch (e) {
       const { message } = e as Error;
       notify({ text: sends ? t.media.notUploaded(message) : message, error: true });

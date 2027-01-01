@@ -7,7 +7,7 @@ const ROOT = process.cwd();
 const OUT = path.join(ROOT, 'public');
 const favicon = await fs.readFile(path.join(ROOT, 'public/favicon.svg'), 'utf8');
 const mark = favicon.match(/<svg x="[^>]*viewBox="([^"]+)">([\s\S]*?)<\/svg>/);
-const BG = JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/colors.json'), 'utf8')).light.bg;
+const BG = JSON.parse(await fs.readFile(path.join(ROOT, 'src/data/colors.json'), 'utf8')).light.surface;
 
 const icon = (size) => {
   const [, , vw, vh] = mark[1].split(/[\s,]+/).map(Number);
