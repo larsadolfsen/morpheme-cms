@@ -36,6 +36,7 @@
     display: block;
     inline-size: 2.75rem;
     block-size: 3rem;
+    object-fit: contain;
   }
   .mo-footer__bottom {
     display: grid;

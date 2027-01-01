@@ -42,6 +42,7 @@
   .mo-drawer__mark {
     inline-size: 2.25rem;
     block-size: 2.5rem;
+    object-fit: contain;
   }
   .mo-drawer__title {
     flex: 1;
