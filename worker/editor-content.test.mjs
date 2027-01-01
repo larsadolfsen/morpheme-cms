@@ -919,16 +919,23 @@ describe('/api/content', () => {
     });
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    const gateway = gatewayStorage(withFallback(storage, githubProvider(files)));
+    const router = withFallback(storage, githubProvider(files));
+    const gateway = { ...gatewayStorage(router), schedule: gatewaySchedule(router) };
     await gateway.save(writer, [
       { document: { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hi\n\n::block{#b2abc}' }, openedAt: null },
-      { document: { ...cards({ '@id': 'im1' }), '@id': 'b2abc' }, openedAt: null },
+      { document: { ...cards({ '@id': 'u9abc', description: 'From the database' }), '@id': 'b2abc' }, openedAt: null },
       {
-        document: { '@type': 'ImageObject', '@id': 'im1', contentUrl: '/images/row.png', description: 'From the database' },
+        document: {
+          '@type': 'ImageObject',
+          '@id': 'u9abc',
+          creativeWorkStatus: 'Draft',
+          contentUrl: '/media/2026/12/row-u9abc.png',
+          width: 800,
+          height: 600,
+        },
         openedAt: null,
       },
     ]);
-    await gateway.publish(writer, 'about');
     const list = pageList(gateway, { writer });
     const shown = async () => {
       const [about] = await entriesWithRows(gatewayStorage(storage), [], { type: 'WebPage', addressOf: () => '' });
@@ -943,14 +950,15 @@ describe('/api/content', () => {
     const visitorsGet = async (id) => (await gateway.get({ kind: 'visitor' }, { id })).value;
     const [picture] = [...idsIn((await visitorsGet('b1abc')).itemListElement)].filter((id) => id !== 'b1abc');
     const before = await visitorsGet(picture);
+    const publishTeam = await add('/team/', 'b2abc');
+    assert.equal(await visitorsGet('u9abc'), null);
+    await publishTeam();
+    assert.ok(await visitorsGet('u9abc'), 'the uploaded picture goes live with the file that shows it');
+    assert.match(files.store.get('src/content/pages/team.md'), /file\.png.*From the file.*row-u9abc\.png.*From the database/s);
     const publishAbout = await add('/about/', 'b1abc');
     assert.deepEqual(await visitorsGet(picture), before, 'the website still shows the picture where the block came from');
     await publishAbout();
-    assert.match(await shown(), /row\.png.*From the database.*file\.png.*From the file/s);
-    await (
-      await add('/team/', 'b2abc')
-    )();
-    assert.match(files.store.get('src/content/pages/team.md'), /file\.png.*From the file.*row\.png.*From the database/s);
+    assert.match(await shown(), /row-u9abc\.png.*From the database.*file\.png.*From the file/s);
   });
 
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
