@@ -3,13 +3,15 @@ import { getLiveEntry, render } from 'astro:content';
 import PageLayout from '@theme/layouts/PageLayout.astro';
 import PostLayout from '@theme/layouts/PostLayout.astro';
 import { getPages, getPosts, movedTo, pageAt, postAt, postPath } from '@morphemecms/cms/site/content';
+import { canBeOpened } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { isStandardPath } from '@morphemecms/cms/site/standardPages';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
 
 export async function getStaticPaths() {
   const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
   const paths = new Set([...pages.map((page) => page.data.path).filter((path) => !isStandardPath(path)), ...posts.map(postPath)]);
-  return [...paths].map((path) => ({ params: { slug: path.replace(/^\/|\/$/g, '') } }));
+  for (const path of paths) if (!canBeOpened(path)) console.warn(`No browser can open ${path}, so its page is not built.`);
+  return [...paths].filter(canBeOpened).map((path) => ({ params: { slug: path.replace(/^\/|\/$/g, '') } }));
 }
 
 const { slug } = Astro.params;

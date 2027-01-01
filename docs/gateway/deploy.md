@@ -101,9 +101,11 @@ With `pages: 'html'`, the build writes the same pages and files as HTML, so a vi
 
 - **Where the content comes from:** the build copies the published content from the site's database once, draws every page from the copy, and then deletes it. A draft is never in the build
 - **Which database:** a build on Cloudflare, or with `morpheme ci-build`, reads the database that the `CONTENT` binding in `wrangler.jsonc` names, by its `database_id` or its name. Any other build reads the database on your computer
-- **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker, and builds an empty site when there is none yet. Give the binding its `database_id` when the database has another name
-- **When the database can't be read:** the build stops, and the live site stays as it was
+- **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker. When there is none yet, the build draws the pages from the site's files only, and says so in its log. Give the binding its `database_id` when the database has another name
+- **When the database can't be read:** the build stops, and the live site stays as it was. The same happens when `wrangler.jsonc` has no `CONTENT` binding
 - **Access:** the token that builds the site needs to read D1
+- **An address that no browser can open:** a page whose address has `..`, an empty part, or a `%`, `?`, or `#` is left out, and the build's log names it. The other pages are built
+- **The cookie list:** the build writes `/cookie-list.json` too, so a change to the list shows after the next build
 - **No page at an address:** the Worker looks the address up in the database, and redirects when a page has moved from it, or answers 404
 
 #### The cache

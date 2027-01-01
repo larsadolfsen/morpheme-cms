@@ -93,30 +93,34 @@ const pagesIntegration = () => ({
   hooks: {
     'astro:config:setup': ({ command, injectRoute, addMiddleware }) => {
       const componentsPath = (config.componentsPath || process.env.MORPHEME_COMPONENTS_PATH)?.replace(/\/$/, '');
+      const html = BUILT && command === 'build';
       const pages = {
         ...PAGES,
         ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}),
         ...(DATABASE ? DRAWN : {}),
-        ...(BUILT && command === 'build' ? { [UNBUILT]: 'unbuilt.astro' } : {}),
+        ...(html ? { [UNBUILT]: 'unbuilt.astro' } : {}),
       };
       for (const [pattern, file] of Object.entries(pages))
         injectRoute({
           pattern,
           entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)),
-          ...(DATABASE && pattern in DRAWN ? { prerender: BUILT && command === 'build' } : {}),
+          ...(DATABASE && pattern in DRAWN ? { prerender: html } : {}),
           ...(pattern === UNBUILT ? { prerender: false } : {}),
         });
       addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
     },
     'astro:build:start': async ({ logger }) => {
       if (!BUILT) return;
-      const { contentForBuild } = await import('./lib/deploy/cloudflareContent.mjs');
+      const { contentForBuild } = await import('./lib/deploy/buildContent.mjs');
       process.once('exit', () => fs.rmSync(buildFile(process.cwd()), { force: true }));
-      logger.info(`The pages are drawn from the ${await contentForBuild(process.cwd())} database.`);
+      const { live, setUp } = await contentForBuild(config.deploy, process.cwd());
+      const database = live ? 'live database' : 'database on this computer';
+      if (setUp) logger.info(`The pages are drawn from the ${database}.`);
+      else logger.warn(`The ${database} is not set up yet, so the pages are drawn from the site's files only.`);
     },
     'astro:build:done': ({ assets, dir }) => {
       if (!BUILT) return;
-      for (const pattern of ['/[...slug]', '/blog/tags/[category]'])
+      for (const pattern of Object.keys(DRAWN).filter((route) => route.includes('[')))
         for (const file of assets.get(pattern) ?? [])
           fromDatabase.add(decodeURI(`/${file.href.slice(dir.href.length).replace(/index\.html$/, '')}`));
     },

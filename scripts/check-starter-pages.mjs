@@ -29,6 +29,13 @@ const documents = [
   },
   {
     '@type': 'WebPage',
+    '@id': 'unopened1',
+    url: '/50%/',
+    name: 'Page that no browser can open',
+    creativeWorkStatus: 'Published',
+  },
+  {
+    '@type': 'WebPage',
     '@id': 'draft1',
     url: '/draft-in-database/',
     name: 'Draft page',
@@ -84,6 +91,14 @@ async function uploadProblems(base, folder) {
   return pictureProblems(base, file.contentUrl, folder);
 }
 
+/** What is wrong with an answer: its status, or a text its body lacks.
+ * @param {string} base @param {string} path @param {number} status @param {string} [text] */
+async function answerProblems(base, path, status, text = '') {
+  const response = await fetch(`${base}${path}`, { redirect: 'manual' }).catch(() => null);
+  const lacks = (response ? await response.text() : '').includes(text) ? '' : ` without "${text}"`;
+  return response?.status === status && !lacks ? [] : [`${path} answered ${response?.status}${lacks}, not ${status}`];
+}
+
 /**
  * Runs the built site's Worker with a local database and checks which address is answered by what: a file page, the editor and the
  * CMS's own routes keep winning, and only a published page of the database is drawn at an address that has no file.
@@ -95,12 +110,7 @@ export async function checkStarterPages(site, directory) {
   const get = (path) => fetch(`${worker.base}${path}`, { redirect: 'manual' }).catch(() => null);
   try {
     const problems = [];
-    const expect = async (path, status, text) => {
-      const response = await get(path);
-      const body = response ? await response.text() : '';
-      if (response?.status !== status || (text && !body.includes(text)))
-        problems.push(`${path} answered ${response?.status}${text && !body.includes(text) ? ` without "${text}"` : ''}, not ${status}`);
-    };
+    const expect = async (...wanted) => problems.push(...(await answerProblems(worker.base, ...wanted)));
     await expect('/', 200);
     await expect('/contact/', 200, 'Contact');
     await expect('/editor/', 200);
@@ -186,19 +196,19 @@ export async function checkHtmlBuild(site, directory) {
     if (/\.(html|json|xml)$/.test(path) && /Draft page|draft-in-database/.test(built(path)))
       problems.push(`a draft is in the build's ${path}`);
 
+  const copy = join(site, '.morpheme', 'build.sqlite');
+  if (existsSync(copy)) problems.push('the copy of the content is still there after the build');
+
   const worker = await startWorker(site, join(site, 'dist-server', 'wrangler.json'), sql);
   try {
-    for (const [path, status, text] of [
-      ['/from-database/', 200, 'Text of Live page'],
-      ['/moved-away/', 301, ''],
-      ['/draft-in-database/', 404, 'Page not found'],
-      ['/nowhere/', 404, 'Page not found'],
-      ['/100%25/', 404, 'Page not found'],
-    ]) {
-      const response = await fetch(`${worker.base}${path}`, { redirect: 'manual' });
-      if (response.status !== status || !(await response.text()).includes(text)) problems.push(`${path} answered ${response.status}`);
-      if (status === 301 && response.headers.get('location') !== '/from-database/') problems.push(`${path} does not lead to the page`);
-    }
+    const expect = async (...wanted) => problems.push(...(await answerProblems(worker.base, ...wanted)));
+    await expect('/from-database/', 200, 'Text of Live page');
+    await expect('/moved-away/', 301);
+    await expect('/draft-in-database/', 404, 'Page not found');
+    await expect('/nowhere/', 404, 'Page not found');
+    await expect('/100%25/', 404, 'Page not found');
+    const moved = await fetch(`${worker.base}/moved-away/`, { redirect: 'manual' });
+    if (moved.headers.get('location') !== '/from-database/') problems.push('/moved-away/ does not lead to the page');
   } finally {
     await worker.stop();
   }
@@ -213,6 +223,7 @@ export async function checkHtmlBuild(site, directory) {
   const refused = spawnSync(process.execPath, build, { cwd: site, env, encoding: 'utf8' });
   if (refused.status === 0 || !`${refused.stdout}${refused.stderr}`.includes("The site's database could not be read"))
     problems.push(`a build without its database ended with ${refused.status}:\n${refused.stdout}${refused.stderr}`);
+  if (existsSync(copy)) problems.push('the copy of the content is still there after a build that stopped');
   if (problems.length) throw new Error(`The starter built as HTML is wrong:\n${problems.join('\n')}`);
 }
 
