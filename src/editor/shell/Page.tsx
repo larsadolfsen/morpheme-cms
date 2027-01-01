@@ -70,7 +70,12 @@ const NotLoaded = () => (
 );
 
 const onDemand = <P,>(load: () => Promise<{ default: ComponentType<P> }>) =>
-  lazy<ComponentType<P>>(() => load().catch((): { default: ComponentType<P> } => ({ default: NotLoaded })));
+  lazy<ComponentType<P>>(() =>
+    load().catch((error): { default: ComponentType<P> } => {
+      reportError(error);
+      return { default: NotLoaded };
+    }),
+  );
 
 const PageEditor = onDemand(() => import('../page-editor/PageEditor'));
 const Parts = onDemand(() => import('../screens/developer/Parts'));

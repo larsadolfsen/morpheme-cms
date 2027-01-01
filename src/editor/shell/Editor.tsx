@@ -603,7 +603,14 @@ export function Editor() {
         <>
           <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={move ?? undefined}>
             {files ? (
-              <Suspense key={visit} fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
+              <Suspense
+                key={visit}
+                fallback={
+                  <Screen title={siteName} back={{ href: '#', label: siteName }}>
+                    <EmptyNote busy>{t.app.loading}</EmptyNote>
+                  </Screen>
+                }
+              >
                 <Page route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
               </Suspense>
             ) : (
