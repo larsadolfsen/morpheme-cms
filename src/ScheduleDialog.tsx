@@ -33,7 +33,7 @@ export type PublishWay = 'publish' | 'schedule' | 'unpublish';
 /**
  * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
  * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
- * With `ways`, it also asks whether to publish now, schedule or unpublish.
+ * With `ways`, it also asks whether to publish now, schedule or unpublish, and it waits for `groups` before it unpublishes.
  */
 export function ScheduleDialog({
   times,
@@ -76,12 +76,17 @@ export function ScheduleDialog({
     if (!dialog.current?.open) dialog.current?.showModal();
   }, []);
 
+  const discards = () => choose({ title: v.discardTitle, text: v.switchText, choices: [{ value: 'discard', label: t.app.discard }] });
+  const unpublishes = way === 'unpublish' || (way === 'schedule' && !!draft.unpublish);
+
   const set = (change: Partial<typeof draft>) => {
     setProblems({});
     setDraft({ ...draft, ...change });
   };
-  function apply() {
+  async function apply() {
     if (way !== 'schedule') {
+      const isTimed = draft.publish !== before.publish || draft.unpublish !== before.unpublish;
+      if (isTimed && !(await discards())) return setWay('schedule');
       onClose();
       return way === 'publish' ? onPublish?.() : onUnpublish?.(draft.redirect);
     }
@@ -101,9 +106,7 @@ export function ScheduleDialog({
     onSave(answer.changed, draft);
   }
   async function leave() {
-    if (JSON.stringify(draft) === JSON.stringify(before)) return onClose();
-    const discard = { value: 'discard', label: t.app.discard };
-    if (await choose({ title: v.discardTitle, text: v.switchText, choices: [discard] })) onClose();
+    if (JSON.stringify(draft) === JSON.stringify(before) || (await discards())) onClose();
   }
 
   const fields = (
@@ -118,7 +121,7 @@ export function ScheduleDialog({
             onChange={([next]) => setWay(next as PublishWay)}
           >
             {ways.map((each) => (
-              <Button key={each} kind="filled" value={each}>
+              <Button key={each} kind="tonal" value={each}>
                 {v[each]}
               </Button>
             ))}
@@ -144,7 +147,7 @@ export function ScheduleDialog({
           onChange={(unpublish) => set({ unpublish })}
         />
       )}
-      {!!groups?.length && (way === 'unpublish' || (way === 'schedule' && draft.unpublish)) && (
+      {!!groups?.length && unpublishes && (
         <PagePicker
           id={`${id}-redirect`}
           title={v.redirectTo}
@@ -186,7 +189,7 @@ export function ScheduleDialog({
           </Button>
         }
         action={
-          <Button kind="text" onClick={apply}>
+          <Button kind={ways ? 'filled' : 'text'} disabled={!!ways && unpublishes && !publishOnly && !groups} onClick={() => void apply()}>
             {v[way]}
           </Button>
         }

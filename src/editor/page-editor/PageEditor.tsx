@@ -3,9 +3,10 @@ import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
+import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
 import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
-import { livePathOf } from '../../../lib/storage/pagePaths.mjs';
-import { draftPath } from '../../../lib/versions.mjs';
+import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
+import { draftPath, pageOf } from '../../../lib/versions.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { altInUse, libraryAltOf, resolveAlt, wholeImage } from '../../imageAlt.mjs';
@@ -29,6 +30,7 @@ import {
   scheduleVersion,
   unpublishVersion,
   type OpenedPage,
+  type RepoFile,
   type SavedPage,
 } from '../data/save/github';
 import { collectionsFor } from '../data/settings/site';
@@ -46,14 +48,20 @@ import type { PostTop, Typed, Typing } from './pageTyping';
 const say = t.forms.versions;
 
 const newest = (times: (Date | undefined)[]) => times.filter((time) => !!time).sort((a, b) => b.getTime() - a.getTime())[0];
+const isTime = (dateModified: string) => /^\d{4}-\d{2}-\d{2}T/.test(dateModified);
+const isFile = ({ dateModified }: Record<string, any>) => !isTime(dateModified);
 const savedTimeOf = ({ page, rows = [] }: OpenedPage) => {
   const dates: string[] = [page!, ...rows.filter(isHeldRow)].map((row) => row.dateModified);
-  return newest(dates.filter((date) => /^\d{4}-\d{2}-\d{2}T/.test(date)).map((date) => new Date(date)));
+  return newest(dates.filter(isTime).map((date) => new Date(date)));
+};
+const pathOf = (page: Record<string, any>, files: RepoFile[]) => {
+  const file = files.find(({ path, text }) => isPageFilePath(path) && readFields(splitFrontmatter(text).yaml).id === page['@id']);
+  return file ? (pageOf(file.path, [])?.path ?? file.path) : livePathOf(page);
 };
 const savedTime = async (opened: OpenedPage, env: Env) => {
   const known = savedTimeOf(opened);
   if (known) return known;
-  const path = livePathOf(opened.page!);
+  const path = pathOf(opened.page!, env.files);
   return newest(Object.values(await env.savedAt([path, draftPath(path)])));
 };
 
@@ -80,9 +88,8 @@ function standardAt(url: string, env: Env) {
   return standardPages.find((p) => paths[p.key] === url);
 }
 
-async function redirectGroups(page: Record<string, any>): Promise<Group[] | null> {
-  const pages = await redirectsFor(page);
-  if (!pages) return null;
+async function redirectGroups(page: Record<string, any>): Promise<Group[]> {
+  const pages = (await redirectsFor(page)) ?? [];
   const ofType = (type: string) => pages.filter((each) => each['@type'] === type).map((each) => ({ value: each['@id'], label: each.name }));
   return [
     { title: t.forms.pages, options: ofType('WebPage') },
@@ -123,7 +130,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const [typed, setTyped] = useState<Typed | null>(null);
   const [work, setWork] = useState<Work>({ is: 'ready' });
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const [publishing, setPublishing] = useState<{ groups?: Group[] | null } | null>(null);
+  const [publishing, setPublishing] = useState<{ groups?: Group[] } | null>(null);
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   useEffect(() => setMenu(null), [wide]);
@@ -374,10 +381,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <ScheduleDialog
           times={opened!.times ?? {}}
           live={live}
-          text={(publishing.groups === null ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
+          text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
           standard={isStandard()}
-          publishOnly={publishing.groups === null}
-          groups={publishing.groups ?? undefined}
+          publishOnly={isFile(page!)}
+          groups={publishing.groups}
           ways={ways}
           unpublishText={say.unpublishText(post)}
           onPublish={() => void change(publishPage, false, say.published(named))}
