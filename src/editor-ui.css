@@ -484,7 +484,6 @@
   }
   .mo-editor-group-title {
     margin-block-end: var(--mo-ref-space-100);
-    padding-inline: var(--mo-ref-space-200);
     color: var(--mo-sys-color-on-surface-variant);
   }
 
@@ -518,9 +517,6 @@
   }
   .mo-dialog__content > .mo-editor-section:last-child {
     margin-block-end: 0;
-  }
-  .mo-dialog__content > .mo-editor-section:has(> .mo-editor-inset) > * {
-    padding-inline: 0;
   }
   .mo-editor-inset > .mo-stack {
     --mo-comp-stack-gap: var(--mo-comp-editor-rhythm-150);

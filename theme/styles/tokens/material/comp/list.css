@@ -16,8 +16,7 @@
      (8%), pressed and focused (10%) and dragged (16%), nothing moving aside and the text unchanged; disabled at 38%, a segmented item on a 10% layer of the text's colour.
      Their corners extra-small (4px), medium (12px) pointed at, large (16px) pressed, focused, dragged and selected; a selected one in the secondary
      container. Segmented: 2px between the items, the list's outer corners medium (12px), each item on a surface
-     container (a step up from the page; the editor puts the items on the surface over a container page, as Material's
-     spec does, editor.css). */
+     container, a step up from the page. */
   --mo-comp-list-list-item-container-height: 3.5rem;
   --mo-comp-list-list-item-two-line-container-height: 4.5rem;
   --mo-comp-list-list-item-three-line-container-height: 5.5rem;
@@ -58,7 +57,7 @@
   --mo-comp-list-segmented-pressed-radius: var(--mo-sys-shape-corner-large);
   --mo-comp-list-segmented-selected-radius: var(--mo-sys-shape-corner-large);
   --mo-comp-list-segmented-padding-inline: 1rem;
-  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface);
+  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface-container);
   --mo-comp-list-segmented-hover-surface: var(--mo-sys-state-hover-state-layer-color);
   --mo-comp-list-segmented-pressed-surface: var(--mo-sys-state-pressed-state-layer-color);
   --mo-comp-list-segmented-disabled-surface: color-mix(in srgb, var(--mo-sys-color-on-surface) 10%, transparent);

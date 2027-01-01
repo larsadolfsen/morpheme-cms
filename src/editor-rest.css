@@ -45,9 +45,7 @@
   }
   /* ---- Spaces round a block of a page ---- */
 
-  /* The inset that lines text and rows up with a list's items. */
   .mo-editor-inset {
-    padding-inline: var(--mo-ref-space-200);
     overflow-wrap: break-word;
   }
   /* The supporting text of a control and the space before it. */
@@ -120,7 +118,6 @@
       margin: 0;
     }
     &:has(> .mo-list) > h2 {
-      padding-inline: var(--mo-ref-space-200);
       padding-block-end: var(--mo-ref-space-100);
     }
   }

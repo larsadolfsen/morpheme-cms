@@ -108,6 +108,8 @@ async function checkListLeftEdge(width) {
         right: (filled ? ul.querySelector('li') : row).getBoundingClientRect().right,
         content: lead.getBoundingClientRect().left,
         pad: parseFloat(getComputedStyle(row).paddingLeft),
+        fill: getComputedStyle(filled ? ul.querySelector('li') : row).backgroundColor,
+        page: getComputedStyle(document.body).backgroundColor,
       });
     }
     return out;
@@ -139,6 +141,8 @@ async function checkListLeftEdge(width) {
         problems.push(
           `${label}: ${where} a Segmented list's row content starts ${r.content - got.text} px in from its container, not the 16 dp padding`,
         );
+      if (r.kind === 'segmented' && r.fill === r.page)
+        problems.push(`${label}: ${where} a Segmented list's rows have the page's color ${r.page}, so their container can't be seen`);
     }
   };
   if (await onTestPage(page, label)) {
@@ -163,6 +167,31 @@ async function checkListLeftEdge(width) {
   await page.waitForSelector('.ProseMirror ul.mo-block-list', { timeout: 30_000 });
   await animationsSettled(page);
   verify('in the editor', await page.evaluate(measure, '.ProseMirror'));
+  for (const route of ['', 'style/color', 'block-settings']) {
+    await page.goto(`${site}/editor/#${route}`);
+    await page.waitForSelector('main h2 + ul.mo-is-segmented > li', { timeout: 30_000 });
+    await animationsSettled(page);
+    const groups = await page.evaluate(() =>
+      [...document.querySelectorAll('main h2 + ul.mo-is-segmented')].map((ul) => {
+        const title = ul.previousElementSibling;
+        const text = document.createRange();
+        text.selectNodeContents(title);
+        const row = ul.querySelector('li');
+        return {
+          name: title.textContent,
+          title: text.getBoundingClientRect().left,
+          row: row.getBoundingClientRect().left,
+          fill: getComputedStyle(row).backgroundColor,
+          page: getComputedStyle(document.body).backgroundColor,
+        };
+      }),
+    );
+    for (const g of groups) {
+      if (Math.abs(g.title - g.row) > 0.5)
+        problems.push(`${label}: #${route} the heading "${g.name}" starts at ${g.title}, not at its list's edge ${g.row}`);
+      if (g.fill === g.page) problems.push(`${label}: #${route} the rows under "${g.name}" have the page's color ${g.page}`);
+    }
+  }
   await page.close();
 }
 
