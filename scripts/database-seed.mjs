@@ -33,7 +33,7 @@ export async function seedSql(documents, directory) {
   const db = new DatabaseSync(file);
   let sql = '';
   for (const { sql: ddl } of db.prepare("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'").all())
-    sql += `${ddl.replace(/^CREATE (TABLE|INDEX) /, 'CREATE $1 IF NOT EXISTS ')};\n`;
+    sql += `${ddl.replace(/^CREATE (TABLE|INDEX|TRIGGER) /, 'CREATE $1 IF NOT EXISTS ')};\n`;
   for (const { name } of db
     .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name != 'publications'")
     .all())
