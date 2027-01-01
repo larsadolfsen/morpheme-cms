@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { blockIdsOf } from '../../../lib/blocks.mjs';
+import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
-import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { timeOfMoment } from '../../../lib/notice.mjs';
 import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
 import { draftPath, pageOf } from '../../../lib/versions.mjs';
@@ -19,8 +19,11 @@ import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../
 import { EmptyNote } from '../../ui';
 import { zoneName } from '../../when';
 import type { Group } from '../blocks/fields/PagePicker';
+import { BlockChecks } from '../components/BlockChecks';
+import { BlockToolbar } from '../components/BlockToolbar';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
+import { siteBlocks } from '../data/blocks/registry';
 import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
@@ -170,6 +173,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!frame || !page || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const isPlaced = (id: string) => isHeldRow(byId.get(id));
+    const nameOf = (id: string) => {
+      const block = parseBlock(blockDivOf(id, byId) ?? '');
+      const made = siteBlocks.find(({ type }) => type === block?.type);
+      return made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+    };
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     let drawn = byId.get(page.image?.['@id'])?.contentUrl;
@@ -188,7 +196,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, draw, showTop, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, nameOf, draw, showTop, keepTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
@@ -435,7 +443,13 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     >
       {drawing.times ? (
         <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} hidden={reading} onReady={setFrame}>
-          {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
+          {typing && typed && (
+            <>
+              <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />
+              <BlockChecks blocks={typed.blocks} typing={typing} />
+              <BlockToolbar typed={typed} frame={frame!} typing={typing} />
+            </>
+          )}
           {typing && typed?.picked && (
             <PostTopPopover
               key={typed.picked.mark}
