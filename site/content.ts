@@ -32,6 +32,7 @@ import {
   promotionsFor,
   promotionsIn,
   reopenedOn,
+  withoutDeadActions,
   withoutDeadButtons,
 } from '@morphemecms/cms/lib/promotions.mjs';
 import { appIdOf, blockNameOf } from '@morphemecms/cms/lib/appId.mjs';
@@ -303,25 +304,26 @@ const goneFrom = async (html: string, body = '', ids: string[]) => {
  */
 export const withPromotions = async (url: URL, parts: string[]) => {
   const drawn = parts.join('');
-  const live = await livePromotions();
+  const published = await livePromotions();
   const linked = [...(await linkedIds())];
-  if (!live.length && !linked.length) return { html: parts, promotions: [] };
+  if (!published.length && !linked.length) return { html: parts, promotions: [] };
   const path = decodeURI(url.pathname).replace(/\/?$/, '/');
   const page = (await pagesByPath()).get(path);
   const post = page ? undefined : (await allPosts()).find((p) => postPath(p) === path);
   const entry = page ?? post;
-  const targets = live.flatMap(({ potentialAction = [] }) => potentialAction.map((action: Promotion) => action.target ?? ''));
+  const targets = published.flatMap(({ potentialAction = [] }) => potentialAction.map((action: Promotion) => action.target ?? ''));
   const gone = await goneFrom(drawn, entry?.body, [
     ...linked,
     ...targets.filter((target: string) => /^#./.test(target)).map((target: string) => target.slice(1)),
   ]);
   const html = parts.map((part) => withoutDeadButtons(part, gone));
+  const live = withoutDeadActions(published, gone);
   const here = { id: entry && (await idOf(entry)), url, tags: post?.data.categories ?? [] };
   const shown = promotionsFor(live, here);
   const reopened = reopenedOn(live, here);
   const byThemselves = idsOf(shown);
   const again = idsOf(reopened);
-  const promotions = (await withImages(promotionsIn(live, [...reopened, ...shown], html.join(''), gone))).map((promotion) => ({
+  const promotions = (await withImages(promotionsIn(live, [...reopened, ...shown], html.join('')))).map((promotion) => ({
     promotion,
     block: promotionBlockName(promotion)!,
     opens: isOpened(promotion),

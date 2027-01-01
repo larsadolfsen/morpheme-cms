@@ -158,18 +158,22 @@ test('a popup closed on an earlier visit opens from its button only', async (t) 
   assert.deepEqual(open(), ['hours']);
 });
 
-async function visitWithReopening(t, stored = {}, typed = {}) {
-  const corner = `<div data-place="corner" data-reopens="offer" hidden><button command="show-modal" commandfor="offer"></button></div>
-    <div id="book" data-place="corner"></div>`;
+const REOPENS = '<div data-place="corner" data-reopens="offer" hidden><button command="show-modal" commandfor="offer"></button></div>';
+
+async function visitWithReopening(t, stored = {}, typed = {}, reopens = REOPENS) {
+  const corner = `${reopens}<div id="book" data-place="corner"></div>`;
   const visited = await visitWithPopups(t, stored, corner, (document) => {
-    document.getElementById('offer').innerHTML =
-      '<input name="email"><input type="checkbox" name="news" value="weekly"><input type="password" name="secret"><input name="code" autocomplete="one-time-code">';
+    const offer = document.getElementById('offer');
+    offer.toggleAttribute('data-keeps-typed', true);
+    offer.innerHTML = `<form><input name="email"><input type="checkbox" name="news" value="weekly"><input type="password" name="secret">
+      <input name="code" autocomplete="one-time-code"></form>`;
     const sessionStorage = {
       getItem: (key) => typed[key] ?? null,
       setItem: (key, value) => (typed[key] = value),
       removeItem: (key) => delete typed[key],
     };
-    t.after(setGlobals({ sessionStorage }));
+    const { defaultView } = document;
+    t.after(setGlobals({ sessionStorage, addEventListener: defaultView.addEventListener.bind(defaultView) }));
   });
   const { CORNER_SCRIPT } = await import('../theme/components/openItself.ts');
   new Function(CORNER_SCRIPT)();
@@ -177,7 +181,8 @@ async function visitWithReopening(t, stored = {}, typed = {}) {
   await settled();
   const { document } = visited;
   const inCorner = () => [...document.querySelectorAll('[data-place]:not([hidden])')].map(({ id, dataset }) => dataset.reopens ?? id);
-  return { ...visited, typed, inCorner, field: (name) => document.querySelector(`[name="${name}"]`) };
+  const goBack = () => document.defaultView.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+  return { ...visited, inCorner, goBack, field: (name) => document.querySelector(`[name="${name}"]`) };
 }
 
 test('a closed popup leaves a button that opens it again, also on a later visit, until the visitor is done', async (t) => {
@@ -210,11 +215,20 @@ test('a popup that opens again keeps what was typed until the visitor is done, a
     field('email').dispatchEvent(new Event('input', { bubbles: true }));
     assert.ok(!/secret|code/.test(JSON.stringify(typed)));
   });
-  await t.test('another page', async (t) => {
-    const { document, field } = await visitWithReopening(t, {}, typed);
+  await t.test('another page, where only a button in the text opens it', async (t) => {
+    const { document, field } = await visitWithReopening(t, {}, typed, '');
     assert.deepEqual([field('email').value, field('news').checked, field('secret').value], ['my email', true, '']);
     document.getElementById('offer').dispatchEvent(new Event('promotion:done'));
     assert.deepEqual(typed, {});
+  });
+  await t.test('back to a page the browser kept', async (t) => {
+    const { field, goBack } = await visitWithReopening(t, {}, typed);
+    typed['promotion-typed-offer'] = '{"email":"typed on the next page"}';
+    goBack();
+    assert.equal(field('email').value, 'typed on the next page');
+    delete typed['promotion-typed-offer'];
+    goBack();
+    assert.equal(field('email').value, '');
   });
 });
 

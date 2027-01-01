@@ -1,15 +1,13 @@
 export default function actionBar() {
   if (CSS.supports('container-type', 'scroll-state')) return;
   const bars = document.querySelectorAll('[data-place]:not([data-place="corner"])');
-  const buttons = [...document.querySelectorAll('[data-place="corner"]')].map((button) => ({
-    button,
-    waits: button.matches(':has(> [href="#top"])'),
-  }));
+  const buttons = document.querySelectorAll('[data-place="corner"]');
   let last = scrollY;
   const place = (atEnd: boolean) => {
     const down = scrollY > last && scrollY > 0;
     for (const bar of bars) bar.toggleAttribute('data-hidden', down);
-    for (const { button, waits } of buttons) button.toggleAttribute('data-hidden', (down && !atEnd) || (waits && scrollY < innerHeight));
+    for (const button of buttons)
+      button.toggleAttribute('data-hidden', (down && !atEnd) || (scrollY < innerHeight && button.matches(':has(> [href="#top"])')));
   };
   place(false);
   addEventListener(

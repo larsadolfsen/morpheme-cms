@@ -19,7 +19,7 @@ export const CORNER_SCRIPT = `{
   };
   show();
   document.addEventListener('promotions:change', show);
-  addEventListener('pageshow', show);
+  addEventListener('pageshow', ({ persisted }) => persisted && show());
 }`;
 
 /** The promotions a visitor has closed, or is done with, kept in the browser. */
@@ -40,8 +40,8 @@ const kept = (key: string) => {
     },
   };
 };
-export const closedPromotions = () => kept(CLOSED);
-export const donePromotions = () => kept(DONE);
+export const closed = kept(CLOSED);
+export const done = kept(DONE);
 
 /** Opens a popup by itself once, `at` seconds (`time`) or percent of the page (`scroll`), or as the visitor leaves (`exit`). It waits for the cookie banner and other dialogs. */
 export function openItself(popup: HTMLDialogElement, trigger: string | undefined, at: number, open: () => void) {

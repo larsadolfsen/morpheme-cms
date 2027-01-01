@@ -1,10 +1,8 @@
 import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
 import { barsAbove, stackUnder } from '@theme/behaviors/on-scroll/onScroll';
-import { closedPromotions, donePromotions, openItself } from './openItself';
+import { closed, done, openItself } from './openItself';
 
 export default function promotions() {
-  const closed = closedPromotions();
-  const done = donePromotions();
   const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-promotion]')];
   const sheets = new Map<HTMLDialogElement, BottomSheetControls>();
   const opened = (dialog: HTMLDialogElement) => dialog.dispatchEvent(new Event('promotion:open'));
@@ -27,7 +25,7 @@ export default function promotions() {
       done.add(dialog.id);
       remember();
     });
-    if (document.querySelector(`[data-reopens="${dialog.id}"]`) && dialog.querySelector('input, select, textarea'))
+    if (dialog.matches('[data-keeps-typed]:has(input, select, textarea)'))
       void import('./typedText').then(({ keepTyped }) => keepTyped(dialog));
     dialog.addEventListener('click', (event) => (event.target as Element).closest('a') && dialog.close());
     dialog.addEventListener('command', (event) => {

@@ -312,6 +312,18 @@
         opacity var(--mo-sys-motion-spring-fast-effects);
     }
   }
+  @starting-style {
+    [data-reopens] {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      [data-reopens] {
+        scale: 0;
+      }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     [data-fab] {
       transition: opacity var(--mo-sys-motion-spring-fast-effects);

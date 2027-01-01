@@ -27,6 +27,7 @@ const frame =
       aria-description={promotion.description}
       data-promotion={byItself ? promotion.openOn : 'button'}
       data-open-at={byItself ? promotion.openAt : undefined}
+      data-keeps-typed={promotion.reopenLabel ? '' : undefined}
     >
       <Fragment set:html={html} />
     </ModalDialog>
