@@ -45,14 +45,16 @@ import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
 
-const savedTimeOf = ({ dateModified }: Record<string, any>) =>
-  /^\d{4}-\d{2}-\d{2}T/.test(dateModified) ? new Date(dateModified) : undefined;
-const savedTime = async (page: Record<string, any>, env: Env) => {
-  const known = savedTimeOf(page);
+const newest = (times: (Date | undefined)[]) => times.filter((time) => !!time).sort((a, b) => b.getTime() - a.getTime())[0];
+const savedTimeOf = ({ page, rows = [] }: OpenedPage) => {
+  const dates: string[] = [page!, ...rows.filter(isHeldRow)].map((row) => row.dateModified);
+  return newest(dates.filter((date) => /^\d{4}-\d{2}-\d{2}T/.test(date)).map((date) => new Date(date)));
+};
+const savedTime = async (opened: OpenedPage, env: Env) => {
+  const known = savedTimeOf(opened);
   if (known) return known;
-  const path = livePathOf(page);
-  const times = Object.values(await env.savedAt([path, draftPath(path)]));
-  return times.sort((a, b) => b.getTime() - a.getTime())[0];
+  const path = livePathOf(opened.page!);
+  return newest(Object.values(await env.savedAt([path, draftPath(path)])));
 };
 
 const onResize = (changed: () => void) => {
@@ -115,6 +117,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useFocusWhile(true);
   const [opened, setOpened] = useState<OpenedPage | null>(null);
   const [savedAt, setSavedAt] = useState<Date>();
+  const showSaved = (at?: Date) => setSavedAt((known) => newest([known, at]));
   const [drawing, setDrawing] = useState({ html: '', times: 0, byId: new Map<string, Record<string, any>>() });
   const [problem, setProblem] = useState('');
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
@@ -125,6 +128,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const [scheduling, setScheduling] = useState<{ groups?: Group[] } | null>(null);
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
+  useEffect(() => setMenu(null), [wide]);
   const nowTyped = useRef(typed);
   const keepTyped = (now: Typed) => {
     nowTyped.current = now;
@@ -137,10 +141,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
     setOpened(found);
-    savedTime(found.page, env).then(
-      (at) => setSavedAt((known) => (!known || at > known ? at : known)),
-      () => {},
-    );
+    savedTime(found, env).then(showSaved, () => {});
     setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
@@ -207,7 +208,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
         current = { ...saved.page, ...edits };
         setOpened({ ...opened, ...saved, page: current });
-        setSavedAt(savedTimeOf(saved.page) ?? new Date());
+        showSaved(savedTimeOf(saved) ?? new Date());
         changed.current = true;
       };
       if (isDirty(now)) {
