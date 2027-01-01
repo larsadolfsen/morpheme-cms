@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
@@ -15,6 +15,7 @@ import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNo
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
 import { ScheduleDialog, type PublishWay } from '../../ScheduleDialog';
+import type { MarkdownCollection } from '../../schema';
 import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
 import { zoneName } from '../../when';
@@ -23,7 +24,7 @@ import { BlockChecks } from '../components/BlockChecks';
 import { BlockToolbar } from '../components/BlockToolbar';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
-import { siteBlocks } from '../data/blocks/registry';
+import { asStandardTemplate, siteBlocks } from '../data/blocks/registry';
 import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
@@ -40,11 +41,13 @@ import {
 import { collectionsFor } from '../data/settings/site';
 import { useFocusWhile } from '../hooks/focus';
 import { useAtLeast } from '../hooks/useAtLeast';
+import { usePageEvent } from '../hooks/usePageEvent';
 import type { Env } from '../shell/App';
 import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
+import { newRowsOf } from './newRows.mjs';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
@@ -172,12 +175,13 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useEffect(() => {
     if (!frame || !page || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
-    const isPlaced = (id: string) => isHeldRow(byId.get(id));
-    const nameOf = (id: string) => {
+    const kindOf = (id: string) => {
       const block = parseBlock(blockDivOf(id, byId) ?? '');
       const made = siteBlocks.find(({ type }) => type === block?.type);
-      return made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      return { type: block?.type, name, hidden: block?.props.hidden === true };
     };
+    const template = asStandardTemplate(collection.template, standardPage());
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     let drawn = byId.get(page.image?.['@id'])?.contentUrl;
@@ -196,7 +200,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, nameOf, draw, showTop, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, kindOf, template, draw, showTop, keepTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
@@ -223,7 +227,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
     const { image } = edits;
     const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
-    return savePage({ ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image });
+    const page = { ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image };
+    return savePage(page, newRowsOf(page, from, byId));
   };
   const merge = async (before: Record<string, any>) => {
     const { body } = frame!.contentDocument!;
@@ -251,7 +256,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       setProblem(e.message);
     });
   };
-  const collection = collectionsFor(env.files).find((c) => c.id === list)!;
+  const collection = collectionsFor(env.files).find((c) => c.id === list) as MarkdownCollection;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
   const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
     const now = nowTyped.current;
@@ -317,13 +322,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
-    const closeMenu = () => setMenu(null);
-    frame?.contentDocument?.addEventListener('pointerdown', closeMenu);
-    return () => {
-      places.forEach((place) => place?.removeEventListener('keydown', onKey));
-      frame?.contentDocument?.removeEventListener('pointerdown', closeMenu);
-    };
+    return () => places.forEach((place) => place?.removeEventListener('keydown', onKey));
   }, [frame]);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  usePageEvent(frame, 'pointerdown', closeMenu);
 
   const hasBoth = opened?.status === 'changed';
   const reading = hasBoth && view === 'live';
@@ -331,7 +333,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!hasBoth) setView('draft');
   }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
-  const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
+  const standardPage = () => standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving || reading;
   const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
@@ -403,7 +405,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 disabled={!canSave}
                 onClick={toggleMenu}
               />
-              <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
+              <Menu anchor={menu} label={t.common.save} onClose={closeMenu}>
                 <MenuItem onClick={() => void change()}>{t.common.save}</MenuItem>
                 <MenuItem onClick={() => void change(undefined, undefined, true)}>{t.common.saveAndClose}</MenuItem>
               </Menu>
@@ -421,7 +423,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 onMenu={toggleMenu}
                 onClick={publish}
               />
-              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={() => setMenu(null)}>
+              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={closeMenu}>
                 {laterWays.map((way) => (
                   <MenuItem key={way} onClick={() => askPublish([way])}>
                     {say[way]}
@@ -483,7 +485,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           times={opened!.times ?? {}}
           live={live}
           text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
-          standard={isStandard()}
+          standard={!!standardPage()}
           publishOnly={isFile(page!)}
           groups={publishing.groups}
           now={{

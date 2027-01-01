@@ -23,7 +23,7 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 const { EditorState } = await import('@milkdown/kit/prose/state');
 const { eyebrowHtml } = await import('../../../lib/eyebrow.mjs');
 const { markdownNow } = await import('../../../lib/markdown.ts');
-const { makeMove, pageText, textEditor, unitsOf } = await import('./pageText.mjs');
+const { makeChange, pageText, textEditor, unitsOf } = await import('./pageText.mjs');
 const { mergeEdits } = await import('./mergeEdits.mjs');
 const editor = await textEditor().create();
 
@@ -204,19 +204,25 @@ test('two people can change a page where an aligned list follows another list', 
   assert.deepEqual(merged?.text?.match(/^A|one|two|B$/g), ['A', 'one', 'two', 'B']);
 });
 
-/** The page after its blocks `ids` moved one place up (-1) or down (1), or why they can't move. */
-function moving(text, ids, by, places) {
+/** The page after a change that `planOf` gives, or why it can't be made. */
+function changing(text, places, planOf) {
   const opened = open({ name: 'About', text }, places);
   const docs = docsOf(opened);
-  const move = opened.move(docs, ids, by);
-  if (!move.ok) return move.why;
+  const plan = planOf(opened, docs);
+  if (plan.ok === false) return plan.why;
   const changes = Object.fromEntries(opened.regions.map(({ mark }) => [mark, EditorState.create({ doc: docs[mark] }).tr]));
-  makeMove(move, changes);
-  for (const mark in changes) docs[mark] = changes[mark].doc;
-  docs[move.into].check();
+  makeChange(plan, changes);
+  for (const mark in changes) {
+    docs[mark] = changes[mark].doc;
+    docs[mark].check();
+  }
   for (const { mark, allows } of opened.regions) assert.ok(allows(docs[mark], docs[mark]), mark);
   return opened.page(docs).text;
 }
+/** The page after its blocks `ids` moved one place up (-1) or down (1), or why they can't move. */
+const moving = (text, ids, by, places) => changing(text, places, (opened, docs) => opened.move(docs, ids, by));
+const removing = (text, ids, places) => changing(text, places, (opened, docs) => opened.remove(docs, ids));
+const duplicating = (text, id, copyId, places) => changing(text, places, (opened, docs) => opened.duplicate(docs, id, copyId));
 
 test('a block moves past the part beside it, and the rest of the text stays exactly as it was', () => {
   const text = 'Some  *text*\n\n* one\n* two\n\n::block{#b1}\n\n| a |\n|---|\n\nLast  one\n';
@@ -262,12 +268,21 @@ test('selected blocks that stand together move together', () => {
   assert.deepEqual([into, at], ['text', 7]);
 });
 
-test('a section color that no heading follows never reaches a heading when a block moves', () => {
+test('a section color that no heading follows never reaches a heading when a block moves or goes', () => {
   const color = '<div data-section="primary"></div>';
   const text = `Hi\n\n${color}\n\n::block{#b1}\n\n## Hours\n\nOpen`;
   assert.equal(moving(text, ['b1'], 1), `Hi\n\n## Hours\n\n${color}\n\n::block{#b1}\n\nOpen`);
   assert.equal(moving(text, ['b1'], -1), `${color}\n\n::block{#b1}\n\nHi\n\n## Hours\n\nOpen`);
   assert.equal(moving(`Hi\n\n::block{#b1}\n\n${color}`, ['b1'], 1), 'edge');
+  assert.equal(removing(text, ['b1']), 'Hi\n\n## Hours\n\nOpen');
+
+  const label = eyebrowHtml('Since 1990');
+  const labelled = `Hi\n\n${color}\n\n${label}\n\n::block{#b1}\n\n## Hours\n\nOpen`;
+  for (const places of [undefined, ['heading', 'intro', 'text']]) {
+    assert.equal(removing(labelled, ['b1'], places), `Hi\n\n${label}\n\n## Hours\n\nOpen`);
+    assert.equal(moving(labelled, ['b1'], 1, places), `Hi\n\n${label}\n\n## Hours\n\n::block{#b1}\n\nOpen`);
+    assert.equal(moving(labelled, ['b1'], -1, places), `Hi\n\n::block{#b1}\n\n${label}\n\n## Hours\n\nOpen`);
+  }
 });
 
 test('a block moves in and out of a section, and past a heading with its label as one part', () => {
@@ -288,7 +303,7 @@ test('the H1 stays above the page when a block above it moves down', () => {
   const opened = open({ name: 'About', text: '::block{#b1}\n\n# About\n\nHello\n\nBye' });
   const { tr } = EditorState.create({ doc: docsOf(opened).text });
   tr.insertText('!', tr.doc.content.size - tr.doc.lastChild.nodeSize - 1);
-  makeMove(opened.move({ text: tr.doc }, ['b1'], 1), { text: tr });
+  makeChange(opened.move({ text: tr.doc }, ['b1'], 1), { text: tr });
   assert.equal(opened.page({ text: tr.doc }).text, '# About\n\nHello!\n\n::block{#b1}\n\nBye');
   assert.equal(
     moving(`::block{#b1}\n\n<div data-section="primary"></div>\n\n${label}\n\n# About\n\nHello`, ['b1'], 1),
@@ -307,4 +322,21 @@ test('typing can lose no block after one has moved', () => {
   const { tr } = EditorState.create({ doc: moved });
   assert.ok(allows(EditorState.create({ doc: moved }).tr.insertText('!', 1).doc, moved));
   assert.ok(!allows(tr.delete(moved.child(0).nodeSize, moved.content.size).doc, moved));
+});
+
+test('a removed block takes only its own line, and the parts around it stay as they were', () => {
+  const text = '::block{#b1}\n\nSome  *text*\n\n* one\n\n::block{#b2}\n\n* two\n::block{#b3}\n\nLast  one\n';
+  assert.equal(removing('Hi\n\n::block{#b1}\n\nSome  *text*\n', ['b1']), 'Hi\n\nSome  *text*\n');
+  assert.equal(removing(text, ['b1', 'b2']), 'Some  *text*\n\n* one\n\n- two\n::block{#b3}\n\nLast  one\n');
+  assert.equal(removing('::block{#b1}\n', ['b1']), '');
+  const section = '# About\n\n::block{#b1}\n\n<div data-section="surface"></div>\n\n## Hours\n\n::block{#b2}';
+  for (const places of [undefined, ['heading', 'intro', 'text']])
+    assert.equal(removing(section, ['b1', 'b2'], places), '# About\n\n<div data-section="surface"></div>\n\n## Hours');
+});
+
+test('a copy of a block stands right after it, also in a section', () => {
+  assert.equal(duplicating('Hi\n\n::block{#b1}\n\nSome  *text*\n', 'b1', 'b2'), 'Hi\n\n::block{#b1}\n\n::block{#b2}\n\nSome  *text*\n');
+  const section = '# About\n\n<div data-section="surface"></div>\n\n## Hours\n\n::block{#b1}';
+  for (const places of [undefined, ['heading', 'intro', 'text']])
+    assert.equal(duplicating(section, 'b1', 'b2', places), `${section}\n\n::block{#b2}`);
 });

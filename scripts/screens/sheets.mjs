@@ -1770,8 +1770,8 @@ async function checkFullScreenDialog(width, height) {
 
 async function openPageEditor(page, opened, answerTo = () => undefined) {
   await page.route(`${site}/api/content/documents`, (r) => {
-    const { action } = JSON.parse(r.request().postData());
-    const answer = answerTo(action) ?? (action === 'redirects' ? { pages: [] } : opened);
+    const { action, page: sent } = JSON.parse(r.request().postData());
+    const answer = answerTo(action, sent) ?? (action === 'redirects' ? { pages: [] } : opened);
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
   });
   await page.evaluate((at) => (location.hash = `#page-editor${at}`), opened.page.url);
@@ -1915,7 +1915,7 @@ async function checkEditorPageBlocks(width) {
     return `<!doctype html>${shell.documentElement.outerHTML}`;
   });
   await page.route(`${site}/blocks/carousel/`, (r) => r.fulfill({ contentType: 'text/html', body: footerCarousel }));
-  await openPageEditor(page, opened);
+  await openPageEditor(page, opened, (action, sent) => (action === 'save' ? { ...opened, page: sent } : undefined));
   const frame = page.frameLocator('iframe');
   await frame.locator('[contenteditable="true"] [data-carousel]').first().waitFor();
   await page.waitForTimeout(400);
@@ -1932,6 +1932,32 @@ async function checkEditorPageBlocks(width) {
   if (!(await frame.locator('[data-carousel-show-all]').first().isVisible()))
     problems.push(`${label}: Show all is missing under the carousel`);
   if (!(await frame.locator('[data-filter-chips]').isVisible())) problems.push(`${label}: the filter above the cards is missing`);
+  const blocks = frame.locator('.mo-editor-block-select');
+  const choose = async (action) => {
+    await blocks.first().click({ position: { x: 100, y: 20 } });
+    await page.getByRole('toolbar', { name: '1 block selected' }).getByRole('button', { name: 'More', exact: true }).click();
+    await page.getByRole('menuitem', { name: action }).click();
+  };
+  const expectBlocks = async (count, after) => {
+    await page.waitForTimeout(200);
+    const found = await blocks.count();
+    if (found !== count) problems.push(`${label}: ${found} blocks after ${after}, not ${count}`);
+  };
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  await choose('Remove');
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
+  await expectBlocks(2, 'Remove');
+  await undo.click();
+  await expectBlocks(3, 'Undo brings the removed block back');
+  await choose('Duplicate');
+  await expectBlocks(4, 'Duplicate');
+  const copied = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');
+  await page.keyboard.press('ControlOrMeta+s');
+  const { page: saved, rows } = (await copied).postDataJSON();
+  const sent = rows.filter((row) => row['@type'] === 'ItemList').map((row) => row['@id']);
+  if (sent.length !== 1 || !saved.text.includes(`::block{#browse}\n\n::block{#${sent[0]}}`))
+    problems.push(`${label}: a save sends the blocks ${sent.join(', ') || '(none)'} for a duplicated one`);
+  await undo.click();
   await page.getByRole('tab', { name: 'Published', exact: true }).click();
   const website = page.locator('iframe').last().contentFrame();
   await website.locator('[data-carousel-show-all]').first().waitFor();

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { groupMove, hideChoice, removeChoice } from './blockActionRules.mjs';
+import { text } from '../../i18n/en-US/text.ts';
+import { allowsAnother, groupMove, hideChoice, removal, removeChoice } from './blockActionRules.mjs';
 
 test('Hide hides all that are shown, a mix reads Hide, and only hidden blocks read Show', () => {
   const some = hideChoice([
@@ -41,4 +42,30 @@ test('selected blocks move together past one part, not apart, not past an edge o
   assert.deepEqual(groupMove(parts, [0, 3], 1), { ok: false, why: 'apart' });
   assert.deepEqual(groupMove(parts, [0], -1), { ok: false, why: 'edge' });
   assert.deepEqual(groupMove(parts, [4], 1), { ok: false, why: 'locked' });
+});
+
+test('the last shown block of a kind the page needs stays, and a kind at its limit or not allowed gets no copy', () => {
+  const blocks = [
+    { id: 'a', type: 'posts', hidden: false },
+    { id: 'b', type: 'posts', hidden: false },
+    { id: 'c', type: 'posts', hidden: true },
+    { id: 'd', type: 'search', hidden: false },
+    { id: 'e', type: 'cards', hidden: false },
+  ];
+  const template = { required: ['posts'], locked: ['search'], max: { posts: 3, cards: 2 } };
+  assert.deepEqual(removal(blocks, ['a', 'e'], template), { removed: ['a', 'e'], kept: [] });
+  assert.deepEqual(removal(blocks, ['a', 'b', 'c', 'd', 'e'], template), { removed: ['b', 'c', 'e'], kept: ['a', 'd'] });
+  assert.deepEqual(removal(blocks, ['a', 'b'], undefined), { removed: ['a', 'b'], kept: [] });
+  assert.deepEqual(
+    ['a', 'd', 'e'].map((id) => allowsAnother(blocks, id, template)),
+    [false, false, true],
+  );
+  assert.ok(allowsAnother(blocks, 'd', undefined));
+  assert.ok(!allowsAnother(blocks, 'e', { blocks: ['posts'] }));
+});
+
+test('the question before a removal names every block', () => {
+  const names = ['Cards', 'Table', 'Tabs', 'List', 'Steps', 'Carousel'];
+  const question = text.removeBlocks(names.length, names, ['Search']);
+  for (const name of [...names, 'Search']) assert.match(question, new RegExp(name));
 });

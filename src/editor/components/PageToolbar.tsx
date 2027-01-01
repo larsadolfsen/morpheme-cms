@@ -1,6 +1,7 @@
-import { useEffect, type MouseEvent, type ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { SiteToolbar } from '../../themeUi';
 import { useBeside, type Place } from '../hooks/useBeside';
+import { usePageEvent } from '../hooks/usePageEvent';
 
 /** The actions of what is selected on the page, in a floating toolbar beside it. `onScroll` hears that the page scrolls. */
 export function PageToolbar({
@@ -19,12 +20,7 @@ export function PageToolbar({
   children: ReactNode;
 }) {
   const { part, shown } = useBeside(place, frame, 'above', docked);
-  useEffect(() => {
-    if (!onScroll) return;
-    const page = frame.contentDocument!;
-    page.addEventListener('scroll', onScroll, { passive: true });
-    return () => page.removeEventListener('scroll', onScroll);
-  }, [frame, onScroll]);
+  usePageEvent(frame, 'scroll', onScroll);
   if (!shown) return null;
   return (
     <SiteToolbar

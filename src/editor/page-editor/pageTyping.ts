@@ -10,18 +10,25 @@ import { EditorState, Plugin, Selection, type Transaction } from '@milkdown/kit/
 import { Decoration, DecorationSet, EditorView } from '@milkdown/kit/prose/view';
 import checkIcon from 'virtual:icon/check';
 import { announce } from '../../../lib/announce';
+import { isBlockRow } from '../../../lib/blocks.mjs';
+import { isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { withOwnBlocks } from '../../../lib/storage/ownBlocks.mjs';
 import { checkMarks } from '../../checkMarks.mjs';
 import { markdownNow } from '../../../lib/markdown';
 import { parseMarker } from '../../../lib/section-marker.mjs';
 import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
-import { keptIn, makeMove, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
+import { allowsAnother, removal } from './blockActionRules.mjs';
+import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { t } from '../../i18n';
+import type { Template } from '../../schema';
 import { editLink, hasMark, linkAt } from './textLink';
 
 type Mark = 'strong' | 'emphasis';
 type Region = ReturnType<typeof pageText>['regions'][number];
+type Change = Parameters<typeof makeChange>[0];
+type Kind = { type?: string; name: string; hidden: boolean };
 /** The post's featured image and date, which are changed where they stand. */
 export type PostTop = { image?: Record<string, any>; datePublished?: string };
 export type Typed = PostTop & {
@@ -35,8 +42,9 @@ export type Typed = PostTop & {
   picked: { mark: Picked; place: Place } | null;
   /** The page's blocks, where each stands in `Typing`'s `layer`. */
   blocks: (Place & { id: string; name: string; selected: boolean })[];
-  /** Where the selected blocks stand together, in the frame's window, and why they can't move up or down. */
-  chosen: (Place & { up?: string; down?: string }) | null;
+  /** Where the selected blocks stand together, in the frame's window, why they can't move up or down, whether they are one block that can be
+   * copied, and the names of those that can be removed and of those the page needs. */
+  chosen: (Place & { up?: string; down?: string; canDuplicate: boolean; removed: string[]; kept: string[] }) | null;
 };
 export type Typing = {
   undo: () => void;
@@ -50,6 +58,10 @@ export type Typing = {
   select: (ids: string[]) => void;
   /** Moves the selected blocks past the part above (-1) or below (1) them. */
   move: (by: -1 | 1) => void;
+  /** Puts a copy of the selected block right after it. */
+  duplicate: () => Promise<void>;
+  /** Takes the selected blocks out of the page, except those it needs. */
+  remove: () => void;
   /** The element over the page that the blocks' checkboxes are drawn in. */
   layer: HTMLElement;
   destroy: () => void;
@@ -107,13 +119,14 @@ const lowerHeadings = (level: number) =>
   });
 
 /** Makes the texts of the drawn page editable. `draw` gives what the site shows for a part of the text that isn't typed in,
- * `isPlaced` whether the page has the block with an ID, `nameOf` what a block is called, `showTop` draws a post's image and date, and `onChange` hears what the page
+ * `rows` the page's blocks by ID, which get the copies that are made, `kindOf` what a block is, `template` which blocks the page needs, `showTop` draws a post's image and date, and `onChange` hears what the page
  * holds after each change. */
 export async function startTyping(
   doc: Document,
   page: Record<string, any>,
-  isPlaced: (id: string) => boolean,
-  nameOf: (id: string) => string,
+  rows: Map<string, Record<string, any>>,
+  kindOf: (id: string) => Kind,
+  template: Template | undefined,
   draw: (source: string) => Promise<DocumentFragment>,
   showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
@@ -124,17 +137,16 @@ export async function startTyping(
   await editor.create();
   const { ctx } = editor;
   const placeOf = (mark: string) => doc.querySelector<HTMLElement>(`[data-editor="${mark}"]`);
-  const text = pageText(page, new Set(PLACES.filter(placeOf)), isPlaced, ctx, markdownNow);
+  const text = pageText(page, new Set(PLACES.filter(placeOf)), (id) => isHeldRow(rows.get(id)), ctx, markdownNow);
   const regions = placeOf('text') ? text.regions : [];
   const docsAtStart = Object.fromEntries(regions.map(({ mark, doc }) => [mark, doc]));
-  const names = new Map(text.blocks(docsAtStart).map(({ id }) => [id!, nameOf(id!)]));
+  const kinds = new Map(text.blocks(docsAtStart).map(({ id }) => [id!, kindOf(id!)]));
+  const nameOf = (id: string) => kinds.get(id)!.name;
 
   const drawn = new Map<string, DocumentFragment>();
-  await Promise.all(
-    [...new Set(regions.flatMap((region) => keptIn(region.doc)))].map(async (source) =>
-      drawn.set(source, await draw(parseMarker(source) ? source : [source, ...text.definitions].join('\n\n'))),
-    ),
-  );
+  const drawPart = async (source: string) =>
+    drawn.set(source, await draw(parseMarker(source) ? source : [source, ...text.definitions].join('\n\n')));
+  await Promise.all([...new Set(regions.flatMap((region) => keptIn(region.doc)))].map(drawPart));
   const copyOf = (source: string) => doc.importNode(drawn.get(source)!, true);
   const fixed = ({ attrs }: Node) => {
     const nodes = copyOf(attrs.source);
@@ -184,6 +196,7 @@ export async function startTyping(
   let picked: Picked | null = null;
   let chosen: string[] = [];
   let blocks: Typed['blocks'] = [];
+  let actions: ReturnType<typeof actionsNow> | null = null;
   let now: { name: string; text: string | undefined };
   let top: PostTop = { image: page.image, datePublished: page.datePublished };
 
@@ -214,17 +227,29 @@ export async function startTyping(
       if (!boxes.length) return [];
       const { top, bottom, left, right } = around(boxes);
       const place = { top: top - from.top, bottom: bottom - from.top, left: left - from.left, right: right - from.left };
-      return [{ id: id!, name: names.get(id!)!, selected: chosen.includes(id!), ...place }];
+      return [{ id: id!, name: nameOf(id!), selected: chosen.includes(id!), ...place }];
     });
   };
+  const onPage = () => text.blocks(docs()).map(({ id }) => ({ id: id!, ...kinds.get(id!)! }));
   const whyNot = (by: -1 | 1) => {
     const plan = text.move(docs(), chosen, by);
     if (plan.ok) return undefined;
     return plan.why === 'apart' ? t.text.moveApart : t.text[by < 0 ? 'moveAtTop' : 'moveAtBottom'];
   };
+  const actionsNow = () => {
+    const here = onPage();
+    const { removed, kept } = removal(here, chosen, template);
+    return {
+      up: whyNot(-1),
+      down: whyNot(1),
+      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(here, chosen[0], template),
+      removed: removed.map(nameOf),
+      kept: kept.map(nameOf),
+    };
+  };
   const chosenIn = (): Typed['chosen'] => {
     const all = blocks.filter((block) => block.selected);
-    if (!all.length) return null;
+    if (!all.length || !actions) return null;
     const from = layer.getBoundingClientRect();
     const { top, bottom, left, right } = around(all);
     return {
@@ -232,8 +257,7 @@ export async function startTyping(
       bottom: from.top + bottom,
       left: from.left + left,
       right: from.left + right,
-      up: whyNot(-1),
-      down: whyNot(1),
+      ...actions,
     };
   };
   const read = () => {
@@ -257,6 +281,7 @@ export async function startTyping(
   const tell = () => {
     if (doc.body.inert) return;
     blocks = blocksNow();
+    actions = chosen.length ? actionsNow() : null;
     tellPlaces();
   };
   const change = (view: EditorView, allows: Region['allows'], tr: Transaction) => {
@@ -286,6 +311,8 @@ export async function startTyping(
     if (!last) return;
     last[run]();
     to.push(last);
+    const here = onPage().map(({ id }) => id);
+    chosen = chosen.filter((id) => here.includes(id));
     read();
     tell();
   };
@@ -333,16 +360,15 @@ export async function startTyping(
     tell();
   };
   const show = (ids: string[]) => {
-    const { mark, to } = text.blocks(docs()).find(({ id }) => ids.includes(id!))!;
-    const dom = viewOf(mark).nodeDOM(to - 1) as HTMLElement;
+    const block = text.blocks(docs()).find(({ id }) => ids.includes(id!));
+    if (!block) return;
+    const dom = viewOf(block.mark).nodeDOM(block.to - 1) as HTMLElement;
     (dom.style.display === 'contents' ? dom.firstElementChild : dom)?.scrollIntoView({ block: 'nearest' });
   };
-  const move = (by: -1 | 1) => {
-    const plan = text.move(docs(), chosen, by);
-    if (!plan.ok) return;
-    const changes = Object.fromEntries([...plan.cuts, { mark: plan.into }].map(({ mark }) => [mark, viewOf(mark).state.tr]));
-    makeMove(plan, changes);
-    const ids = chosen;
+  const make = (plan: Change, ids: string[]) => {
+    const marks = [...plan.cuts.map(({ mark }) => mark), ...(plan.into ? [plan.into] : [])];
+    const changes = Object.fromEntries(marks.map((mark) => [mark, viewOf(mark).state.tr]));
+    makeChange(plan, changes);
     const again = (run: typeof undo) => () => {
       quietly(() => Object.keys(changes).forEach((mark) => run(viewOf(mark).state, viewOf(mark).dispatch)));
       show(ids);
@@ -359,9 +385,37 @@ export async function startTyping(
     show(ids);
     read();
     tell();
-    announce(
-      chosen.length === 1 ? t.text.blockMoved(names.get(chosen[0])!, plan.place, plan.of) : t.text.blocksMoved(chosen.length, by < 0),
-    );
+  };
+  const move = (by: -1 | 1) => {
+    const plan = text.move(docs(), chosen, by);
+    if (!plan.ok) return;
+    make(plan, chosen);
+    announce(chosen.length === 1 ? t.text.blockMoved(nameOf(chosen[0]), plan.place, plan.of) : t.text.blocksMoved(chosen.length, by < 0));
+  };
+  const isOff = () => doc.body.inert || !doc.defaultView;
+  const remove = () => {
+    const { removed, kept } = removal(onPage(), chosen, template);
+    if (isOff() || !removed.length) return;
+    chosen = kept;
+    make(text.remove(docs(), removed), removed);
+    announce(removed.length === 1 ? t.text.blockRemoved(nameOf(removed[0])) : t.text.blocksRemoved(removed.length));
+  };
+  const duplicate = async () => {
+    const [id] = chosen;
+    const [, ...made] = withOwnBlocks([{ text: `::block{#${id}}`, creativeWorkStatus: page.creativeWorkStatus }], {
+      own: new Set(),
+      rowOf: (each) => rows.get(each),
+      newId: () => crypto.randomUUID(),
+    });
+    const copyId: string = made.at(-1)!['@id'];
+    made.forEach((row) => rows.set(row['@id'], row));
+    kinds.set(copyId, kinds.get(id)!);
+    await drawPart(`::block{#${copyId}}`);
+    if (isOff() || !onPage().some((block) => block.id === id)) return;
+    chosen = [copyId];
+    make(text.duplicate(docs(), id, copyId), chosen);
+    const all = onPage();
+    announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === copyId) + 1, all.length));
   };
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {
@@ -463,6 +517,8 @@ export async function startTyping(
     closePicked: () => pick(null),
     select,
     move,
+    duplicate,
+    remove,
     layer,
     destroy: () => {
       sizes.disconnect();
