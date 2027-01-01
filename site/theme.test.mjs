@@ -62,7 +62,7 @@ test('a theme cannot replace how a block is drawn', async () => {
   assert.ok(found.endsWith('theme/blocks/Buttons.tsx') && !found.includes('src/themes/'), found);
 });
 
-test('a theme cannot open images in a way nothing provides, and the gallery page is in every theme', () => {
+test('a theme cannot open images in a way nothing provides, and gallery is accepted', () => {
   const found = (theme) => themeProblems(theme).filter((p) => p.includes('imageOpensIn'));
   assert.deepEqual(found('mars'), [
     'src/themes/mars/theme.json: "imageOpensIn" is how an image opens when the block doesn\'t say: "none", "lightbox", "gallery", "link".',
