@@ -1,5 +1,5 @@
 import { actionsOfButtons, buttonsOfActions } from '../../../../lib/itemList.mjs';
-import { buttonKindAt } from '../../../../lib/promotions.mjs';
+import { buttonKindAt, promotionBlockName } from '../../../../lib/promotions.mjs';
 
 /** @typedef {Record<string, any>} Row */
 /** @typedef {{ where: string, pages: string[], tags: string[], openOn: string, delay: string, scroll: string, showOnTarget: boolean, reopens: boolean, reopenLabel: string }} Shown when and where a promotion is shown, as its form holds it */
@@ -59,6 +59,12 @@ const placeOf = ({ where, pages, tags }, match = 'any') => {
   return { filter: { match, rules: tags.map((value) => ({ field: 'keywords', comparison: 'contains', value })) } };
 };
 
+const componentOf = (promotion, { potentialAction = [] }) => {
+  if (promotionBlockName(promotion) !== 'actionbutton') return {};
+  if (potentialAction.length > 1) return { componentType: 'FabMenu' };
+  return promotion.componentType === 'FabMenu' ? { componentType: 'SmallExtendedFab' } : {};
+};
+
 /**
  * The promotion to save, from the values of its form.
  *
@@ -92,6 +98,7 @@ export function rowOf(promotion, fields, own, shown, addressOf) {
     ...kept,
     ...(image && !image.contentUrl ? { image } : {}),
     ...content,
+    ...componentOf(promotion, content),
     ...alsoOn,
     ...placeOf(/** @type {Shown} */ (shown), filter?.match),
     ...(shown.openOn ? { openOn: shown.openOn } : {}),

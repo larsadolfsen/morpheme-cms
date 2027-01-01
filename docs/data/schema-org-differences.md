@@ -24,7 +24,7 @@ The site writes schema.org JSON-LD, the data search engines read, for each page 
 | `isBasedOn`, on a template copy | The copy is published as what it shows |
 | `unlisted`, `decorative` | The page and the image are still published, the image without a description |
 | `shareImage` | It's only for the `og:image` tag |
-| `focalPoint` | It says how an image is cropped, not what it shows |
+| `crop`, `focalPoint` | They say how an image is cropped, not what it shows |
 | `seoTitle`, `seoDescription`, `shareTitle`, `shareDescription`, `canonicalUrl`, `noindex`, `nofollow` | They only fill the page's `title`, `meta`, and `link` tags |
 | `focusKeyword`, `relatedKeywords` | So search engines never mistake them for the tags in `keywords` |
 | A field the `item`'s `@type` doesn't take in schema.org, like `offers` on a `Thing` | The type doesn't have it. The field stays stored |
@@ -77,7 +77,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `containerColor` | On a `ListItem`, an app bar, or a promotion: the background's container color from [Color pairs](entries-and-item-types.md#color-pairs), like `tertiary-container` | schema.org's `color` is a product's own color, not a background |
 | `iconColor` | On a `ListItem`: the icon's Material 3 color role, like `tertiary` | schema.org's `color` is a product's own color |
 | `divider` | On a `ListItem`: a line above the entry's buttons | schema.org has no field for how an entry looks |
-| `icon` | On a `ListItem` or a menu item: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
+| `icon` | On a `ListItem`, a menu item, or an [action button](globals.md#morphemes-promotions) and its actions: the name of a [Material Symbols](https://fonts.google.com/icons) icon, like `rocket_launch` | schema.org has no field for an icon |
 | `copyText` | On an action or a `ListItem`: the text its button copies | schema.org has no field for text to copy |
 | `opensInNewTab` | On a menu item: `true` opens its page or address in a new tab | schema.org has no field for how a link opens |
 | `valueOptions` | On a form field: a radio button field's choices, each with its own `@id` and its label in `name` | schema.org's `PropertyValueSpecification` has no field for a list of choices |
@@ -122,7 +122,8 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | :--- | :--- | :--- |
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `removedKeywords` | On a file's record: the tags of its pages that a person took off it, so they don't come back | schema.org's `keywords` holds the tags it has, not the ones taken off |
-| `focalPoint` | On an image's use: the point the site crops around, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `crop` | On an image's use: the part of the image that shows, as left, top, width, and height, like `[0.1, 0.05, 0.8, 0.75]` | schema.org has no field for cropping |
+| `focalPoint` | On an image's use in a Media block: the point that stays as close to the center as possible in another shape, like `[0.5, 0.2]` | schema.org has no field for cropping |
 
 ### Fields on the site
 

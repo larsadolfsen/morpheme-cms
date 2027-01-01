@@ -1040,6 +1040,7 @@ describe('/api/content', () => {
         assert.deepEqual(saved.rows.find((row) => row['@id'] === saved.page.image['@id'])?.contentUrl, contentUrl);
         return [live.datePublished, contentUrl, description || undefined, decorative];
       };
+      const cropNow = async () => (await gateway.get({ kind: 'visitor' }, { id: 'p9' })).value.image.crop;
       const own = { contentUrl: '/images/file.png', description: 'For this post' };
       assert.deepEqual(await change(() => ({ image: own, datePublished: '2026-12-24' })), [
         '2026-12-24',
@@ -1052,8 +1053,17 @@ describe('/api/content', () => {
       assert.equal((await change(use({ description: '' })))[2], undefined);
       assert.equal((await change(use({ decorative: true })))[3], true);
       assert.ok(!(await change(use({ decorative: false })))[3]);
+      const crop = [0.1, 0.05, 0.8, 0.75];
+      await change(use({ crop }));
+      assert.deepEqual(await cropNow(), crop);
+      await change(use({ description: 'With a crop' }));
+      assert.deepEqual(await cropNow(), crop, 'another change keeps the crop');
+      await change(use({ crop: undefined }));
+      assert.equal(await cropNow(), undefined);
+      await change(use({ crop }));
       const fresh = { contentUrl: '/images/new.png', description: 'New here', decorative: false };
       assert.deepEqual((await change(() => ({ image: fresh }))).slice(1), ['/images/new.png', 'New here', undefined]);
+      assert.equal(await cropNow(), undefined, 'another image has no crop');
       assert.deepEqual((await change(() => ({ image: { contentUrl: '/images/library.png' } }))).slice(1), [
         '/images/library.png',
         undefined,

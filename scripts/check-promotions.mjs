@@ -14,6 +14,7 @@ const SHEET = 'ps6dk';
 const NOTIFICATION = 'pn2bf';
 const BUTTON = 'pf4bm';
 const TO_TOP = { id: 'pf7tp', page: '/blocks/section-colours/' };
+const MENU = { id: 'pm6ct', page: '/blocks/buttons/', opens: 'pw8rt' };
 const POPUP = 'pw3kz';
 const COPY = { id: 'pw8rt', text: '1 Harbor Street' };
 const problems = [];
@@ -163,6 +164,42 @@ async function checkActionButton(page, label) {
   await seen(TO_TOP.id, false, 'on a page with nothing to scroll');
 }
 
+async function checkMenu(page, label) {
+  const fab = page.locator(`#${MENU.id} button[aria-expanded]`);
+  await page.goto(`${site}${MENU.page}`);
+  await page.waitForLoadState('networkidle');
+  await fab.hover();
+  await page
+    .locator(`#${MENU.id} .mo-tooltip:popover-open`)
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: the button has no tooltip with its name`));
+  await page.mouse.move(100, 400);
+  await fab.click();
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(500);
+  if ((await fab.evaluate((el) => getComputedStyle(el.closest('[data-place]')).opacity)) !== '1')
+    problems.push(`${label}: an open menu goes away when the page scrolls down`);
+  await page.locator(`#${MENU.id} [commandfor="${MENU.opens}"]`).click();
+  await page
+    .locator(`dialog#${MENU.opens}[open]`)
+    .waitFor({ timeout: 5000 })
+    .catch(() => problems.push(`${label}: the pop-up did not open from the menu`));
+  await page.keyboard.press('Escape');
+  await page
+    .waitForFunction((id) => document.activeElement.matches(`#${id} [aria-expanded="false"]`), MENU.id, { timeout: 5000 })
+    .catch(() => problems.push(`${label}: the focus is not back on the button after the pop-up`));
+  await fab.click();
+  await page.waitForTimeout(500);
+  const corners = await fab.evaluate(async (el) => {
+    const seen = [];
+    el.click();
+    for (const end = performance.now() + 800; performance.now() < end; await new Promise(requestAnimationFrame))
+      seen.push(parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    return { least: Math.min(...seen), closed: seen.at(-1) };
+  });
+  if (corners.least < corners.closed / 2) problems.push(`${label}: the button turns into a square while the menu closes`);
+}
+
 async function checkReopening(page, label) {
   const popup = page.locator(`dialog#${POPUP}`);
   const again = page.locator(`[data-reopens="${POPUP}"]`);
@@ -236,6 +273,7 @@ for (const [width, height] of [
   });
   await at('a notification', checkNotification);
   await at('an action button', checkActionButton);
+  await at('an action button with a menu', checkMenu);
   await at('a button that opens a pop-up again', checkReopening);
   await at('a bottom sheet', (page, label) => openByButton(page, label, SHEET));
   await at('a button in a promotion', async (page, label) => {
@@ -254,5 +292,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, an action button makes room for the action bar, a closed pop-up opens again from the corner with what was typed, and a copy button says what it did.",
+  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, an action button makes room for the action bar, its menu stays while it is used, a closed pop-up opens again from the corner with what was typed, and a copy button says what it did.",
 );
