@@ -133,7 +133,7 @@ async function draw(site, out, dist, sql) {
     cpSync(dist, out, { recursive: true });
   }
   const { config: settings } = await import('../site/siteConfig.mjs');
-  if (settings.storage?.content === 'github') return console.log('The pages are built: none to draw.');
+  if (settings.storage?.content === 'github' || settings.deploy?.pages === 'html') return console.log('The pages are built: none to draw.');
   const worker = await startWorker(site, resolve(dist, '../dist-server/wrangler.json'), sql);
   const problems = [];
   const drawn = new Map();
