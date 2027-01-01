@@ -115,18 +115,27 @@ export type OpenedPage = {
   page: Record<string, any> | null;
   rows?: Record<string, any>[];
   status?: 'draft' | 'scheduled' | 'changed' | 'published';
+  times?: Times;
   shells?: string[];
 };
 
 export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
 
-type SavedPage = Required<Pick<OpenedPage, 'status'>> & { page: Record<string, any> };
+export type SavedPage = Required<Pick<OpenedPage, 'status' | 'times'>> & { page: Record<string, any> };
 
 export const savePage = (page: Record<string, any>): Promise<SavedPage> =>
   content('documents', { type: 'WebPage', action: 'save', page, openedAt: page.dateModified ?? null });
 
-export const publishPage = ({ '@id': id, dateModified: openedAt }: Record<string, any>): Promise<SavedPage> =>
-  content('documents', { type: 'WebPage', action: 'publish', id, openedAt });
+const changePage = (action: string, { '@id': id, dateModified: openedAt }: Record<string, any>, change = {}): Promise<SavedPage> =>
+  content('documents', { type: 'WebPage', action, id, openedAt, ...change });
+
+export const publishPage = (page: Record<string, any>) => changePage('publish', page);
+export const scheduleVersion = (page: Record<string, any>, times: ChangedTimes) => changePage('schedule', page, { times });
+export const unpublishVersion = (page: Record<string, any>, redirect?: string) => changePage('unpublish', page, { redirect });
+
+/** The pages that the page can send its visitors to once it's unpublished, or null for a page kept in a file. */
+export const redirectsFor = async ({ '@id': id }: Record<string, any>): Promise<Record<string, any>[] | null> =>
+  (await content<{ pages: Record<string, any>[] | null }>('documents', { type: 'WebPage', action: 'redirects', id })).pages;
 
 export const inCookieList = (path: string) => isJsonIn(path, config.cookieList);
 

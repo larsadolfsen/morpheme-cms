@@ -4,15 +4,30 @@ import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
+import { choose } from '../../ask';
 import { t } from '../../i18n';
 import { libraryAltOf } from '../../imageAlt.mjs';
 import { documentHtml, pageDocument, partNodes, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
-import { SiteButton, SiteIconButton, SiteToolbar } from '../../themeUi';
+import type { ChangedTimes } from '../../scheduleTimes.mjs';
+import { ScheduleDialog } from '../../ScheduleDialog';
+import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
+import { timesText, zoneName } from '../../when';
+import type { Group } from '../blocks/fields/PagePicker';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
-import { ConflictError, openPage, publishPage, savePage, type OpenedPage } from '../data/save/github';
+import {
+  ConflictError,
+  openPage,
+  publishPage,
+  redirectsFor,
+  savePage,
+  scheduleVersion,
+  unpublishVersion,
+  type OpenedPage,
+  type SavedPage,
+} from '../data/save/github';
 import { collectionsFor } from '../data/settings/site';
 import { useFocusWhile } from '../hooks/focus';
 import { useAtLeast } from '../hooks/useAtLeast';
@@ -22,17 +37,21 @@ import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
 import type { Typed, Typing } from './pageTyping';
 
+const say = t.forms.versions;
+
 const STATUS = {
-  published: t.forms.versions.live,
-  changed: t.forms.versions.waitingLine,
-  scheduled: t.forms.versions.scheduled,
-  draft: t.forms.versions.draft,
+  published: say.live,
+  changed: say.waitingLine,
+  scheduled: say.scheduled,
+  draft: say.draft,
 };
 
 const onResize = (changed: () => void) => {
   addEventListener('resize', changed);
   return () => removeEventListener('resize', changed);
 };
+
+type MenuOf = 'save' | 'publish' | 'status';
 
 type Work = { is: 'ready'; close?: boolean } | { is: 'saving' } | { is: 'failed'; text: string; again?: () => void };
 
@@ -44,9 +63,25 @@ function blockData({ url }: Record<string, any>, env: Env) {
   return { lists, testimonials, site, relations, path: url, libraryAlt: (src: string) => libraryAltOf(records, src) };
 }
 
-async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: Env) {
+/** The default page, like the front page, that the site shows at `url`. */
+function standardAt(url: string, env: Env) {
   const paths = standardPaths(env.files.find((f) => f.path === config.standardPages)?.text);
-  const addresses = (opened.shells ?? []).map((url) => standardPages.find((p) => paths[p.key] === url)?.at ?? url);
+  return standardPages.find((p) => paths[p.key] === url);
+}
+
+/** The pages a person can send visitors to, or undefined for a page kept in a file. */
+async function redirectGroups(page: Record<string, any>): Promise<Group[] | undefined> {
+  const pages = await redirectsFor(page);
+  if (!pages) return undefined;
+  const ofType = (type: string) => pages.filter((each) => each['@type'] === type).map((each) => ({ value: each['@id'], label: each.name }));
+  return [
+    { title: t.forms.pages, options: ofType('WebPage') },
+    { title: t.text.linkPosts, options: ofType('BlogPosting') },
+  ].filter((group) => group.options.length);
+}
+
+async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: Env) {
+  const addresses = (opened.shells ?? []).map((url) => standardAt(url, env)?.at ?? url);
   if (opened.status === 'published') return documentHtml(await siteShell(addresses, 'body'));
   const byId = rowsById(opened);
   const { image, imageAlt, imageDecorative } = frontOf(page, byId, { slug: '' });
@@ -72,7 +107,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const [typing, setTyping] = useState<Typing | null>(null);
   const [typed, setTyped] = useState<Typed | null>(null);
   const [work, setWork] = useState<Work>({ is: 'ready' });
-  const [saveMenu, setSaveMenu] = useState<HTMLElement | null>(null);
+  const [menu, setMenu] = useState<{ of: MenuOf; at: HTMLElement } | null>(null);
+  const [scheduling, setScheduling] = useState<{ groups?: Group[] } | null>(null);
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   const nowTyped = useRef(typed);
@@ -111,33 +147,35 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
   }, [frame]);
 
-  const list = page?.['@type'] === 'BlogPosting' ? 'blog' : 'pages';
+  const post = page?.['@type'] === 'BlogPosting';
+  const list = post ? 'blog' : 'pages';
   const back = `#list/${list}`;
   const dirty = !!typed && (typed.name !== page!.name || typed.text !== page!.text);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const change = async (action: 'save' | 'publish', close = false) => {
+  /** Saves what was typed, and then does `next` to the page as it's saved. */
+  const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, close = false) => {
     if (saving || !page || !typed) return false;
     const { name, text } = typed;
     setWork({ is: 'saving' });
     try {
       let current = page;
       let copied = false;
-      const keep = (saved: Awaited<ReturnType<typeof savePage>>) => {
+      const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf({ text })}`;
         current = { ...saved.page, name, text };
-        setOpened({ ...opened, page: current, status: saved.status });
+        setOpened({ ...opened, page: current, status: saved.status, times: saved.times });
         changed.current = true;
       };
       if (dirty) keep(await savePage({ ...page, name, text }));
-      if (action === 'publish') keep(await publishPage(current));
+      if (next) keep(await next(current));
       if (copied && !close) await open(typed).catch(() => {});
       setWork({ is: 'ready', close });
       return true;
     } catch (e) {
       const conflict = e instanceof ConflictError;
       const error = conflict ? e.message : t.common.notSaved((e as Error).message);
-      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(action, close) });
+      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(next, close) });
       env.notify({ text: error, error: true, kind: 'failed' });
       return false;
     }
@@ -150,7 +188,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   );
   const latest = useRef(change);
   latest.current = change;
-  useUnsavedGuard(dirty, () => change('save'));
+  useUnsavedGuard(dirty, () => change());
   useEffect(() => {
     if (work.is === 'ready' && work.close) leaveTo(back);
   }, [work]);
@@ -158,17 +196,39 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const onKey = (e: KeyboardEvent) => {
       if (!pressed(e, 'Mod+S')) return;
       e.preventDefault();
-      if (!e.repeat && !document.querySelector('dialog:modal')) void latest.current('save');
+      if (!e.repeat && !document.querySelector('dialog:modal')) void latest.current();
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
-    const closeMenu = () => setSaveMenu(null);
+    const closeMenu = () => setMenu(null);
     frame?.contentDocument?.addEventListener('pointerdown', closeMenu);
     return () => {
       places.forEach((place) => place?.removeEventListener('keydown', onKey));
       frame?.contentDocument?.removeEventListener('pointerdown', closeMenu);
     };
   }, [frame]);
+
+  const live = opened?.status === 'published' || opened?.status === 'changed';
+  const menuProps = (of: MenuOf, label: string) => ({ anchor: menu?.of === of ? menu.at : null, label, onClose: () => setMenu(null) });
+  const toggleMenu = (of: MenuOf) => (e: MouseEvent<HTMLElement>) => setMenu(menu?.of === of ? null : { of, at: e.currentTarget });
+  const withGroups = (use: (groups?: Group[]) => void) =>
+    redirectGroups(page!).then(use, (e: Error) => env.notify({ text: e.message, error: true, kind: 'failed' }));
+  const askTimes = () => void withGroups((groups) => setScheduling({ groups }));
+  const askUnpublish = () =>
+    withGroups(async (groups) => {
+      const answer = await choose({
+        title: say.unpublishTitle(post),
+        text: say.unpublishText(post),
+        choices: [{ value: 'unpublish', label: say.unpublish }],
+        input: groups && { label: say.redirectTo, value: opened?.times?.redirect ?? '', hint: say.redirectHint, pages: groups },
+      });
+      if (answer) void change((saved) => unpublishVersion(saved, answer.text || undefined));
+    });
+  const makeDraft = () => {
+    if (!live) return void change((saved) => scheduleVersion(saved, { publishTime: null }));
+    if (standardAt(page!.url, env)) return env.notify({ text: say.standardPage, error: true });
+    void askUnpublish();
+  };
 
   const status =
     work.is === 'failed' ? (
@@ -180,12 +240,20 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           </SiteButton>
         )}
       </span>
-    ) : saving ? (
-      t.app.busy.saving
-    ) : dirty ? (
-      t.app.notSavedYet
     ) : (
-      opened?.status && STATUS[opened.status]
+      opened?.status && (
+        <SiteButton
+          kind="text"
+          size="xsmall"
+          trailingIcon="keyboard_arrow_down"
+          aria-haspopup="menu"
+          aria-expanded={menu?.of === 'status'}
+          disabled={!typed || saving}
+          onClick={toggleMenu('status')}
+        >
+          {saving ? t.app.busy.saving : dirty ? t.app.notSavedYet : [STATUS[opened.status], ...timesText(opened.times ?? {})].join(' · ')}
+        </SiteButton>
+      )
     );
   return (
     <Screen
@@ -198,7 +266,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       actions={
         <>
           {wide ? (
-            <SiteButton kind="text" disabled={!dirty || saving} onClick={() => void change('save')}>
+            <SiteButton kind="text" disabled={!dirty || saving} onClick={() => void change()}>
               {t.common.save}
             </SiteButton>
           ) : (
@@ -207,19 +275,39 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 icon="save"
                 label={t.common.save}
                 aria-haspopup="menu"
-                aria-expanded={!!saveMenu}
+                aria-expanded={menu?.of === 'save'}
                 disabled={!dirty || saving}
-                onClick={(e: MouseEvent<HTMLElement>) => setSaveMenu(saveMenu ? null : e.currentTarget)}
+                onClick={toggleMenu('save')}
               />
-              <Menu anchor={saveMenu} label={t.common.save} onClose={() => setSaveMenu(null)}>
-                <MenuItem onClick={() => void change('save')}>{t.common.save}</MenuItem>
-                <MenuItem onClick={() => void change('save', true)}>{t.common.saveAndClose}</MenuItem>
+              <Menu {...menuProps('save', t.common.save)}>
+                <MenuItem onClick={() => void change()}>{t.common.save}</MenuItem>
+                <MenuItem onClick={() => void change(undefined, true)}>{t.common.saveAndClose}</MenuItem>
               </Menu>
             </>
           )}
-          <SiteButton disabled={!typed || saving || (!dirty && opened?.status === 'published')} onClick={() => void change('publish')}>
-            {t.forms.versions.publish}
-          </SiteButton>
+          <SiteSplitButton
+            label={say.publish}
+            menuLabel={say.publishMenu}
+            open={menu?.of === 'publish'}
+            disabled={!typed || saving || (!dirty && opened?.status === 'published')}
+            menuDisabled={!typed || saving}
+            onMenu={toggleMenu('publish')}
+            onClick={() => void change(publishPage)}
+          />
+          <Menu {...menuProps('publish', say.publishMenu)}>
+            <MenuItem onClick={askTimes}>{say.schedule}</MenuItem>
+          </Menu>
+          <Menu {...menuProps('status', say.statusMenu)}>
+            <MenuItem selected={opened?.status === 'draft'} onClick={opened?.status === 'draft' ? undefined : makeDraft}>
+              {say.draft}
+            </MenuItem>
+            <MenuItem selected={opened?.status === 'scheduled'} onClick={askTimes}>
+              {say.scheduled}
+            </MenuItem>
+            <MenuItem selected={live} onClick={live ? undefined : () => void change(publishPage)}>
+              {say.live}
+            </MenuItem>
+          </Menu>
         </>
       }
     >
@@ -240,6 +328,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <SiteIconButton icon="redo" label={t.text.redo} disabled={!typed?.canRedo} onClick={typing?.redo} />
         <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
       </SiteToolbar>
+      {scheduling && (
+        <ScheduleDialog
+          times={opened!.times ?? {}}
+          live={live}
+          text={(scheduling.groups ? say.scheduleText : say.scheduleFileText)(post, zoneName)}
+          standard={!!standardAt(page!.url, env)}
+          publishOnly={!scheduling.groups}
+          groups={scheduling.groups}
+          onSave={(times: ChangedTimes) => void change((saved) => scheduleVersion(saved, times))}
+          onClose={() => setScheduling(null)}
+        />
+      )}
     </Screen>
   );
 }
