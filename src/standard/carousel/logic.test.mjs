@@ -62,10 +62,9 @@ test('a video item without one is as before: the site’s own still, with YouTub
   }
 });
 
-test('the thumbnail’s text is the item’s own alt, else the Library’s, else none', () => {
+test('the thumbnail’s text is the item’s own alt, never the Library’s', () => {
   assert.equal(itemOf({ thumbnail: '/images/a.jpg', alt: ' A door ' }).video.still.alt, 'A door');
-  assert.equal(itemOf({ thumbnail: '/images/a.jpg' }).video.still.alt, 'Library text');
-  assert.equal(itemOf({ thumbnail: '/images/b.jpg' }).video.still.alt, '');
+  assert.equal(itemOf({ thumbnail: '/images/a.jpg' }).video.still.alt, '');
 });
 
 test('a thumbnail on an item that is not a video is ignored', () => {

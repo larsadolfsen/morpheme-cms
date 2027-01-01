@@ -4,7 +4,7 @@ What an image stores and reads: its names, values, and fields
 
 ## Fields
 
-An image reads these fields of an `ImageObject`. [Media](../../develop/media.md#every-image-is-an-imageobject) says which are in the media record, and which a use can change.
+An image reads these fields of an `ImageObject`. [Media](../../develop/media.md#every-image-is-an-imageobject) says which are in the media record, and which are the use's own.
 
 | Field | Type | Required | Holds |
 | :--- | :--- | :--- | :--- |

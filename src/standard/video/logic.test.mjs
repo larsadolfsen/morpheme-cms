@@ -35,17 +35,12 @@ test('the view draws the thumbnail, and the site loads it', () => {
 
 test('a described thumbnail is drawn with its own text', () => {
   assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg', alt: ' A red door ' }), 'A red door');
-  assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg', alt: 'Own text' }, { alt: 'Library text' }), 'Own text');
-});
-
-test('with no text of its own the Library’s text is used', () => {
-  assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg' }, { alt: 'Library text' }), 'Library text');
 });
 
 test('a decorative thumbnail has an empty alt, never made up, and the text is never required', () => {
   assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg' }), '');
   assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg', alt: '  ' }), '');
-  assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg' }, { decorative: true }), '');
+  assert.equal(thumbnailAlt({ thumbnail: '/images/a.jpg#decorative', alt: 'A door' }), '');
   const block = readFileSync(new URL('./index.tsx', import.meta.url), 'utf8');
   const alt = block.slice(block.indexOf("name: 'alt'"), block.indexOf('}', block.indexOf("name: 'alt'")));
   assert.match(alt, /libraryText: 'thumbnail'/);

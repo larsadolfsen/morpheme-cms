@@ -28,6 +28,7 @@ import { useMediaPicker } from './editor/screens/files/useMediaPicker';
 import { autoTagChanges, newlyUsed } from './editor/page-editor/autoTags.mjs';
 import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
+import { changedFields } from './editor/blocks/fields/changedFields.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
 import { localTime, timeOfMoment } from '../lib/notice.mjs';
 import { cropOf, splitPicture } from '../lib/crop.mjs';
@@ -282,7 +283,7 @@ function Form({
     return { ...Object.fromEntries(fields.map((f) => [f.name, saved[f.name]])), ...(newImage ? { imageCrop: '' } : {}) };
   };
 
-  const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
+  const set = (name: string, value: unknown) => setValues((v) => changedFields(collection.fields, v, name, value, libraryAlt));
   const notify = env.notify;
   const title = useRef(String(values.title ?? ''));
   title.current = String(values.title ?? '');
@@ -1197,7 +1198,6 @@ function Form({
           site: env.site,
           relations: env.relations,
           path: url,
-          libraryAlt,
         },
       };
     });

@@ -4,7 +4,7 @@ What the media block's markup and keys do for people who use a screen reader, a 
 
 ## Guarantees
 
-- **Alt text:** an image's `description`, which a use can override. A decorative image gets an empty `alt`, never an empty `description`
+- **Alt text:** the `description` of the image's use, which starts as the default in its media record. A decorative image gets an empty `alt`, never an empty `description`
 - **Videos:** without JavaScript the thumbnail is a link to the video's own page, and captions work as for any video when the service has them
 - **Lightbox:** an image that opens full size follows the [full-screen carousel](../../../components/carousel/full-screen.md#lightbox)
 

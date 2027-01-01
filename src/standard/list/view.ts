@@ -1,8 +1,8 @@
 import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
+import { altAt } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
 import type { Button } from '../../buttons';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { sharedIn } from '../../shared';
 import type { ViewOf } from '../view';
 import { editorRows } from '../rows/view';
@@ -67,13 +67,13 @@ const KINDS = ['avatar', 'square', 'landscape'] as const;
 export const leadingOf = (
   row: ListRowProps,
   title: string,
-  imageOf: (src: string) => { src: string; alt?: string },
+  imageOf: (src: string) => { src: string },
 ): Pick<ListRow, 'leading' | 'image' | 'letter'> => {
   const leading = KINDS.find((k) => k === row.leading);
   if (!leading) return {};
   const src = typeof row.image === 'string' ? row.image.trim() : '';
-  const alt = typeof row.alt === 'string' && row.alt.trim() ? { alt: row.alt.trim() } : {};
-  const picture = src ? { ...imageOf(src), ...alt } : undefined;
+  const alt = altAt(src, typeof row.alt === 'string' ? row.alt : '');
+  const picture = src ? { ...imageOf(src), ...(alt ? { alt } : {}) } : undefined;
   return {
     leading,
     ...(picture ? { image: picture } : {}),
@@ -85,7 +85,7 @@ export const listOf = (
   props: Record<string, any>,
   titleOf: (href: string) => string | undefined,
   showMore: string = listShared.values.showMore as string,
-  imageOf: (src: string) => { src: string; alt?: string } = (src) => ({ src }),
+  imageOf: (src: string) => { src: string } = (src) => ({ src }),
 ): ListView => ({
   ...columnSpanOf(props),
   ...listSettings(props),
@@ -129,6 +129,6 @@ export const viewOf: ViewOf<ListView> = (props, data) => {
     withRows(props, editorRows(props, data)),
     (href) => byPath.get(href),
     sharedIn(data.site, 'list', listShared.values).showMore,
-    (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
+    (src) => ({ src: shownAt(src) }),
   );
 };

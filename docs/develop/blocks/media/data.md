@@ -24,7 +24,7 @@ The `type` column of the block's row is `ItemList`. See [Rows](../../../data/doc
 
 ## Entries
 
-Each entry is a `ListItem` whose `item` is a media record: an `ImageObject` for an image, a `VideoObject` for a video, and the record the media library keeps for any other file. An image has its `description` as the alt text and `caption` as the line under it, and a use can set `decorative`, a `crop`, or a `focalPoint`. A video on YouTube or Vimeo has an `embedUrl`. See [Media](../../media.md).
+Each entry is a `ListItem` whose `item` is a media record: an `ImageObject` for an image, a `VideoObject` for a video, and the record the media library keeps for any other file. Each use of an image has its own `description` as the alt text, or `decorative`, and can have a `caption` as the line under it, a `crop`, and a `focalPoint`. A video on YouTube or Vimeo has an `embedUrl`. See [Media](../../media.md).
 
 ## Example
 
@@ -43,6 +43,7 @@ Each entry is a `ListItem` whose `item` is a media record: an `ImageObject` for 
       "item": {
         "@type": "ImageObject",
         "@id": "m2k4",
+        "description": "Fishing boats in the old harbor",
         "caption": "The harbor at dawn",
         "keywords": [
           "harbor"
@@ -96,7 +97,7 @@ Every file tagged `team`, as JSON in the `data` column of its row. A dynamic blo
 
 - Each media record: for an image `contentUrl`, `description`, `caption`, and `creditText`, and for a video `contentUrl` or `embedUrl`, `thumbnailUrl`, and `name`
 - `site:media`, with a `filter` on `keywords`, or one media record by its `@id`
-- The use's own `decorative`, `crop`, and `focalPoint`, when the use needs different ones
+- The use's own `description` and `decorative`, and its `crop` and `focalPoint` when it has them
 
 ## Read more
 

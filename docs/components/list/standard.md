@@ -48,7 +48,7 @@ The `h2` is the page's own text right above the block, and names the list with `
 </ul>
 ```
 
-The `svg` content is the icon's paths, left out here. The `alt` is empty because the media records `m4gs` and `m5wr` are marked `decorative`: the headline already names the item. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-list__more` wrapper with its Show more button.
+The `svg` content is the icon's paths, left out here. The `alt` is empty because both images are marked `decorative` in the list: the headline already names the item. An item without a `url` is a `<div class="mo-list__item-container">` in the `<li>`, with no trailing arrow. A list with a row limit sits in a `mo-list__more` wrapper with its Show more button.
 
 ## Tokens
 

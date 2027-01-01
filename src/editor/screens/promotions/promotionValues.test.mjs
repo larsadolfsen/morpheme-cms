@@ -54,6 +54,18 @@ test('a stored promotion comes back unchanged from its form', () => {
     assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
 });
 
+test('a promotion’s image has its own alt text, or is decorative, and the text can be cleared', () => {
+  const described = [...fields, { name: 'imageAlt', type: 'string', libraryText: 'image' }];
+  const image = { '@id': 'i1', contentUrl: '/a.webp' };
+  const valuesOf = (use) => ownValuesOf({ image: { ...image, ...use } }, described, kindOf);
+  assert.deepEqual(valuesOf({ description: 'A sale' }), { image: '/a.webp', imageAlt: 'A sale' });
+  assert.deepEqual(valuesOf({ decorative: true }), { image: '/a.webp#decorative' });
+  const stored = (own) => rowOf({ image }, described, own, { where: 'all' }, addressOf).image;
+  assert.deepEqual(stored({ image: '/a.webp', imageAlt: 'A sale' }), { contentUrl: '/a.webp', description: 'A sale' });
+  assert.deepEqual(stored({ image: '/a.webp' }), { contentUrl: '/a.webp', description: '' });
+  assert.deepEqual(stored({ image: '/a.webp#decorative' }), { contentUrl: '/a.webp', description: '', decorative: true });
+});
+
 test('an action button is a menu with two actions or more, and a button of its own with one', () => {
   const action = { '@id': 'a1', name: 'Call', target: 'tel:1', icon: 'call' };
   const typed = (promotion, count, own) =>

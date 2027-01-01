@@ -3,7 +3,6 @@ import type { Props } from './Props';
 import { useContext, useId, useState, type ChangeEvent } from 'react';
 import { WrongField } from './wrongField';
 import { fieldProblem, phoneParts, phoneText, inPairs } from '../../data/save/check';
-import { shownLibraryAlt } from '../../../imageAlt.mjs';
 import type { InField } from '../../components/InField';
 import { t } from '../../../i18n';
 import { hintOf } from './hintOf';
@@ -51,12 +50,9 @@ export function FieldControl({ field, value, onChange }: Props) {
   const wrong: { invalid?: string; problem?: string } = { invalid: found?.line, problem: wrongHere ? found?.line : undefined };
   const [pickedCode, setPickedCode] = useState(() => (field.phone && text.trim() ? phoneParts(field, text)[0] : undefined));
   const around = useContext(AroundHere);
-  const imageName = [field.libraryText ?? []].flat().find((n) => String(around?.value?.[n] ?? '').trim());
-  const library = imageName ? context.libraryAlt?.(String(around?.value?.[imageName] ?? '')) : undefined;
-  const fromLibrary = shownLibraryAlt(library, text);
   const inField: InField = {
     label: field.label,
-    hint: fromLibrary ? t.media.altUsing : hintOf(field, text),
+    hint: hintOf(field, text),
     limit: field.max,
   };
   const textProps = {
@@ -122,7 +118,7 @@ export function FieldControl({ field, value, onChange }: Props) {
           {...textProps}
           rows={4}
           value={text}
-          placeholder={fromLibrary ?? field.placeholder?.(context.site)}
+          placeholder={field.placeholder?.(context.site)}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => onChange(e.target.value)}
         />
       );
@@ -340,7 +336,7 @@ export function FieldControl({ field, value, onChange }: Props) {
           id={id}
           {...textProps}
           value={number}
-          placeholder={fromLibrary ?? field.placeholder?.(context.site)}
+          placeholder={field.placeholder?.(context.site)}
           inputMode={field.digitsInPairs ? 'tel' : field.type === 'string' && field.name === 'email' ? 'email' : undefined}
           onChange={(e: ChangeEvent<HTMLInputElement>) => {
             const typed = full(e.target.value);

@@ -50,6 +50,7 @@ An app places this block in a [template](../../../apps/templates.md), in `templa
           "item": {
             "@type": "ImageObject",
             "@id": "m2k4",
+            "description": "Fishing boats in the old harbor",
             "caption": "The harbor at dawn",
             "keywords": [
               "harbor"

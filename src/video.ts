@@ -21,7 +21,7 @@ async function theirStill(video: NonNullable<ReturnType<typeof videoOf>>): Promi
   }
 }
 
-export const viewOf: ViewOf<VideoView> = (props, data) => {
+export const viewOf: ViewOf<VideoView> = (props) => {
   const video = videoOf(String(props.url ?? ''));
   const title = String(props.title || 'Video');
   if (!video) return { href: '', player: '', title, still: null };
@@ -30,9 +30,7 @@ export const viewOf: ViewOf<VideoView> = (props, data) => {
     href: videoPage(video),
     player: player(video),
     title,
-    still: thumbnail
-      ? { src: shownAt(thumbnail), alt: thumbnailAlt(props, data?.libraryAlt?.(thumbnail)) }
-      : { src: `/images/_video/${stillName(video)}-960.webp` },
+    still: thumbnail ? { src: shownAt(thumbnail), alt: thumbnailAlt(props) } : { src: `/images/_video/${stillName(video)}-960.webp` },
     ...(thumbnail ? {} : { stillElsewhere: () => theirStill(video) }),
   };
 };

@@ -15,7 +15,8 @@
       "name": "10% off your first order",
       "description": "Sign up and save on your first order.",
       "image": {
-        "@id": "pi4rx"
+        "@id": "pi4rx",
+        "description": "Clouds over the Earth seen from a spacecraft"
       },
       "potentialAction": [
         {

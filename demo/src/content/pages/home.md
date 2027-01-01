@@ -126,7 +126,11 @@ Free and open source under the MIT license.
         "name": "Blocks",
         "description": "Thirteen building blocks for pages that look designed, not assembled.",
         "url": "/blocks/",
-        "image": "/images/uploads/2026/10/editor-page.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/editor-page.webp",
+          "description": "A page open in the editor"
+        }
       }
     },
     {
@@ -138,7 +142,11 @@ Free and open source under the MIT license.
         "name": "App store",
         "description": "Add booking, newsletters and more in one tap, and remove them just as easily.",
         "url": "/app-store/",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -150,7 +158,11 @@ Free and open source under the MIT license.
         "name": "Themes",
         "description": "Change the whole look of your site and keep every word and photo.",
         "url": "/switch-themes-without-losing-anything/",
-        "image": "/images/uploads/2026/10/editor-themes.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/editor-themes.webp",
+          "description": "The Themes screen of the editor"
+        }
       }
     }
   ],
