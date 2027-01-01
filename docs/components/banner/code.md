@@ -26,7 +26,9 @@ The close button's `commandfor` is the promotion's `@id`, which is the `id` of t
 
 The banner is built from Material 3 parts: a surface in the secondary container color, its text in on-secondary-container, body-medium type, and an icon.
 
-With a button, a [text button](../button/text.md) comes after the text. Its label is in on-secondary-container too:
+A banner with a `containerColor` takes that color and its content color from [Color pairs](../../data/entries-and-item-types.md#color-pairs). In a React component, pass `containerColor` to the banner. It sets `data-container-color` on the `section`, and the banner's styles take the colors from it.
+
+With a button, a [text button](../button/text.md) comes after the text. Without a `containerColor`, its label is in on-secondary-container too:
 
 ```html
 <section class="mo-banner" aria-label="Notice">

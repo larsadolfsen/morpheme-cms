@@ -2,7 +2,7 @@ import { itemTypeFields, itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
-import { containerColorField } from '../../containerColor';
+import { cardColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { buttonList } from '../../buttons';
 import { ASPECTS, FORMATS } from '../../../lib/crop.mjs';
@@ -79,7 +79,7 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    containerColorField,
+    cardColorField,
     {
       name: 'ratio',
       label: t.blocks.cards.ratio,

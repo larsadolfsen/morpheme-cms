@@ -77,12 +77,41 @@ async function checkNotification(page, label) {
       .catch(() => problems.push(`${label}: ${wanted ? 'not back after scrolling up' : 'still on the screen after scrolling down'}`));
   await page.goto(`${site}${PAGE}`);
   if (!(await page.locator(`.mo-header ~ #${NOTIFICATION} ~ main`).count())) problems.push(`${label}: not between the header and the text`);
+  const colors = await page.locator(`#${NOTIFICATION} .mo-banner`).evaluate((banner) => {
+    const probe = document.body.appendChild(document.createElement('i'));
+    const role = (name) => ((probe.style.color = `var(--mo-sys-color-${name})`), getComputedStyle(probe).color);
+    const wanted = { background: role('primary'), text: role('on-primary') };
+    probe.remove();
+    const parts = ['.mo-banner > svg', '.mo-banner__text', 'button[command="--close"]', '.mo-button:not([command="--close"])'];
+    return {
+      wanted,
+      background: getComputedStyle(banner).backgroundColor,
+      parts: parts.map((part) => [part, getComputedStyle(banner.parentElement.querySelector(part)).color]),
+    };
+  });
+  if (colors.background !== colors.wanted.background)
+    problems.push(`${label}: its background is ${colors.background}, not its containerColor`);
+  for (const [part, color] of colors.parts)
+    if (color !== colors.wanted.text) problems.push(`${label}: ${part} is ${color}, not the color that goes with its background`);
+  const close = page.locator(`#${NOTIFICATION} button[command="--close"]`);
+  const layer = (el) => {
+    el.style.transition = 'none';
+    const probe = el.appendChild(document.createElement('i'));
+    probe.style.color = 'color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent)';
+    const wanted = getComputedStyle(probe).color;
+    probe.remove();
+    return { wanted, background: getComputedStyle(el).backgroundColor };
+  };
+  await close.hover();
+  const hovered = await close.evaluate(layer);
+  if (hovered.background !== hovered.wanted)
+    problems.push(`${label}: the close button under the pointer is ${hovered.background}, not ${hovered.wanted}`);
   await page.mouse.move(100, 400);
   await page.mouse.wheel(0, 400);
   await onScreen(false);
   await page.mouse.wheel(0, -100);
   await onScreen(true);
-  await page.locator(`#${NOTIFICATION} button[command="--close"]`).click();
+  await close.click();
   if (await shown()) problems.push(`${label}: the close button did not close it`);
   await page.goto(`${site}${PAGE}`, { waitUntil: 'commit' });
   await page.locator('main').waitFor();
@@ -139,6 +168,7 @@ async function checkReopening(page, label) {
   const again = page.locator(`[data-reopens="${POPUP}"]`);
   const field = popup.locator('input[name="email"]');
   const inCorner = async (wanted, when) => {
+    if (wanted) await again.waitFor({ timeout: 5000 }).catch(() => {});
     const shown = [await again.isVisible(), await page.locator(`#${BUTTON}`).isVisible()];
     if (shown[0] !== wanted || shown[1] === wanted)
       problems.push(`${label}: ${wanted ? 'the button that opens it again' : 'the action button'} is not alone in the corner ${when}`);
@@ -152,7 +182,6 @@ async function checkReopening(page, label) {
   await inCorner(false, 'before a visitor closes it');
   await field.fill('ada@example.com');
   await page.keyboard.press('Escape');
-  await again.waitFor({ timeout: 5000 }).catch(() => {});
   await inCorner(true, 'after a visitor closes it');
   if (!(await isAbove(page, '[data-reopens]', '.mo-action-bar'))) problems.push(`${label}: the button covers the action bar`);
 
