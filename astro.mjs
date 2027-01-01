@@ -91,7 +91,7 @@ const PRIVATE_FILES = [
 const pagesIntegration = () => ({
   name: 'morpheme-pages',
   hooks: {
-    'astro:config:setup': ({ command, injectRoute, addMiddleware }) => {
+    'astro:config:setup': async ({ command, injectRoute, addMiddleware, updateConfig, logger }) => {
       const componentsPath = (config.componentsPath || process.env.MORPHEME_COMPONENTS_PATH)?.replace(/\/$/, '');
       const html = BUILT && command === 'build';
       const pages = {
@@ -108,12 +108,11 @@ const pagesIntegration = () => ({
           ...(pattern === UNBUILT ? { prerender: false } : {}),
         });
       addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
-    },
-    'astro:build:start': async ({ logger }) => {
-      if (!BUILT) return;
+      if (!html) return;
       const { contentForBuild } = await import('./lib/deploy/buildContent.mjs');
       process.once('exit', () => fs.rmSync(buildFile(process.cwd()), { force: true }));
-      const { live, setUp } = await contentForBuild(config.deploy, process.cwd());
+      const { live, setUp, change } = await contentForBuild(config.deploy, process.cwd());
+      if (change) updateConfig({ vite: { define: { __CHANGE_SHOWN__: JSON.stringify(change) } } });
       const database = live ? 'live database' : 'database on this computer';
       if (setUp) logger.info(`The pages are drawn from the ${database}.`);
       else logger.warn(`The ${database} is not set up yet, so the pages are drawn from the site's files only.`);

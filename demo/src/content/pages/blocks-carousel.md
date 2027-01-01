@@ -29,7 +29,11 @@ Browsing many visual items at once, like photos. A large, a medium and a small i
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       }
     },
     {
@@ -40,7 +44,11 @@ Browsing many visual items at once, like photos. A large, a medium and a small i
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -51,7 +59,11 @@ Browsing many visual items at once, like photos. A large, a medium and a small i
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {
@@ -62,7 +74,11 @@ Browsing many visual items at once, like photos. A large, a medium and a small i
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -299,7 +315,11 @@ Items of one size, as many as fit, the next one cut off at the edge. For text-he
         "name": "Saturn",
         "description": "Rings of ice and rock.",
         "url": "/blocks/carousel/saturn/",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       }
     },
     {
@@ -310,7 +330,11 @@ Items of one size, as many as fit, the next one cut off at the edge. For text-he
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -321,7 +345,11 @@ Items of one size, as many as fit, the next one cut off at the edge. For text-he
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {
@@ -332,7 +360,11 @@ Items of one size, as many as fit, the next one cut off at the edge. For text-he
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -445,7 +477,11 @@ With a header, an arrow icon button next to it opens the Show all page: every it
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       }
     },
     {
@@ -456,7 +492,11 @@ With a header, an arrow icon button next to it opens the Show all page: every it
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -467,7 +507,11 @@ With a header, an arrow icon button next to it opens the Show all page: every it
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {
@@ -478,7 +522,11 @@ With a header, an arrow icon button next to it opens the Show all page: every it
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -593,7 +641,11 @@ Cards in the Outlined variant, the default: an outline and no shadow. In Unconta
         "name": "Saturn",
         "description": "Rings of ice and rock.",
         "url": "/blocks/carousel/saturn/",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       },
       "card": true
     },
@@ -605,7 +657,11 @@ Cards in the Outlined variant, the default: an outline and no shadow. In Unconta
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp",
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        },
         "potentialAction": [
           {
             "@type": "Action",
@@ -626,7 +682,11 @@ Cards in the Outlined variant, the default: an outline and no shadow. In Unconta
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       },
       "card": true
     },
@@ -638,7 +698,11 @@ Cards in the Outlined variant, the default: an outline and no shadow. In Unconta
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       },
       "card": true
     },
@@ -703,7 +767,11 @@ Cards in the Filled variant: a tonal surface and no outline.
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       },
       "card": true
     },
@@ -715,7 +783,11 @@ Cards in the Filled variant: a tonal surface and no outline.
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp",
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        },
         "potentialAction": [
           {
             "@type": "Action",
@@ -736,7 +808,11 @@ Cards in the Filled variant: a tonal surface and no outline.
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       },
       "card": true
     },
@@ -748,7 +824,11 @@ Cards in the Filled variant: a tonal surface and no outline.
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       },
       "card": true
     },
@@ -814,7 +894,11 @@ Cards in the Elevated variant: a shadow, no outline.
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       },
       "card": true
     },
@@ -826,7 +910,11 @@ Cards in the Elevated variant: a shadow, no outline.
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp",
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        },
         "potentialAction": [
           {
             "@type": "Action",
@@ -847,7 +935,11 @@ Cards in the Elevated variant: a shadow, no outline.
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       },
       "card": true
     },
@@ -859,7 +951,11 @@ Cards in the Elevated variant: a shadow, no outline.
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       },
       "card": true
     },
@@ -937,7 +1033,11 @@ Multi-aspect ratio is on: items of different sizes, each as wide as its image, f
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       },
       "aspect": "16:9"
     },
@@ -949,7 +1049,11 @@ Multi-aspect ratio is on: items of different sizes, each as wide as its image, f
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       },
       "aspect": "1:1"
     },
@@ -961,7 +1065,11 @@ Multi-aspect ratio is on: items of different sizes, each as wide as its image, f
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       },
       "aspect": "4:3"
     },
@@ -1137,7 +1245,11 @@ Images and videos share a row, each in its own aspect ratio: a landscape image, 
       "item": {
         "@type": "Thing",
         "name": "Earth from orbit",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       },
       "aspect": "16:9"
     },
@@ -1453,7 +1565,11 @@ Spotlighting very large visual items. One large item with a small one after it; 
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       }
     },
     {
@@ -1464,7 +1580,11 @@ Spotlighting very large visual items. One large item with a small one after it; 
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -1475,7 +1595,11 @@ Spotlighting very large visual items. One large item with a small one after it; 
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {
@@ -1486,7 +1610,11 @@ Spotlighting very large visual items. One large item with a small one after it; 
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -1584,7 +1712,11 @@ Center-aligned is on: a small item on each side of the large one.
         "@type": "Thing",
         "name": "Saturn",
         "description": "Rings of ice and rock.",
-        "image": "/images/uploads/2026/10/saturn.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/saturn.webp",
+          "description": "Saturn with its rings against black space"
+        }
       }
     },
     {
@@ -1595,7 +1727,11 @@ Center-aligned is on: a small item on each side of the large one.
         "@type": "Thing",
         "name": "Earth from orbit",
         "description": "One thin blue edge.",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -1606,7 +1742,11 @@ Center-aligned is on: a small item on each side of the large one.
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {
@@ -1617,7 +1757,11 @@ Center-aligned is on: a small item on each side of the large one.
         "@type": "Thing",
         "name": "Andromeda",
         "description": "A neighbour galaxy.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {
@@ -1860,7 +2004,11 @@ One edge-to-edge large item at a time, for immersive experiences. M3 shows it in
         "@type": "Thing",
         "name": "The Moon",
         "description": "Craters, all the way.",
-        "image": "/images/uploads/2026/10/moon.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/moon.webp",
+          "description": "The Moon, half in light, with its craters"
+        }
       }
     },
     {

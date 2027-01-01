@@ -1262,11 +1262,13 @@ async function checkAltSheet(width, height = 800) {
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await insert();
+  const standard = await sheet().getByLabel('Alt text').inputValue();
+  if (!standard) problems.push(`${label}: the sheet after a pick doesn't show the image's standard text`);
   await sheet().getByRole('button', { name: 'Skip', exact: true }).click();
   await page.waitForTimeout(600);
   if ((await pics().count()) !== 2) problems.push(`${label}: Skip did not keep the image (${await pics().count()} images)`);
-  else if ((await texts()).filter(Boolean).join('|') !== 'A ringed planet')
-    problems.push(`${label}: Skip gave the image a text of its own (${(await texts()).join('|')})`);
+  else if ((await texts()).join('|') !== `A ringed planet|${standard}`)
+    problems.push(`${label}: Skip did not keep the image's standard text (${(await texts()).join('|')})`);
   await leaveBlock(page);
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');

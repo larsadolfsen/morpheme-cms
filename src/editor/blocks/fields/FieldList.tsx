@@ -4,6 +4,7 @@ import { useContext, Fragment } from 'react';
 import { AroundHere, Fields } from './context';
 import { Label } from '../../../ui';
 import { FieldInput } from './FieldInput';
+import { changedFields } from './changedFields.mjs';
 
 function offeredOf(field: Field, fields: Field[], value: Record<string, unknown>, around?: Around): Field {
   if (field.type !== 'select' || !field.options?.some((o) => o.only)) return field;
@@ -28,7 +29,8 @@ export function FieldList({
   const around = useContext(AroundHere);
   const context = useContext(Fields);
   const asSwitch = (f: Field) => {
-    if (!f.switchFor) return { value: value[f.name], change: (v: unknown) => onChange({ ...value, [f.name]: v }) };
+    if (!f.switchFor)
+      return { value: value[f.name], change: (v: unknown) => onChange(changedFields(fields, value, f.name, v, context?.libraryAlt)) };
     const target = fields.find((x) => x.name === f.switchFor);
     const first = (target?.to && context?.relations[target.to]?.[0]?.value) || '';
     return {

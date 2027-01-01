@@ -47,6 +47,7 @@ A media block, as JSON in the `data` column of its row:
       "item": {
         "@type": "ImageObject",
         "@id": "m2k4",
+        "description": "Fishing boats in the old harbor",
         "caption": "The harbor at dawn",
         "keywords": [
           "harbor"

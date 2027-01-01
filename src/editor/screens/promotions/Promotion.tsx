@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { config } from '@site/editor';
 import { hasMoment, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
 import { ask } from '../../../ask';
 import type { SiteBlock } from '../../../blocks';
+import { recordsIn } from '../../../fileRecords.mjs';
 import { t } from '../../../i18n';
+import { libraryAltOf } from '../../../imageAlt.mjs';
 import { ScheduleDialog } from '../../../ScheduleDialog';
 import type { ChangedTimes, Draft } from '../../../scheduleTimes.mjs';
 import { LoadingIndicator, Notice, ProblemNote } from '../../../ui';
@@ -83,6 +86,7 @@ function Form({ block, opened, first, env }: FormProps) {
 
   const wrongField = useWrongField((text) => env.notify({ text, error: true }));
   const { pickImage, picker, keepPicked } = useImagePick(env);
+  const fileRecords = useMemo(() => recordsIn(env.files, config.fileRecords), [env.files]);
   const context: FieldContext = {
     relations: {
       ...env.relations,
@@ -92,6 +96,7 @@ function Form({ block, opened, first, env }: FormProps) {
     testimonials: env.testimonials,
     site: env.site,
     pickImage,
+    libraryAlt: (src) => libraryAltOf(fileRecords, src),
   };
   const placing: FieldContext = {
     ...context,

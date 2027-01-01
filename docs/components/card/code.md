@@ -132,7 +132,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
         "@type": "Person",
         "name": "Ada Lovelace",
         "jobTitle": "Founder",
-        "image": { "@id": "m5c8" },
+        "image": { "@id": "m5c8", "description": "Ada Lovelace at her desk" },
         "url": "/team/ada/"
       }
     }

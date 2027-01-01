@@ -10,7 +10,7 @@ import { processor } from '../lib/markdown';
 import { rehypeHeadingIds } from '../lib/rehype-heading-ids.mjs';
 import { autoLinkTree, linkPattern } from '../lib/autolink-tree.mjs';
 import { decorativeOf, splitPicture } from '../lib/crop.mjs';
-import { resolveAlt } from './imageAlt.mjs';
+import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { shownAt } from './images';
@@ -61,14 +61,12 @@ async function pageHtml(markdown: string, self: string) {
   return String(await page.process(markdown));
 }
 
-function withLibraryAlt(html: string, lookup: BlockData['libraryAlt']) {
-  if (!lookup || !html.includes('<img')) return html;
+function withoutDecorativeAlt(html: string) {
+  if (!html.includes('<img')) return html;
   const box = document.createElement('template');
   box.innerHTML = html;
   box.content.querySelectorAll('img').forEach((img) => {
-    const { address, decorative } = decorativeOf(img.getAttribute('src') ?? '');
-    const text = resolveAlt({ alt: img.getAttribute('alt') ?? '', decorative }, lookup(address));
-    if (text.alt || text.decorative) img.setAttribute('alt', text.alt);
+    if (decorativeOf(img.getAttribute('src') ?? '').decorative) img.alt = '';
   });
   return box.innerHTML;
 }
@@ -158,9 +156,9 @@ export async function documentHtml(doc: Document): Promise<string> {
 
 const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
-const sectionImage = ({ image, alt }: { image?: string; alt?: string }, data: BlockData) =>
+const sectionImage = ({ image, alt }: { image?: string; alt?: string }) =>
   image
-    ? frameHtml(`<img src="${attr(shownAt(image))}" alt="${attr(resolveAlt({ alt: alt ?? '' }, data.libraryAlt?.(image)).alt)}">`, {
+    ? frameHtml(`<img src="${attr(shownAt(image))}" alt="${attr(altAt(image, alt))}">`, {
         className: 'mo-text-section__image',
         sized: false,
       })
@@ -172,12 +170,12 @@ function partHtml(part: string, data: BlockData) {
     .map((run) => {
       const inner = splitBlocks(run.html, types)
         .map((p, i, parts) => {
-          if ('html' in p) return withLibraryAlt(p.html, data.libraryAlt);
+          if ('html' in p) return withoutDecorativeAlt(p.html);
           const above = parts[i - 1];
           return blockHtml(p.type, p.props, data, headingIdOf(above && 'html' in above ? above.html : ''));
         })
         .join('');
-      return run.color === null ? inner : `<section class="${sectionClass(run.color, run)}">${sectionImage(run, data)}${inner}</section>`;
+      return run.color === null ? inner : `<section class="${sectionClass(run.color, run)}">${sectionImage(run)}${inner}</section>`;
     })
     .join('');
 }
@@ -187,7 +185,7 @@ function partHtml(part: string, data: BlockData) {
 export async function partNodes(markdown: string, data: BlockData): Promise<DocumentFragment> {
   const box = document.createElement('template');
   const section = parseMarker(markdown);
-  box.innerHTML = section ? sectionImage(section, data) : partHtml(await pageHtml(markdown, data.path ?? ''), data);
+  box.innerHTML = section ? sectionImage(section) : partHtml(await pageHtml(markdown, data.path ?? ''), data);
   for (const block of box.content.querySelectorAll('[data-block]')) {
     const about = aboutUnknown(block.getAttribute('data-block')!);
     block.outerHTML = htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={t.blocks.unknown.label} supporting={about} />);
@@ -249,7 +247,7 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     const { src } = splitPicture(draft.image?.src ?? '');
     if (!src || (draft.body ?? '').includes(src)) top.remove();
     else {
-      drawPostImage(doc, src, resolveAlt({ alt: draft.image!.alt, decorative: draft.image!.decorative }, draft.data.libraryAlt?.(src)).alt);
+      drawPostImage(doc, src, resolveAlt(draft.image!).alt);
       if (draft.image!.crop) postImageOf(doc)?.img.setAttribute('data-crop', `${draft.image!.crop}`);
     }
   }

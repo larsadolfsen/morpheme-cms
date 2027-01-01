@@ -51,7 +51,8 @@ An app places this block in a [template](../../../apps/templates.md), in `templa
             "name": "Fast",
             "description": "Pages open in a moment.",
             "image": {
-              "@id": "m1fa"
+              "@id": "m1fa",
+              "description": "A runner crossing a finish line"
             },
             "url": "/speed/"
           }

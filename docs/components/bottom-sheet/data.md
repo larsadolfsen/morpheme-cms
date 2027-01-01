@@ -29,7 +29,8 @@ A promotion shown in a bottom sheet, as JSON in the `data` column of its row:
   "name": "10% off your first order",
   "description": "Sign up and save on your first order.",
   "image": {
-    "@id": "m3q7z"
+    "@id": "m3q7z",
+    "description": "Six loaves cooling on a wooden shelf"
   },
   "potentialAction": [
     {

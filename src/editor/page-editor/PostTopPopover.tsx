@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import Tooltip from '@theme/ui/Tooltip';
 import { cropOf } from '../../../lib/crop.mjs';
 import { t } from '../../i18n';
-import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
+import { altInUse, copiedAlt } from '../../imageAlt.mjs';
 import { postDateOf } from '../../pagePreview';
 import { SiteDatePicker, SiteIconButton, SiteSwitch, SiteTextField } from '../../themeUi';
 import { editorDatePickerTexts } from '../components/DateTimeField';
@@ -13,8 +13,7 @@ import type { Typed, Typing } from './pageTyping';
 
 type Alt = { alt?: string; decorative?: boolean };
 
-/** Changes a post's featured image or date beside it. `record` is the media record of the image the page was opened with, and `library`
- * gives what the image library holds for an address. */
+/** Changes a post's featured image or date beside it. `library` gives what the image library holds for an address, and `record` is the image's media record, for its address. */
 export function PostTopPopover({
   typed: { image, datePublished },
   picked: { mark, place },
@@ -55,8 +54,7 @@ export function PostTopPopover({
     );
   }
   if (!image || isPicking) return null;
-  const inLibrary = library(src!);
-  const { alt, decorative } = altInUse(image, record);
+  const { alt, decorative } = altInUse(image);
   const change = (changed: { description?: string; decorative?: boolean }, joins?: boolean) =>
     typing.edit({ image: { ...image, description: alt, decorative, ...changed } }, joins);
   const replace = async () => {
@@ -64,8 +62,8 @@ export function PostTopPopover({
     const contentUrl = await pickImage();
     setIsPicking(false);
     if (!contentUrl) return;
-    const shown = { alt: '', decorative: false, ...library(contentUrl) };
-    typing.edit({ image: { contentUrl, description: shown.alt, decorative: shown.decorative } });
+    const copied = copiedAlt(library(contentUrl));
+    typing.edit({ image: { contentUrl, description: copied.alt, decorative: copied.decorative } });
   };
   if (open === 'crop')
     return (
@@ -99,7 +97,6 @@ export function PostTopPopover({
         label={t.media.alt}
         supporting={t.media.altHint}
         value={alt}
-        placeholder={shownLibraryAlt(inLibrary, alt)}
         autoComplete="off"
         disabled={decorative}
         onChange={(e: ChangeEvent<HTMLInputElement>) => change({ description: e.target.value }, true)}

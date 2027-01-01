@@ -57,7 +57,8 @@ An image always shows in full, so the block has no `cardMedia`.
         "name": "Baked every morning",
         "description": "We start at four, so the bread is warm when you come in.",
         "image": {
-          "@id": "m3q7z"
+          "@id": "m3q7z",
+          "description": "Six loaves cooling on a wooden shelf"
         },
         "potentialAction": [
           {

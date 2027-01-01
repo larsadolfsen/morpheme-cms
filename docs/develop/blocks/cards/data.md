@@ -47,7 +47,8 @@ Each entry is a `ListItem` with an `item`, as the [Card data](../../../component
         "name": "Fast",
         "description": "Pages open in a moment.",
         "image": {
-          "@id": "m1fa"
+          "@id": "m1fa",
+          "description": "A runner crossing a finish line"
         },
         "url": "/speed/"
       }

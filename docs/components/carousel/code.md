@@ -77,7 +77,7 @@ A new block can reuse the carousel's classes, so every theme styles it. A team m
   "componentType": "MultiBrowseCarousel",
   "itemListElement": [
     { "@type": "ListItem", "@id": "e1a3", "position": 1,
-      "item": { "@type": "Person", "name": "Mette", "description": "Head baker", "image": { "@id": "m3pe" } } }
+      "item": { "@type": "Person", "name": "Mette", "description": "Head baker", "image": { "@id": "m3pe", "description": "Mette in the bakery" } } }
   ]
 }
 ```

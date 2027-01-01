@@ -39,6 +39,8 @@ import { json } from './not-found.js';
 import { APP_SAVE, pageRepository } from './pageRepository.js';
 import { access, sessionToken } from './session.js';
 
+const SHOWN = typeof __CHANGE_SHOWN__ === 'undefined' ? undefined : __CHANGE_SHOWN__;
+
 const opened = new WeakMap();
 const OWN_FOLDERS = ['/api/', '/blog/tags/', '/editor/', '/oauth/', ...MOVED_PREFIXES.map(([old]) => old)];
 
@@ -73,7 +75,7 @@ const openedOn = (env, onLiveChange) => {
     const connection = connectionTo(env.CONTENT);
     const storage = openStorage(connection);
     const files = mediaFilesOf(env);
-    const deploy = gatewayDeploy(config.deploy, { connection, storage });
+    const deploy = gatewayDeploy(config.deploy, { connection, storage, hook: env.DEPLOY_HOOK_URL, shown: SHOWN });
     const update = async (ids) => {
       const answer = await deploy.update(ids);
       if (!answer.ok) throw new Error(answer.error.message);
@@ -594,6 +596,6 @@ export async function deleteOldFailures(env) {
 }
 
 /** @param {Record<string, any>} env */
-export async function retryPurges(env) {
-  return databaseOf(env) ? openedOn(env).deploy.retry() : 0;
+export async function retryDeploy(env) {
+  if (databaseOf(env)) await openedOn(env).deploy.retry();
 }

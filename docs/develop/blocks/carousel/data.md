@@ -41,7 +41,8 @@ Each entry is a `ListItem` with an `item`, as the [Carousel data](../../../compo
         "@type": "Thing",
         "name": "Harbor",
         "image": {
-          "@id": "m1fa"
+          "@id": "m1fa",
+          "description": "Fishing boats in the old harbor"
         }
       }
     },
@@ -53,7 +54,8 @@ Each entry is a `ListItem` with an `item`, as the [Carousel data](../../../compo
         "@type": "Thing",
         "name": "Market",
         "image": {
-          "@id": "m2kb"
+          "@id": "m2kb",
+          "description": "Stalls on the market square"
         }
       }
     }

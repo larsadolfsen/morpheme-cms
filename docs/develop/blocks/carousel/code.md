@@ -49,7 +49,8 @@ An app places this block in a [template](../../../apps/templates.md), in `templa
             "@type": "Thing",
             "name": "Harbor",
             "image": {
-              "@id": "m1fa"
+              "@id": "m1fa",
+              "description": "Fishing boats in the old harbor"
             }
           }
         },
@@ -61,7 +62,8 @@ An app places this block in a [template](../../../apps/templates.md), in `templa
             "@type": "Thing",
             "name": "Market",
             "image": {
-              "@id": "m2kb"
+              "@id": "m2kb",
+              "description": "Stalls on the market square"
             }
           }
         }
