@@ -1,15 +1,22 @@
 ---
 import { livePromotions, withPromotions } from '@morphemecms/cms/site/content';
 import Block from '@morphemecms/cms/src/standard/Block.astro';
+import { HIDE_CLOSED_SCRIPT } from './openItself';
 import Promotion from './Promotion.astro';
 
-const [drawn] = await Promise.all([Astro.slots.render('default'), livePromotions()]);
-const { html, promotions } = await withPromotions(Astro.url, drawn);
+const [top, drawn] = await Promise.all([Astro.slots.render('top'), Astro.slots.render('default'), livePromotions()]);
+const { html, promotions } = await withPromotions(Astro.url, [top, drawn]);
+const parts = html.map((part, i) => ({ part, held: promotions.filter(({ place }) => (place === 'top') === (i === 0)) }));
 ---
 
-<Fragment set:html={html} />
-{promotions.map(({ block, ...promotion }) => (
-  <Promotion {...promotion}>
-    <Block type={block} props={promotion.promotion} />
-  </Promotion>
+{parts.map(({ part, held }, i) => (
+  <>
+    <Fragment set:html={part} />
+    {held.map(({ block, ...promotion }) => (
+      <Promotion {...promotion}>
+        <Block type={block} props={promotion.promotion} />
+      </Promotion>
+    ))}
+    {i === 0 && <script is:inline set:html={HIDE_CLOSED_SCRIPT}></script>}
+  </>
 ))}

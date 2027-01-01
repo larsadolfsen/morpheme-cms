@@ -1,4 +1,5 @@
 import { actionsOfButtons, buttonsOfActions } from '../../../../lib/itemList.mjs';
+import { buttonKindAt } from '../../../../lib/promotions.mjs';
 
 /** @typedef {Record<string, any>} Row */
 /** @typedef {{ where: string, pages: string[], tags: string[], openOn: string, delay: string, scroll: string, showOnTarget: boolean }} Shown when and where a promotion is shown, as its form holds it */
@@ -79,7 +80,7 @@ export function rowOf(promotion, fields, own, shown, addressOf) {
           return [
             name,
             actionsOfButtons(
-              own[name].map((button, i) => ({ ...button, kind: i ? 'outlined' : 'filled', href: targetOf(button, addressOf) })),
+              own[name].map((button, i) => ({ ...button, kind: buttonKindAt(promotion, i), href: targetOf(button, addressOf) })),
             ),
           ];
         return [name, type === 'image' ? { contentUrl: own[name] } : own[name]];

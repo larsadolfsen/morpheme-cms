@@ -26,6 +26,7 @@ import {
   drawnPromotions,
   isOpened,
   LAST_PUBLISHED,
+  placeOf,
   promotionBlockName,
   PROMOTIONS,
   promotionsFor,
@@ -296,13 +297,14 @@ const goneFrom = async (html: string, body = '', ids: string[]) => {
 };
 
 /**
- * A page's HTML without the buttons that lead nowhere, and the promotions it holds: those it shows by itself, and those a button in its HTML
- * opens, each with whether it shows by itself.
+ * The parts of a page's HTML without the buttons that lead nowhere, and the promotions the page holds: those it shows by itself, and those a
+ * button in its HTML opens, each with its place on the screen and whether it shows by itself.
  */
-export const withPromotions = async (url: URL, drawn: string) => {
+export const withPromotions = async (url: URL, parts: string[]) => {
+  const drawn = parts.join('');
   const live = await livePromotions();
   const linked = [...(await linkedIds())];
-  if (!live.length && !linked.length) return { html: drawn, promotions: [] };
+  if (!live.length && !linked.length) return { html: parts, promotions: [] };
   const path = decodeURI(url.pathname).replace(/\/?$/, '/');
   const page = (await pagesByPath()).get(path);
   const post = page ? undefined : (await allPosts()).find((p) => postPath(p) === path);
@@ -312,13 +314,14 @@ export const withPromotions = async (url: URL, drawn: string) => {
     ...linked,
     ...targets.filter((target: string) => /^#./.test(target)).map((target: string) => target.slice(1)),
   ]);
-  const html = withoutDeadButtons(drawn, gone);
+  const html = parts.map((part) => withoutDeadButtons(part, gone));
   const shown = promotionsFor(live, { id: entry && (await idOf(entry)), url, tags: post?.data.categories ?? [] });
   const byThemselves = idsOf(shown);
-  const promotions = (await withImages(promotionsIn(live, shown, html, gone))).map((promotion) => ({
+  const promotions = (await withImages(promotionsIn(live, shown, html.join(''), gone))).map((promotion) => ({
     promotion,
     block: promotionBlockName(promotion)!,
     opens: isOpened(promotion),
+    place: placeOf(promotion),
     byItself: byThemselves.has(promotion['@id']),
   }));
   return { html, promotions };

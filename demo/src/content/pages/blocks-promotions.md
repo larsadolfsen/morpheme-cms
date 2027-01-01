@@ -1,15 +1,15 @@
 ---
 id: lphrz
 title: "Promotions"
-description: "A pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
+description: "A notification, a pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
 path: "/blocks/promotions/"
 seoTitle: "Promotions | Morpheme"
-seoDescription: "A pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
+seoDescription: "A notification, a pop-up, a bottom sheet, an action bar and an app’s promotion, shown live."
 ---
 
 # Promotions
 
-A pop-up that opens as you scroll down, one that only a button opens, a bottom sheet, one from an app, and an action bar along the bottom.
+A pop-up that opens as you scroll down, one that only a button opens, a bottom sheet, one from an app, a notification along the top, and an action bar along the bottom.
 
 [All blocks](/blocks/)
 

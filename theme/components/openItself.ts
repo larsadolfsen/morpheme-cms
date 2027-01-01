@@ -1,5 +1,11 @@
 const KEY = 'promotions-closed';
 
+/** Hides the page's notification before it is drawn, when the visitor has closed it. */
+export const HIDE_CLOSED_SCRIPT = `try {
+  const notification = document.querySelector('[data-place="top"]');
+  notification.hidden = JSON.parse(localStorage.getItem('${KEY}')).includes(notification.id);
+} catch {}`;
+
 /** The promotions a visitor has closed, kept in the browser. */
 export function closedPromotions() {
   const read = (): string[] => {

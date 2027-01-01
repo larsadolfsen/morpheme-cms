@@ -192,11 +192,13 @@ const jsonLd = {
   </head>
   <body class="mo-body" data-copied={siteT.theme.copied} data-not-copied={siteT.theme.notCopied}>
     <Promotions>
-      <a href="#main-content" class="mo-skip-link">
-        {siteT.theme.skipToContent}
-      </a>
+      <Fragment slot="top">
+        <a href="#main-content" class="mo-skip-link">
+          {siteT.theme.skipToContent}
+        </a>
 
-      <Header header={Astro.props.header} />
+        <Header header={Astro.props.header} />
+      </Fragment>
 
       <main id="main-content" tabindex="-1" class="mo-main">
         <slot />

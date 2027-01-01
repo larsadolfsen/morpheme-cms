@@ -25,6 +25,14 @@ test('a stored promotion comes back unchanged from its form', () => {
     { ...popup, openOn: 'button', image: { '@id': 'gone' } },
     { ...popup, componentType: 'ModalBottomSheet' },
     { ...popup, componentType: 'StandardBottomSheet', isPartOf: { '@id': 'site' }, name: 'Visit us', potentialAction: actions },
+    {
+      '@type': 'WebPageElement',
+      '@id': 'g3',
+      componentType: 'Banner',
+      isPartOf: { '@id': 'site' },
+      description: 'We are closed on Friday.',
+      potentialAction: [{ '@id': 'a6', name: 'Opening hours', target: '#g2', componentType: 'TextButton' }],
+    },
   ])
     assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
 });

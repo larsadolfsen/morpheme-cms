@@ -689,6 +689,7 @@ export const parts = {
       circularProgressIndicator: 'The same as a ring, where there is no room for a line. Also wavy and thick.',
       snackbar:
         'A short message at the bottom of the screen, for example, about a new version of a page, with links, an action, or a close button.',
+      banner: 'A short message along the top of a page, with a close button, and one more button if it needs it.',
       tooltip: 'A short text by a button while the mouse is over it or it has focus: short, or with a heading and an action.',
       dot: 'Dot',
       number: 'Number',
@@ -719,6 +720,9 @@ export const parts = {
       shapes: { flat: 'Flat', wavy: 'Wavy' },
       thick: 'Thick',
       sent: 'The message has been sent',
+      notice: 'Notice',
+      closedText: 'Closed on 24 December.',
+      seeHours: 'Opening hours',
       booked: 'Your time is booked. You’ll get a confirmation by email shortly.',
       undo: 'Undo',
       seeBooking: 'See the booking',

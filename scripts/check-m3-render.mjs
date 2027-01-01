@@ -34,6 +34,7 @@ export const NONE = {
   Video: 'Material 3 has no video component; its pages name a list item’s leading video only (Lists, Specs).',
   DataTable: 'Material 3 has no data table; its look is Morpheme’s own (docs/components/table/).',
   Steps: 'Material 3 has no steps component; its look is Morpheme’s own (docs/components/steps/).',
+  Banner: 'Material 3 has no banner; it is built from Material 3 parts (docs/components/banner/).',
 };
 
 const { allow } = await import(pathToFileURL(join(import.meta.dirname, 'm3-render.allow.mjs')).href).catch(() => ({ allow: [] }));

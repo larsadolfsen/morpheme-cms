@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import trackOnScroll from './onScroll.ts';
+import trackOnScroll, { barsAbove } from './onScroll.ts';
 
 globalThis.ResizeObserver = class {
   observe() {}
   disconnect() {}
 };
 
-function bar(height, previousElementSibling = null) {
+function bar(height, previousElementSibling = null, behavior = 'Sticky') {
   const attributes = new Set();
   const styles = {};
   return {
@@ -20,7 +20,7 @@ function bar(height, previousElementSibling = null) {
       removeProperty: (name) => delete styles[name],
     },
     offsetHeight: height,
-    matches: () => true,
+    matches: (selector) => !selector.includes('scroll-behavior') || selector.includes(`'${behavior}'`),
     hasAttribute: (name) => attributes.has(name),
     setAttribute: (name) => attributes.add(name),
     removeAttribute: (name) => attributes.delete(name),
@@ -105,4 +105,9 @@ test('with a scroll timeline the bar shrinks as the page scrolls, over the heigh
   assert.equal(running, 0);
   stop();
   delete globalThis.ScrollTimeline;
+});
+
+test('what sits under the bars is under the lowest one, and a sticky bar covers a hide-on-scroll bar above it', () => {
+  assert.equal(barsAbove(bar(40, bar(64, bar(64, null, 'HideOnScroll')))), 64);
+  assert.equal(barsAbove(bar(40, bar(64, bar(64), 'HideOnScroll'))), 128);
 });

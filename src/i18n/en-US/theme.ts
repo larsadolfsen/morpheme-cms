@@ -12,6 +12,7 @@ export const theme = {
   subpagesOf: (label: string) => `Pages under ${label}`,
   withSubpages: (label: string) => `${label}, with sub-pages`,
   close: 'Close',
+  notice: 'Notice',
   sheetHandle: 'Expand or collapse the sheet',
   actions: 'Actions',
   cookies: 'Cookies',

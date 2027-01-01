@@ -1,4 +1,5 @@
 import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
+import { barsAbove, stackUnder } from '@theme/behaviors/on-scroll/onScroll';
 import { closedPromotions, openItself } from './openItself';
 
 export default function promotions() {
@@ -39,12 +40,28 @@ export default function promotions() {
       openItself(dialog, promotion, Number(openAt ?? 0), () => closed.has(dialog.id) || open(dialog));
   }
 
+  const notification = document.querySelector<HTMLElement>('[data-place="top"]');
+  if (notification) {
+    const { documentElement } = document;
+    const room = parseFloat(getComputedStyle(documentElement).scrollPaddingTop);
+    stackUnder(notification, barsAbove);
+    new ResizeObserver(() => (documentElement.style.scrollPaddingTop = `${room + notification.offsetHeight}px`)).observe(notification);
+    notification.addEventListener('command', (event) => {
+      if ((event as Event & { command: string }).command !== '--close') return;
+      closed.add(notification.id);
+      notification.hidden = true;
+    });
+    notification.addEventListener('promotion:done', () => closed.add(notification.id));
+    addEventListener('pageshow', () => (notification.hidden ||= closed.has(notification.id)));
+  }
+
   if (!('commandForElement' in HTMLButtonElement.prototype))
     document.addEventListener('click', (event) => {
       const button = (event.target as Element).closest('button[commandfor]');
-      const dialog = dialogs.find(({ id }) => id === button?.getAttribute('commandfor'));
+      const isTarget = ({ id }: Element) => id === button?.getAttribute('commandfor');
       const command = button?.getAttribute('command');
-      if (dialog && command === 'show-modal') open(dialog);
-      if (dialog && command === 'close') dialog.close();
+      if (command === 'close') return dialogs.find(isTarget)?.close();
+      const target = [...dialogs, ...(notification ? [notification] : [])].find(isTarget);
+      target?.dispatchEvent(Object.assign(new Event('command', { cancelable: true }), { command }));
     });
 }

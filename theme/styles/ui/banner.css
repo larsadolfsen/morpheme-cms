@@ -1,0 +1,37 @@
+@layer components {
+  .mo-banner {
+    --mo-comp-button-text-label-text-color: var(--mo-sys-color-on-secondary-container);
+    --mo-comp-button-text-hover: color-mix(
+      in srgb,
+      var(--mo-sys-color-on-secondary-container) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+      transparent
+    );
+    --mo-comp-icon-button-standard-icon-color: var(--mo-sys-color-on-secondary-container);
+    display: flex;
+    align-items: center;
+    column-gap: var(--mo-ref-space-200);
+    padding: var(--mo-ref-space-50) var(--mo-sys-grid-margin);
+    background: var(--mo-sys-color-secondary-container);
+    color: var(--mo-sys-color-on-secondary-container);
+  }
+  .mo-banner__text {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mo-sys-typescale-body-medium-font);
+    font-size: var(--mo-sys-typescale-body-medium-size);
+    line-height: var(--mo-sys-typescale-body-medium-line-height);
+    font-weight: var(--mo-sys-typescale-body-medium-weight);
+    letter-spacing: var(--mo-sys-typescale-body-medium-tracking);
+  }
+  @media (width < 37.5rem) {
+    .mo-banner {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .mo-banner > .mo-button {
+      grid-area: 2 / 2;
+      justify-self: start;
+      margin-inline-start: calc(-1 * var(--mo-ref-space-200));
+    }
+  }
+}

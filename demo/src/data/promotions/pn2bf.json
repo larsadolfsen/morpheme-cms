@@ -1,0 +1,23 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pn2bf",
+      "componentType": "Banner",
+      "isPartOf": [
+        {
+          "@id": "lphrz"
+        }
+      ],
+      "description": "Black Friday: 10% off your first order until Sunday.",
+      "potentialAction": [
+        {
+          "@id": "pa6mv",
+          "name": "See the offer",
+          "target": "#pw3kz",
+          "componentType": "TextButton"
+        }
+      ]
+    }
+  ]
+}

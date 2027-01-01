@@ -120,6 +120,10 @@ export const customComponents = [
       "The placeholder thumbnail of the page list (task 24): the Avatar part at the list image's size and corner, in one light tone of the primary palette.",
   },
   { class: 'mo-avatar', reason: 'M3 prints the avatar on its Lists page, not as a component with tokens.' },
+  {
+    class: 'mo-banner*',
+    reason: 'A short message along the top of a page (docs/components/banner); built from M3 parts, M3 has no component of this name.',
+  },
   { class: 'mo-back-link', reason: 'A site link; a site part.' },
   { class: 'mo-blog*', reason: "The blog's pages and lists; a site part, not an M3 component." },
   { class: 'mo-body', reason: 'The body of a page; a layout class.' },

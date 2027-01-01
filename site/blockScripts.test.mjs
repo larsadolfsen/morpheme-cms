@@ -177,3 +177,18 @@ test('what is in a popup hears each time it opens, also when a button opened it 
   document.querySelector('button').click();
   assert.deepEqual(heard, ['hours', 'hours']);
 });
+
+test('a notification a visitor closed stays closed, also where the browser stores nothing', async (t) => {
+  let comeBack;
+  const setUp = ({ defaultView: { getComputedStyle } }) => {
+    const ResizeObserver = class {
+      observe() {}
+    };
+    t.after(setGlobals({ getComputedStyle, ResizeObserver, addEventListener: (type, listener) => (comeBack = listener) }));
+  };
+  const notification = '<div id="sale" data-place="top"><button command="--close" commandfor="sale"></button></div>';
+  const { document } = await visitWithPopups(t, Object.freeze({}), notification, setUp);
+  document.querySelector('#sale button').click();
+  comeBack();
+  assert.equal(document.getElementById('sale').hidden, true);
+});
