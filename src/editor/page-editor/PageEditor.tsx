@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { bodyOf, editorBodyOf, frontOf, isPlacedRow } from '../../../lib/storage/markdownExport.mjs';
+import { blockIdsOf } from '../../../lib/blocks.mjs';
+import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { libraryAltOf } from '../../imageAlt.mjs';
@@ -74,22 +75,26 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const [saveMenu, setSaveMenu] = useState<HTMLElement | null>(null);
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
+  const nowTyped = useRef(typed);
+  nowTyped.current = typed;
+  const open = async (from: Typed | null = null) => {
+    const found = await openPage(url);
+    if (!found.page) throw new Error(t.preview.notHere);
+    const drawn = await frontendHtml(found.page, found, env);
+    if (from && (nowTyped.current?.name !== from.name || nowTyped.current.text !== from.text)) return;
+    setOpened(found);
+    setHtml(drawn);
+  };
   useEffect(() => {
-    openPage(url)
-      .then(async (found) => {
-        if (!found.page) throw new Error(t.preview.notHere);
-        setOpened(found);
-        setHtml(await frontendHtml(found.page, found, env));
-      })
-      .catch((e: Error) => setProblem(e.message));
+    open().catch((e: Error) => setProblem(e.message));
   }, [url]);
   const page = opened?.page;
   useEffect(() => {
     if (!frame || !page) return;
     const byId = rowsById(opened);
     const data = blockData(page, env);
-    const draw = (source: string) => partNodes(editorBodyOf(source, byId), data);
-    const isPlaced = (id: string) => isPlacedRow(byId.get(id));
+    const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
+    const isPlaced = (id: string) => isHeldRow(byId.get(id));
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
@@ -117,13 +122,16 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     setWork({ is: 'saving' });
     try {
       let current = page;
+      let copied = false;
       const keep = (saved: Awaited<ReturnType<typeof savePage>>) => {
+        copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf({ text })}`;
         current = { ...saved.page, name, text };
         setOpened({ ...opened, page: current, status: saved.status });
         changed.current = true;
       };
       if (dirty) keep(await savePage({ ...page, name, text }));
       if (action === 'publish') keep(await publishPage(current));
+      if (copied && !close) await open(typed).catch(() => {});
       setWork({ is: 'ready', close });
       return true;
     } catch (e) {
@@ -216,7 +224,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       }
     >
       {html ? (
-        <PageFrame html={html} width={width} title={page!.name} onReady={setFrame}>
+        <PageFrame key={html} html={html} width={width} title={page!.name} onReady={setFrame}>
           {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
         </PageFrame>
       ) : (

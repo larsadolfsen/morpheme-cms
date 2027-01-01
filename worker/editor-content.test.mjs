@@ -853,6 +853,58 @@ describe('/api/content', () => {
     assert.ok(news.includes(`Hello there\n\n<div data-block="posts"></div>\n\n${NEWS_BLOCK}\n\n:::block`), news);
   });
 
+  test('a page that is saved with a line for a block of another page gets a copy of it, in the database and on GitHub', async () => {
+    const { gateway, ask } = await site();
+    const block = {
+      '@type': 'ItemList',
+      componentType: 'FilledCard',
+      name: 'Hours',
+      itemListElement: [{ '@type': 'ListItem', name: 'Mon' }],
+    };
+    const stored = (await gateway.get(writer, { url: '/about/' })).value;
+    await gateway.save(writer, [
+      { document: { ...stored, text: '::block{#b1abc}' }, openedAt: stored.dateModified },
+      { document: { ...block, '@id': 'b1abc' }, openedAt: null },
+      { document: { '@type': 'WebPage', '@id': 'p2', name: 'Team', url: '/team/', text: 'Hello' }, openedAt: null },
+    ]);
+    const section = (id) => `:::block{#${id}}\n${JSON.stringify(block)}\n:::`;
+    const fromFiles = async (storage) => {
+      const files = repository({
+        'src/content/pages/about.md': `---\nid: about\ntitle: About\n---\n\n${section('b1abc')}\n\n${section('b2abc')}\n`,
+        'src/drafts/pages/about.md': `---\nid: about\ntitle: About\n---\n\n${section('b1abc')}\n`,
+        'src/content/pages/team.md': '---\nid: p2\ntitle: Team\n---\n\nHello\n',
+      });
+      await storage?.setup();
+      return (route, body) =>
+        handleContent(
+          new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+          {},
+          {},
+          {
+            mayEdit: async () => ({ push: true }),
+            gateway: storage ? gatewayStorage(storage) : null,
+            repository: files,
+            router: storage && withFallback(storage, githubProvider(files)),
+          },
+        );
+    };
+    for (const asking of [ask, await fromFiles(), await fromFiles(openStorage(sqliteConnection(':memory:')))]) {
+      const act = async (action, input) => (await asking('documents', { type: 'WebPage', action, ...input })).json();
+      const before = await act('open', { url: '/about/' });
+      const { page } = await act('open', { url: '/team/' });
+      const save = (text) => act('save', { page: { ...page, text }, openedAt: page.dateModified });
+      if (asking !== ask) assert.match((await save('Hello\n\n::block{#b2abc}')).error, /b2abc/, 'only the website has this block');
+      await save('Hello\n\n::block{#b1abc}\n\n::block{#none}');
+      const { page: saved, rows } = await act('open', { url: '/team/' });
+      const [, copy] = saved.text.match(/^Hello\n\n::block\{#([^}]+)\}\n\n::block\{#none\}$/);
+      assert.notEqual(copy, 'b1abc');
+      assert.deepEqual([rows[0]['@id'], rows[0].name, rows[0].itemListElement[0].name], [copy, 'Hours', 'Mon']);
+      assert.deepEqual(await act('open', { url: '/about/' }), before);
+      const { status } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
+      assert.equal(status, 'published', 'the website shows the copy too');
+    }
+  });
+
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
     const env = { CONTENT: d1() };
     const { db } = env.CONTENT;
