@@ -426,7 +426,6 @@ async function checkUpload() {
     };
   });
   const openPicker = () => page.locator('main button[aria-label="Image"]').first().click();
-  sent = '';
   await openPicker();
   await pick();
   await text.locator('img[src^="blob:"]').nth(1).waitFor();
