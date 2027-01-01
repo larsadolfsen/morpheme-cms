@@ -57,7 +57,7 @@ The Cloudflare host app has one setting, `pages`, for how a page reaches a visit
 | `pages` | A page | A change to one page | A change to a global, like the header or the colors |
 | :--- | :--- | :--- | :--- |
 | `'cached'`, the default | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
-| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it | Builds every page, and `update` returns `building` |
+| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it, and `update` returns `building` | Builds every page, and `update` returns `building` |
 
 - **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
 - **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting
@@ -107,6 +107,18 @@ With `pages: 'html'`, the build writes the same pages and files as HTML, so a vi
 - **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when its address has `..`, an empty part, a part over 255 bytes, or a `%`, `?`, `#`, or `\`. So is the page of a tag with a `/`. The other pages are built
 - **The cookie list:** the build writes `/cookie-list.json` too, so a change to the list shows after the next build
 - **No page at an address:** the Worker looks the address up in the database, and redirects when a page has moved from it, or answers 404
+
+#### Starting a build
+
+With `pages: 'html'`, `update` starts a build on Cloudflare and returns `building`. A change shows when its build is done. Set this up once:
+
+1. In the Cloudflare dashboard, open the site's Worker, then **Settings** > **Builds** > **Deploy Hooks**
+2. Create a deploy hook, a secret address that starts a build, for the branch your site is built from
+3. Run `npx wrangler secret put DEPLOY_HOOK_URL` and paste the address. Anyone who has it can start a build, so never put it in the code
+
+- **Several changes at once:** a change before a build has begun is in that build. A change during a build gets the next one
+- **When a build can't start:** the publish still stands, its answer has a warning that says why, and the Worker tries again each minute
+- **When a build fails:** the live site stays as it was. Each build holds the last change it read, so the Worker can see when that change isn't live. It starts the build again after 30 minutes, and then waits twice as long each time, up to a day, until the change is live
 
 #### The cache
 
