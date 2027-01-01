@@ -846,12 +846,6 @@ describe('/api/content', () => {
       );
       const last = { page: { ...saved.page, name: 'New name' }, openedAt: saved.page.dateModified };
       const { page: renamed } = await (await act('save', last)).json();
-      const live = await (await act('published', { id: renamed['@id'] })).json();
-      assert.deepEqual([live.page.name, live.page.text.includes('Hello there')], [page.name, false], 'the version visitors see');
-      assert.equal(
-        live.rows.some((row) => row['@id'] === 'b2abc'),
-        url === '/news/',
-      );
       const published = await (await act('publish', { id: renamed['@id'], openedAt: renamed.dateModified })).json();
       assert.deepEqual([published.page.name, published.page.text, published.status], ['New name', change.page.text, 'published']);
       assert.equal((await act('save', { page: { ...block, '@type': 'Person' }, openedAt: null })).status, 422);

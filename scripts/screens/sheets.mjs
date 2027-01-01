@@ -1797,6 +1797,20 @@ async function checkPublishing(width, height) {
   await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
   const publish = page.locator('.mo-app-bar').getByRole('button', { name: 'Publish', exact: true });
   const dialog = page.locator('dialog[open]');
+  const typed = page.locator('iframe').first().contentFrame().locator('[contenteditable="true"]').last();
+  await typed.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Draft only.');
+  await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  const website = page.locator('iframe').last().contentFrame().locator('main');
+  await website.waitFor();
+  for (const key of ['Control+z', 'Control+s']) await page.keyboard.press(key);
+  const canChange = await page.locator('button:enabled:not([role="tab"])').filter({ visible: true }).count();
+  if (canChange || (await website.locator('[contenteditable="true"]').count()) || asked.includes('save'))
+    problems.push(`${label}: the published version can be changed`);
+  if ((await website.innerText()).includes('Draft only.')) problems.push(`${label}: Published shows the draft`);
+  await page.getByRole('tab', { name: 'Draft', exact: true }).click();
+  if (!(await typed.innerText()).includes('Draft only.')) problems.push(`${label}: the draft lost its text beside Published`);
   if (phone) {
     const way = (name) => dialog.first().locator('.mo-button-group').getByRole('button', { name, exact: true });
     const time = dialog.first().locator('input[id$="-publish-time"]');

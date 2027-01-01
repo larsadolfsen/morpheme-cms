@@ -25,7 +25,6 @@ import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
   openPage,
-  publishedPage,
   publishPage,
   redirectsFor,
   savePage,
@@ -102,9 +101,12 @@ async function redirectGroups(page: Record<string, any>): Promise<Group[]> {
   ].filter((group) => group.options.length);
 }
 
+const addressesOf = ({ shells = [] }: OpenedPage, env: Env) => shells.map((url) => standardAt(url, env)?.at ?? url);
+
+const websiteHtml = async (opened: OpenedPage, env: Env) => documentHtml(await siteShell(addressesOf(opened, env), 'body'));
+
 async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: Env) {
-  const addresses = (opened.shells ?? []).map((url) => standardAt(url, env)?.at ?? url);
-  if (opened.status === 'published') return documentHtml(await siteShell(addresses, 'body'));
+  if (opened.status === 'published') return websiteHtml(opened, env);
   const byId = rowsById(opened);
   const { image, imageAlt, imageDecorative, imageCrop: crop } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
@@ -112,7 +114,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
   const post = page['@type'] === 'BlogPosting';
   const date = page.datePublished ?? (opened.status === 'changed' ? undefined : new Date().toISOString());
   return pageDocument({
-    shell: addresses,
+    shell: addressesOf(opened, env),
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
     post,
@@ -262,7 +264,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         field.blur();
         field.focus();
       }
-      if (!e.repeat && !document.querySelector('dialog:modal')) void latest.current();
+      if (!e.repeat && frame?.checkVisibility() && !document.querySelector('dialog:modal')) void latest.current();
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
@@ -274,7 +276,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
   }, [frame]);
 
-  const reading = view === 'live' && opened?.status === 'changed';
+  const hasBoth = opened?.status === 'changed';
+  const reading = hasBoth && view === 'live';
+  useEffect(() => {
+    if (!hasBoth) setView('draft');
+  }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
   const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving || reading;
@@ -289,21 +295,16 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       (e: Error) => env.notify({ text: e.message, error: true, kind: 'failed' }),
     );
   };
-  const loadPublished = async () => {
-    const { page: shown, rows } = await publishedPage(page!);
-    if (!shown) throw new Error(t.preview.notHere);
-    return frontendHtml(shown, { ...opened!, rows }, env);
-  };
   const line = saving
     ? t.app.busy.saving
-    : work.is === 'failed'
-      ? work.text
-      : reading
-        ? say.liveShown
+    : reading
+      ? say.liveShown
+      : work.is === 'failed'
+        ? work.text
         : dirty
           ? t.app.notSavedYet
           : opened && <SavedAgo at={savedAt} />;
-  const again = work.is === 'failed' && work.again;
+  const again = !reading && work.is === 'failed' && work.again;
   const status = line && (
     <span className="mo-row">
       <span className="mo-truncate">{line}</span>
@@ -321,7 +322,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       title={typed?.name || page?.name || url}
       status={status}
       tabs={
-        opened?.status === 'changed'
+        hasBoth
           ? {
               label: say.tabs,
               value: view,
@@ -408,7 +409,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       ) : (
         <EmptyNote busy={!problem}>{problem || t.app.loading}</EmptyNote>
       )}
-      {reading && <PublishedPage load={loadPublished} width={width} title={page!.name} />}
+      {reading && <PublishedPage load={() => websiteHtml(opened!, env)} width={width} title={page!.name} />}
       <SiteToolbar
         label={t.common.pageTools}
         kind="docked"
