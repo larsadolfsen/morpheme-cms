@@ -1,9 +1,10 @@
 import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
 import { barsAbove, stackUnder } from '@theme/behaviors/on-scroll/onScroll';
-import { closedPromotions, openItself } from './openItself';
+import { closedPromotions, donePromotions, openItself } from './openItself';
 
 export default function promotions() {
   const closed = closedPromotions();
+  const done = donePromotions();
   const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[data-promotion]')];
   const sheets = new Map<HTMLDialogElement, BottomSheetControls>();
   const opened = (dialog: HTMLDialogElement) => dialog.dispatchEvent(new Event('promotion:open'));
@@ -17,9 +18,17 @@ export default function promotions() {
   };
 
   for (const dialog of dialogs) {
-    const remember = () => closed.add(dialog.id);
+    const remember = () => {
+      closed.add(dialog.id);
+      document.dispatchEvent(new Event('promotions:change'));
+    };
     dialog.addEventListener('close', remember);
-    dialog.addEventListener('promotion:done', remember);
+    dialog.addEventListener('promotion:done', () => {
+      done.add(dialog.id);
+      remember();
+    });
+    if (document.querySelector(`[data-reopens="${dialog.id}"]`) && dialog.querySelector('input, select, textarea'))
+      void import('./typedText').then(({ keepTyped }) => keepTyped(dialog));
     dialog.addEventListener('click', (event) => (event.target as Element).closest('a') && dialog.close());
     dialog.addEventListener('command', (event) => {
       if ((event as Event & { command: string }).command !== 'show-modal') return;

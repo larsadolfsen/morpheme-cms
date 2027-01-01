@@ -9,7 +9,7 @@ seoDescription: "A notification, a pop-up, a bottom sheet, an action bar, an act
 
 # Promotions
 
-A pop-up that opens as you scroll down, one that only a button opens, a bottom sheet, one from an app, a notification along the top, an action bar along the bottom, and an action button in the corner.
+A pop-up that opens as you scroll down, one that only a button opens, a bottom sheet, one from an app, a notification along the top, an action bar along the bottom, and an action button in the corner. Close the first pop-up, and a button in the corner opens it again.
 
 [All blocks](/blocks/)
 

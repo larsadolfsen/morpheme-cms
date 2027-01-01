@@ -262,6 +262,9 @@
     max-width: 20rem;
     padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
   }
+  .mo-extended-fab > .mo-extended-fab__label:first-child {
+    padding-inline-start: 0;
+  }
   [data-place] > .mo-extended-fab {
     max-width: 100%;
   }

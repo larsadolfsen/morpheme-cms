@@ -31,6 +31,7 @@ import {
   PROMOTIONS,
   promotionsFor,
   promotionsIn,
+  reopenedOn,
   withoutDeadButtons,
 } from '@morphemecms/cms/lib/promotions.mjs';
 import { appIdOf, blockNameOf } from '@morphemecms/cms/lib/appId.mjs';
@@ -298,7 +299,7 @@ const goneFrom = async (html: string, body = '', ids: string[]) => {
 
 /**
  * The parts of a page's HTML without the buttons that lead nowhere, and the promotions the page holds: those it shows by itself, and those a
- * button in its HTML opens, each with its place on the screen and whether it shows by itself.
+ * button in its HTML opens, each with its place on the screen, whether it shows by itself, and whether a button in the corner can open it again.
  */
 export const withPromotions = async (url: URL, parts: string[]) => {
   const drawn = parts.join('');
@@ -315,14 +316,18 @@ export const withPromotions = async (url: URL, parts: string[]) => {
     ...targets.filter((target: string) => /^#./.test(target)).map((target: string) => target.slice(1)),
   ]);
   const html = parts.map((part) => withoutDeadButtons(part, gone));
-  const shown = promotionsFor(live, { id: entry && (await idOf(entry)), url, tags: post?.data.categories ?? [] });
+  const here = { id: entry && (await idOf(entry)), url, tags: post?.data.categories ?? [] };
+  const shown = promotionsFor(live, here);
+  const reopened = reopenedOn(live, here);
   const byThemselves = idsOf(shown);
-  const promotions = (await withImages(promotionsIn(live, shown, html.join(''), gone))).map((promotion) => ({
+  const again = idsOf(reopened);
+  const promotions = (await withImages(promotionsIn(live, [...reopened, ...shown], html.join(''), gone))).map((promotion) => ({
     promotion,
     block: promotionBlockName(promotion)!,
     opens: isOpened(promotion),
     place: placeOf(promotion),
     byItself: byThemselves.has(promotion['@id']),
+    reopens: again.has(promotion['@id']),
   }));
   return { html, promotions };
 };

@@ -14,12 +14,13 @@ const SHEET = 'ps6dk';
 const NOTIFICATION = 'pn2bf';
 const BUTTON = 'pf4bm';
 const TO_TOP = { id: 'pf7tp', page: '/blocks/section-colours/' };
+const POPUP = 'pw3kz';
 const COPY = { id: 'pw8rt', text: '1 Harbor Street' };
 const problems = [];
 const { server, site } = await serveBuilt(DIST);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
-const CORNER = '[data-place="corner"]';
+const CORNER = '[data-place="corner"]:not([hidden])';
 
 const isAbove = (page, upper, lower) =>
   page.evaluate(
@@ -133,6 +134,40 @@ async function checkActionButton(page, label) {
   await seen(TO_TOP.id, false, 'on a page with nothing to scroll');
 }
 
+async function checkReopening(page, label) {
+  const popup = page.locator(`dialog#${POPUP}`);
+  const again = page.locator(`[data-reopens="${POPUP}"]`);
+  const field = popup.locator('input[name="email"]');
+  const inCorner = async (wanted, when) => {
+    const shown = [await again.isVisible(), await page.locator(`#${BUTTON}`).isVisible()];
+    if (shown[0] !== wanted || shown[1] === wanted)
+      problems.push(`${label}: ${wanted ? 'the button that opens it again' : 'the action button'} is not alone in the corner ${when}`);
+  };
+  await page.route(`${site}${PAGE}`, async (route) => {
+    const response = await route.fetch();
+    const html = await response.text();
+    await route.fulfill({ response, body: html.replace(new RegExp(`<dialog[^>]* id="${POPUP}"[^>]*>`), '$&<input name="email">') });
+  });
+  if (!(await openByButton(page, label, POPUP))) return;
+  await inCorner(false, 'before a visitor closes it');
+  await field.fill('ada@example.com');
+  await page.keyboard.press('Escape');
+  await again.waitFor({ timeout: 5000 }).catch(() => {});
+  await inCorner(true, 'after a visitor closes it');
+  if (!(await isAbove(page, '[data-reopens]', '.mo-action-bar'))) problems.push(`${label}: the button covers the action bar`);
+
+  await page.goto(`${site}${PAGE}`, { waitUntil: 'commit' });
+  await page.locator('.mo-footer').waitFor({ state: 'attached' });
+  await inCorner(true, 'on the next visit');
+  await page.waitForLoadState('networkidle');
+  await again.locator('button').click();
+  await popup.and(page.locator('[open]')).waitFor({ timeout: 5000 });
+  if ((await field.inputValue()) !== 'ada@example.com') problems.push(`${label}: what was typed is gone`);
+  await popup.dispatchEvent('promotion:done');
+  await page.keyboard.press('Escape');
+  await inCorner(false, 'when the visitor is done');
+}
+
 async function checkScope(page, label, { id, app }) {
   const found = await page.evaluate(
     ([id, app]) => {
@@ -172,6 +207,7 @@ for (const [width, height] of [
   });
   await at('a notification', checkNotification);
   await at('an action button', checkActionButton);
+  await at('a button that opens a pop-up again', checkReopening);
   await at('a bottom sheet', (page, label) => openByButton(page, label, SHEET));
   await at('a button in a promotion', async (page, label) => {
     if (await openByButton(page, label, COPY.id)) await checkCopy(page, label, `dialog#${COPY.id}`, COPY.text);
@@ -189,5 +225,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, an action button makes room for the action bar, and a copy button says what it did.",
+  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, an action button makes room for the action bar, a closed pop-up opens again from the corner with what was typed, and a copy button says what it did.",
 );

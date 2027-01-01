@@ -1,16 +1,32 @@
-const KEY = 'promotions-closed';
+const CLOSED = 'promotions-closed';
+const DONE = 'promotions-done';
 
 /** Hides the page's notification before it is drawn, when the visitor has closed it. */
 export const HIDE_CLOSED_SCRIPT = `try {
   const notification = document.querySelector('[data-place="top"]');
-  notification.hidden = JSON.parse(localStorage.getItem('${KEY}')).includes(notification.id);
+  notification.hidden = JSON.parse(localStorage.getItem('${CLOSED}')).includes(notification.id);
 } catch {}`;
 
-/** The promotions a visitor has closed, kept in the browser. */
-export function closedPromotions() {
+/** Shows one button in the corner before it is drawn, and again when a promotion changes: the first that opens a popup the visitor closed and isn't done with, or else the page's action button. */
+export const CORNER_SCRIPT = `{
+  const show = () => {
+    try {
+      const [closed, done] = ['${CLOSED}', '${DONE}'].map((key) => JSON.parse(localStorage.getItem(key)) ?? []);
+      const buttons = [...document.querySelectorAll('[data-place="corner"]')];
+      const shown = buttons.find(({ dataset: { reopens } }) => !reopens || (closed.includes(reopens) && !done.includes(reopens)));
+      for (const button of buttons) button.hidden = button !== shown;
+    } catch {}
+  };
+  show();
+  document.addEventListener('promotions:change', show);
+  addEventListener('pageshow', show);
+}`;
+
+/** The promotions a visitor has closed, or is done with, kept in the browser. */
+const kept = (key: string) => {
   const read = (): string[] => {
     try {
-      return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+      return JSON.parse(localStorage.getItem(key) ?? '[]');
     } catch {
       return [];
     }
@@ -19,11 +35,13 @@ export function closedPromotions() {
     has: (id: string) => read().includes(id),
     add: (id: string) => {
       try {
-        localStorage.setItem(KEY, JSON.stringify([...new Set([...read(), id])]));
+        localStorage.setItem(key, JSON.stringify([...new Set([...read(), id])]));
       } catch {}
     },
   };
-}
+};
+export const closedPromotions = () => kept(CLOSED);
+export const donePromotions = () => kept(DONE);
 
 /** Opens a popup by itself once, `at` seconds (`time`) or percent of the page (`scroll`), or as the visitor leaves (`exit`). It waits for the cookie banner and other dialogs. */
 export function openItself(popup: HTMLDialogElement, trigger: string | undefined, at: number, open: () => void) {

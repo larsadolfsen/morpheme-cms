@@ -81,4 +81,10 @@ export const shownFields = (opens: boolean, stored: { delay?: string; scroll?: s
     only: { field: 'where', is: ['tags'] },
   },
   { name: 'showOnTarget', label: say.showOnTarget, type: 'boolean', toggle: say.toggle, default: false, only: byItself },
+  ...(opens
+    ? ([
+        { name: 'reopens', label: say.reopens, type: 'boolean', toggle: say.toggle, default: false, hint: say.reopensHint, only: byItself },
+        { name: 'reopenLabel', label: say.reopenLabel, type: 'string', required: true, only: { field: 'reopens', is: ['true'] } },
+      ] satisfies Field[])
+    : []),
 ];
