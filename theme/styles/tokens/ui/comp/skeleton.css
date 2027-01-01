@@ -23,7 +23,7 @@
     --mo-comp-skeleton-delay: 200ms;
   }
   /* A segmented list's rows are surface-container themselves. */
-  .mo-is-segmented {
+  .mo-is-segmented .mo-skeleton {
     --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-high);
   }
   /* Right to left: the pulse starts at the top right and moves down to the bottom left. */

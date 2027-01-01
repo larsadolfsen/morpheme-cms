@@ -8,7 +8,7 @@ A segmented expandable list block, with `componentType: SegmentedExpandableList`
 | :--- | :--- |
 | `componentType` | `SegmentedExpandableList` |
 | Class | `mo-list mo-list--expand mo-list--segmented` |
-| Tokens | `--mo-comp-list-expand-*` |
+| Tokens | `--mo-comp-list-expand-*`<br>Row color: `--mo-comp-list-list-item-segmented-container-color` |
 
 ## HTML
 
@@ -51,7 +51,7 @@ Each row is a native `details` with a `summary`, on a surface of its own, and th
 
 ## Tokens
 
-It has no tokens of its own. It takes the List - Expand tokens:
+It has no tokens of its own. Its rows take their color from `--mo-comp-list-list-item-segmented-container-color`, like a [segmented list](../list/segmented.md#tokens), and the rest from the List - Expand tokens:
 
 ```css
 .mo-block-accordion {
