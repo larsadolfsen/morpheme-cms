@@ -31,7 +31,7 @@ const documents = [
     '@type': 'WebPage',
     '@id': 'unopened1',
     url: '/50%/',
-    name: 'Page that no browser can open',
+    name: "Page that can't be built",
     creativeWorkStatus: 'Published',
   },
   {
@@ -41,6 +41,16 @@ const documents = [
     name: 'Draft page',
     text: 'Text of Draft page',
     creativeWorkStatus: 'Draft',
+  },
+  {
+    '@type': 'BlogPosting',
+    '@id': 'post1',
+    url: '/post-in-database/',
+    name: 'Live post',
+    text: 'Text of Live post',
+    keywords: ['harbor', '50% off', 'AC/DC'],
+    datePublished: '2026-01-01',
+    creativeWorkStatus: 'Published',
   },
 ];
 
@@ -185,6 +195,7 @@ export async function checkHtmlBuild(site, directory) {
     ['from-database/index.html', 'Card of Live page'],
     ['from-database/index.html', '<title>Live page | Harbor Cafe</title>'],
     ['from-database/index.html', '<style data-critical>'],
+    ['blog/tags/harbor/index.html', 'Live post'],
     ['rss.xml', '<rss'],
     ['search.json', '/from-database/'],
     ['cookie-list.json', '['],
