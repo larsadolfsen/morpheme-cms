@@ -30,7 +30,7 @@ import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
 import { localTime, timeOfMoment } from '../lib/notice.mjs';
-import { splitPicture } from '../lib/crop.mjs';
+import { cropOf, splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
 import { useAnnounce } from './editor/hooks/useAnnounce';
 import { BLOCK_PROBLEM, Fields, type FieldContext } from './editor/blocks/fields/context';
@@ -278,7 +278,8 @@ function Form({
       : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
     ).filter((f) => f.name !== 'path');
 
-  const cropGone = changed.some((f) => f.name === 'image') ? { imageCrop: '' } : {};
+  const newImage = changed.some((f) => f.name === 'image');
+  const cropGone = newImage ? { imageCrop: '' } : {};
 
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
   const notify = env.notify;
@@ -1188,6 +1189,7 @@ function Form({
                   src: String(values.image),
                   alt: values.imageDecorative === true ? '' : String(values.imageAlt ?? ''),
                   decorative: values.imageDecorative === true,
+                  crop: newImage ? undefined : cropOf(readFields(parts.yaml).imageCrop),
                 }
               : null
             : undefined,

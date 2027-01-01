@@ -1,4 +1,4 @@
-import { useId, useState, type ChangeEvent } from 'react';
+import { useEffect, useId, useState, type ChangeEvent } from 'react';
 import Tooltip from '@theme/ui/Tooltip';
 import { cropOf } from '../../../lib/crop.mjs';
 import { t } from '../../i18n';
@@ -35,6 +35,8 @@ export function PostTopPopover({
   const id = useId();
   const [isPicking, setIsPicking] = useState(false);
   const [open, setOpen] = useState<'crop' | 'settings' | null>(null);
+  const src: string | undefined = image?.contentUrl ?? record?.contentUrl;
+  useEffect(() => setOpen((was) => (was === 'crop' ? null : was)), [src]);
   if (mark === 'date') {
     const shown = postDateOf(frame.contentDocument!)!.dateTime;
     const time = datePublished && datePublished.length > 10 ? shown.slice(10) : '';
@@ -53,7 +55,7 @@ export function PostTopPopover({
     );
   }
   if (!image || isPicking) return null;
-  const inLibrary = library(image.contentUrl ?? record?.contentUrl);
+  const inLibrary = library(src!);
   const { alt, decorative } = altInUse(image, record);
   const change = (changed: { description?: string; decorative?: boolean }, joins?: boolean) =>
     typing.edit({ image: { ...image, description: alt, decorative, ...changed } }, joins);
@@ -81,9 +83,11 @@ export function PostTopPopover({
         <Tooltip text={t.forms.changeImage}>
           <SiteIconButton icon="replace_image" label={t.forms.changeImage} onClick={replace} />
         </Tooltip>
-        <Tooltip text={t.media.crop.title}>
-          <SiteIconButton icon="crop" label={t.media.crop.title} onClick={() => setOpen('crop')} />
-        </Tooltip>
+        {src?.startsWith('/') && (
+          <Tooltip text={t.media.crop.title}>
+            <SiteIconButton icon="crop" label={t.media.crop.title} onClick={() => setOpen('crop')} />
+          </Tooltip>
+        )}
         <Tooltip text={t.media.imageSettings}>
           <SiteIconButton icon="settings" label={t.media.imageSettings} onClick={() => setOpen('settings')} />
         </Tooltip>

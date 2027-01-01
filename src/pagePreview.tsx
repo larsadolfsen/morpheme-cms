@@ -34,7 +34,7 @@ export type PageDraft = {
   shell: string | string[];
   heading?: string;
   headingHtml?: string;
-  image?: { src: string; alt: string; decorative?: boolean } | null;
+  image?: { src: string; alt: string; decorative?: boolean; crop?: Crop } | null;
   date?: string;
   post?: boolean;
   body?: string;
@@ -134,7 +134,15 @@ async function frameImages(root: Document | DocumentFragment) {
     box.append(outer);
   });
   await Promise.all(
-    [...root.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
+    [...root.querySelectorAll('img')].map(async (img) => {
+      img.setAttribute('src', await inline(img.getAttribute('src') ?? ''));
+      const { crop } = img.dataset;
+      if (!crop) return;
+      const shown = new Image();
+      shown.src = img.src;
+      await shown.decode().catch(() => {});
+      if (shown.naturalWidth) drawCrop(img, crop.split(',').map(Number) as Crop, shown);
+    }),
   );
 }
 
@@ -195,13 +203,13 @@ export function postImageOf(doc: Document) {
   return img && picture ? { img, picture } : null;
 }
 
-/** Shows `crop` of a drawn post's featured image, or its middle part without one. */
-export function drawCrop(img: HTMLImageElement, crop?: Crop) {
+/** Shows `crop` of a drawn image, or its middle part without one. The last argument has the image's size. */
+export function drawCrop(img: HTMLImageElement, crop?: Crop, { naturalWidth, naturalHeight } = img) {
   const picture = img.closest<HTMLElement>('.mo-image-frame')!;
   picture.style.containerType = crop ? 'size' : '';
   img.removeAttribute('style');
   if (!crop) return;
-  Object.assign(img.style, cropFill(crop, img.naturalWidth / img.naturalHeight));
+  Object.assign(img.style, cropFill(crop, naturalWidth / naturalHeight));
   const sizes = `${Math.ceil(100 / crop[2])}vw`;
   if (img.srcset && img.sizes !== sizes) img.sizes = sizes;
 }
@@ -244,6 +252,7 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     if (!src || (draft.body ?? '').includes(src)) top.remove();
     else {
       drawPostImage(doc, src, resolveAlt({ alt: draft.image!.alt, decorative: draft.image!.decorative }, draft.data.libraryAlt?.(src)).alt);
+      if (draft.image!.crop) postImageOf(doc)?.img.setAttribute('data-crop', `${draft.image!.crop}`);
     }
   }
   if (draft.date) drawPostDate(doc, draft.date);

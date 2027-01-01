@@ -60,6 +60,7 @@ export default function Image({
       decoding="async"
       fetchPriority={fetchPriority}
       style={fills ? cropFill(part, aspect) : crop && cropStyle(crop)}
+      data-crop={part && frame && !fills ? `${part}` : undefined}
       data-mo-hero={hero ? '' : undefined}
       onLoad={onLoad}
       onError={onError}
