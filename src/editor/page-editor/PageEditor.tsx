@@ -205,39 +205,57 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const saveEdits = async (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
-    await keepPicked(edits);
+  const keepImages = (edits: ReturnType<typeof editsOf>) =>
+    keepPicked(edits).catch((e: Error) => {
+      throw new Error(e.message);
+    });
+  const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
     const { image } = edits;
     const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
     return savePage({ ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image });
   };
-  const merge = async () => {
+  const merge = async (before: Record<string, any>) => {
     const { body } = frame!.contentDocument!;
     body.inert = true;
     setTyping(null);
     try {
+      const mine = editsOf(nowTyped.current!);
+      await keepImages(mine);
       const found = await openPage(url);
-      if (!found.page) throw new Error(t.preview.notHere);
+      if (found.page?.['@id'] !== before['@id']) throw new Error(t.preview.notHere);
+      const theirs = found.page!;
       const rows = new Map([...byId, ...rowsById(found)]);
+      const lookOf = (use: Record<string, any> | undefined) => {
+        const record = rows.get(use?.['@id']);
+        return use && { src: use.contentUrl ?? record?.contentUrl, ...altInUse(use, record), crop: cropOf(use.crop) };
+      };
+      const asStored = ({ image, ...edits }: Record<string, any>) => {
+        const look = JSON.stringify(lookOf(image));
+        return { ...edits, image: [theirs.image, before.image].find((each) => JSON.stringify(lookOf(each)) === look) ?? image };
+      };
       const [{ mergeEdits }, { unitsOf }] = await Promise.all([import('./mergeEdits.mjs'), import('./pageText.mjs')]);
       const merged = await mergeEdits(
-        { before: page!, mine: editsOf(nowTyped.current!), theirs: found.page },
+        { before: asStored(before), mine: asStored(mine), theirs },
         (text) => unitsOf(text, (id) => isHeldRow(rows.get(id))),
         chooseVersion(post, (use) => {
-          const record = rows.get(use?.['@id']);
-          const src = use?.contentUrl ?? record?.contentUrl;
-          return src ? { image: shownAt(src), text: altInUse(use!, record).alt || merging.noAlt } : { text: '' };
+          const { src, alt, crop } = lookOf(use) ?? {};
+          return src ? { image: { src: shownAt(src), crop }, text: alt || merging.noAlt } : { text: '' };
         }),
       );
       if (!merged) throw new ConflictError();
-      if (!sameEdits(merged, found.page)) await saveEdits(found.page, editsOf(merged));
-      changed.current = true;
-      await open();
+      if (!sameEdits(merged, theirs)) await saveEdits(theirs, editsOf(merged));
     } catch (e) {
       body.inert = false;
       setTyping(typing);
       throw e;
     }
+    changed.current = true;
+    nowTyped.current = null;
+    setTyped(null);
+    await open().catch((e: Error) => {
+      setDrawing({ html: '', times: 0, byId });
+      setProblem(e.message);
+    });
   };
   const collection = collectionsFor(env.files).find((c) => c.id === list)!;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
@@ -246,8 +264,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (saving || !page || !now) return false;
     const edits = editsOf(now);
     setWork({ is: 'saving' });
+    let current = page;
     try {
-      let current = page;
       let copied = false;
       const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
@@ -256,14 +274,17 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         showSaved(savedTimeOf(saved) ?? new Date());
         changed.current = true;
       };
-      if (isDirty(now)) keep(await saveEdits(page, edits));
+      if (isDirty(now)) {
+        await keepImages(edits);
+        keep(await saveEdits(page, edits));
+      }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
       setWork({ is: 'ready', close });
       if (done) env.notify({ text: capital(done) });
       return true;
     } catch (e) {
-      return (e instanceof ConflictError ? merge() : Promise.reject(e)).then(
+      return (e instanceof ConflictError ? merge(current) : Promise.reject(e)).then(
         () => {
           setWork({ is: 'ready', close: close && !next });
           env.notify({ text: next ? merging.changed : merging.saved });

@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { mergeEdits } from './mergeEdits.mjs';
 
 const partsOf = (text) =>
-  [...text.trimEnd().matchAll(/(\n*)([^\n]+)/g)].map(([, gap, source]) => ({ gap, source, level: source.startsWith('# ') ? 1 : 0 }));
+  [...text.trimEnd().matchAll(/(\n*)([^\n]+)/g)].map(([, gap, source]) => ({
+    gap,
+    source,
+    level: source.startsWith('# ') ? 1 : 0,
+    isList: source.startsWith('- '),
+  }));
 
 async function merge(before, mine, theirs, ...answers) {
   const asked = [];
@@ -28,6 +33,12 @@ test('what two people changed in different parts is kept, with each block either
     ['a\n\na\n\nb', 'a\n\na\n\nB', 'x\n\na\n\na\n\nb', 'x\n\na\n\na\n\nB'],
     ['', 'a', '', 'a'],
     ['a\n\nb', 'A\n\nb', 'A\n\nb', 'A\n\nb'],
+    ['one two three\n\nb', 'one two four\n\nb', 'x\n\none two three\n\nb', 'x\n\none two four\n\nb'],
+    ['one two three\n\nb', 'one two four\n\nnew\n\nb', 'one two three\n\nB', 'one two four\n\nnew\n\nB'],
+    ['one two three\n\nb', 'one two three four', 'one two three\n\nb\n\nc', 'one two three four\n\nc'],
+    ['a', 'a\n\nmine', 'a\n\ntheirs', 'a\n\ntheirs\n\nmine'],
+    ['a\n\nb\n\nc\n\nd', 'b\n\nc\n\nd\n\na', 'b\n\nc\n\na\n\nd', 'b\n\nc\n\na\n\nd'],
+    ['a', 'a\n\n- mine', 'a\n\n- theirs', 'a\n\n- theirs\n\n* mine'],
   ])
     assert.deepEqual(await mergeText(before, mine, theirs), { text: merged, asked: [] });
 });
