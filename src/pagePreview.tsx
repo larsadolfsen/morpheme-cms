@@ -12,8 +12,9 @@ import { autoLinkTree, linkPattern } from '../lib/autolink-tree.mjs';
 import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
-import { preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
+import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { shownAt } from './images';
+import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
@@ -168,11 +169,16 @@ function partHtml(part: string, data: BlockData) {
     .join('');
 }
 
-/** What the site draws for a part of a page's text, or for a section's image when the part is the section's marker. */
+/** What the site draws for a part of a page's text, or for a section's image when the part is the section's marker. A block the
+ * editor doesn't know shows a placeholder. */
 export async function partNodes(markdown: string, data: BlockData): Promise<DocumentFragment> {
   const box = document.createElement('template');
   const section = parseMarker(markdown);
   box.innerHTML = section ? sectionImage(section, data) : partHtml(await pageHtml(markdown, data.path ?? ''), data);
+  for (const block of box.content.querySelectorAll('[data-block]')) {
+    const about = aboutUnknown(block.getAttribute('data-block')!);
+    block.outerHTML = htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={t.blocks.unknown.label} supporting={about} />);
+  }
   await frameImages(box.content);
   return box.content;
 }

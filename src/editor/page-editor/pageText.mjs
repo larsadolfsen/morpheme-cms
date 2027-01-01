@@ -66,11 +66,14 @@ export const textEditor = () =>
     .use(fixedSchema)
     .use(sectionSchema);
 
+/** A text with only the `::block{#id}` lines that place a block; a line for no block is text. */
+const placing = (source, isPlaced) => source.replace(BLOCK_LINE, (line, id) => (isPlaced(id) ? line : ' '.repeat(line.length)));
+
 /** A paragraph apart from the blocks on the lines right under it, which the site draws as blocks too. */
-function apart(text, node) {
+function apart(text, node, isPlaced) {
   const { start, end } = node.position;
   const source = text.slice(start.offset, end.offset);
-  const under = node.type === 'paragraph' ? source.search(BLOCKS_UNDER) : -1;
+  const under = node.type === 'paragraph' ? placing(source, isPlaced).search(BLOCKS_UNDER) : -1;
   if (under < 0) return [node];
   const cut = start.offset + under;
   return [
@@ -79,12 +82,13 @@ function apart(text, node) {
   ];
 }
 
-/** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @returns {Unit[]} */
-function unitsOf(text) {
+/** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @param {(id: string) => boolean} isPlaced
+ * @returns {Unit[]} */
+function unitsOf(text, isPlaced) {
   const units = [];
   let end = 0;
   let joins = false;
-  for (const node of MARKDOWN.parse(text).children.flatMap((each) => apart(text, each))) {
+  for (const node of MARKDOWN.parse(text).children.flatMap((each) => apart(text, each, isPlaced))) {
     const from = node.position.start.offset;
     const gap = text.slice(end, from);
     end = node.position.end.offset;
@@ -117,6 +121,8 @@ function apartFrom(beside, list) {
   const sign = [signOf(list), ...all].find((each) => !signs.includes(each));
   return sign ? list.replace(lines, `$1${sign}`) : list;
 }
+
+const plainOf = (node) => node.value ?? (node.children ?? []).map(plainOf).join('');
 
 const isTyped = (node) => TYPED_MARKDOWN.has(node.type) && (node.children ?? []).every(isTyped);
 
@@ -159,13 +165,14 @@ const isBreak = (node) => node.type.name === 'hardbreak' && !node.attrs.isInline
  *
  * @param {Record<string, any>} page
  * @param {Set<Mark>} places the places the drawn page has
+ * @param {(id: string) => boolean} isPlaced whether the page has the block with this ID
  * @param {import('@milkdown/kit/ctx').Ctx} ctx of `textEditor`
  * @param {(markdown: string) => string} htmlOf what the site draws for a text
  */
-export function pageText(page, places, ctx, htmlOf) {
+export function pageText(page, places, isPlaced, ctx, htmlOf) {
   const schema = ctx.get(schemaCtx);
   const text = page.text ?? '';
-  const units = unitsOf(text);
+  const units = unitsOf(text, isPlaced);
   const markdownOf = (node) =>
     ctx
       .get(serializerCtx)(schema.topNodeType.create(null, [node]))
@@ -177,7 +184,7 @@ export function pageText(page, places, ctx, htmlOf) {
   };
 
   const typed = (unit) => {
-    if (unit.marker || unit.source.match(BLOCK_LINE) || !unit.nodes.every(isTyped)) return null;
+    if (unit.marker || placing(unit.source, isPlaced).match(BLOCK_LINE) || !unit.nodes.every(isTyped)) return null;
     const doc = ctx.get(parserCtx)(unit.source);
     if (doc.childCount !== 1 || has(doc, (node) => !TYPED_NODES.has(node.type.name))) return null;
     const markdown = keyOf(doc.firstChild);
@@ -252,6 +259,13 @@ export function pageText(page, places, ctx, htmlOf) {
   const named = (list) => list.map(({ key }) => key).join('\n\n');
   const first = named(pieces({}));
   const tail = text.trimEnd();
+  const said = title?.textContent ?? null;
+  const saidBefore = h1 >= 0 && plainOf(units[h1].nodes[0]).trim() === page.name?.trim() ? page.name : said;
+
+  const nameFrom = (heading) => {
+    if (h1 < 0) return heading || page.name;
+    return heading === said?.trim() ? page.name : (titleFromH1(page.name ?? '', saidBefore, heading) ?? page.name);
+  };
 
   /** The text of these documents, where a part that equals one the page had keeps the Markdown it had. */
   const written = (docs) => {
@@ -278,10 +292,6 @@ export function pageText(page, places, ctx, htmlOf) {
     regions,
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */
-    page: (docs) => {
-      const heading = docs.heading?.textContent.trim() ?? '';
-      const name = h1 < 0 ? heading || page.name : (titleFromH1(page.name ?? '', title?.textContent ?? null, heading) ?? page.name);
-      return { ...page, name, text: written(docs) };
-    },
+    page: (docs) => ({ ...page, name: nameFrom(docs.heading?.textContent.trim() ?? ''), text: written(docs) }),
   };
 }

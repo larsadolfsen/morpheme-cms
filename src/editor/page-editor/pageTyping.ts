@@ -61,10 +61,11 @@ const lowerHeadings = (level: number) =>
   });
 
 /** Makes the texts of the drawn page editable. `draw` gives what the site shows for a part of the text that isn't typed in,
- * and `onChange` hears the page's name and text after each change. */
+ * `isPlaced` whether the page has the block with an ID, and `onChange` hears the page's name and text after each change. */
 export async function startTyping(
   doc: Document,
   page: Record<string, any>,
+  isPlaced: (id: string) => boolean,
   draw: (source: string) => Promise<DocumentFragment>,
   onChange: (typed: Typed) => void,
 ): Promise<Typing> {
@@ -73,7 +74,7 @@ export async function startTyping(
   await editor.create();
   const { ctx } = editor;
   const placeOf = (mark: string) => doc.querySelector<HTMLElement>(`[data-editor="${mark}"]`);
-  const text = pageText(page, new Set(PLACES.filter(placeOf)), ctx, markdownNow);
+  const text = pageText(page, new Set(PLACES.filter(placeOf)), isPlaced, ctx, markdownNow);
   const regions = placeOf('text') ? text.regions : [];
 
   const drawn = new Map<string, DocumentFragment>();

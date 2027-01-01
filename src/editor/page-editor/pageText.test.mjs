@@ -26,7 +26,8 @@ const { markdownNow } = await import('../../../lib/markdown.ts');
 const { pageText, textEditor } = await import('./pageText.mjs');
 const editor = await textEditor().create();
 
-const open = (page, places = ['heading', 'text']) => editor.action((ctx) => pageText(page, new Set(places), ctx, markdownNow));
+const isPlaced = (id) => /^b\d$/.test(id);
+const open = (page, places = ['heading', 'text']) => editor.action((ctx) => pageText(page, new Set(places), isPlaced, ctx, markdownNow));
 const docsOf = ({ regions }) => Object.fromEntries(regions.map(({ mark, doc }) => [mark, doc]));
 
 /** The documents after `typed` is put in place of `old`, in the place that has it. */
@@ -125,6 +126,20 @@ test('an edit changes only what was typed in, next to what the editor keeps as i
   assert.equal(regions.at(-1).doc.firstChild.attrs.source, 'See [docs][1] here');
 });
 
+test('a line for no block is text, which a person can change and delete', () => {
+  const text = 'Write `::block{#x1}` here\n\n::block{#gone}\n\nRight above\n::block{#gone}\n\n::block{#b1}';
+  const opened = open({ name: 'About', text });
+  const { doc, allows } = opened.regions.at(-1);
+  assert.deepEqual(
+    doc.content.content.map((node) => node.attrs.source ?? node.textContent),
+    ['Write ::block{#x1} here', '::block{#gone}', 'Right above\n::block{#gone}', '::block{#b1}'],
+  );
+  const from = doc.child(0).nodeSize;
+  const without = EditorState.create({ doc }).tr.delete(from, from + doc.child(1).nodeSize).doc;
+  assert.ok(allows(without));
+  assert.equal(opened.page({ text: without }).text, text.replace('::block{#gone}\n\n', ''));
+});
+
 test('a change that loses a block or a section is not allowed', () => {
   const { regions } = open({ name: 'About us', text: TEXT });
   const { doc, allows } = regions.find(({ mark }) => mark === 'text');
@@ -151,6 +166,8 @@ test('a change that loses a block or a section is not allowed', () => {
 test('the title is the H1 while they are the same, and the page name without an H1', () => {
   const linked = typing(open({ name: 'About', text: '# About\n\nHello' }), 'About', 'Who we are');
   assert.deepEqual([linked.name, linked.text], ['Who we are', '# Who we are\n\nHello']);
+  const curly = typing(open({ name: 'Sara\'s -- "now"...', text: '# Sara\'s -- "now"...\n\nHello' }), 'now', 'then');
+  assert.equal(curly.name, 'Sara’s — “then”…');
   const own = typing(open({ name: 'Contact', text: '# About\n\nHello' }), 'About', 'Who we are');
   assert.deepEqual([own.name, own.text], ['Contact', '# Who we are\n\nHello']);
   const named = typing(open({ name: 'About', text: 'Hello' }), 'About', 'Who we are');

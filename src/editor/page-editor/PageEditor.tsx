@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { bodyOf, frontOf } from '../../../lib/storage/markdownExport.mjs';
+import { bodyOf, editorBodyOf, frontOf, isPlacedRow } from '../../../lib/storage/markdownExport.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { libraryAltOf } from '../../imageAlt.mjs';
@@ -88,11 +88,12 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!frame || !page) return;
     const byId = rowsById(opened);
     const data = blockData(page, env);
-    const draw = (source: string) => partNodes(bodyOf({ ...page, text: source }, byId), data);
+    const draw = (source: string) => partNodes(editorBodyOf(source, byId), data);
+    const isPlaced = (id: string) => isPlacedRow(byId.get(id));
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, draw, setTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, draw, setTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
