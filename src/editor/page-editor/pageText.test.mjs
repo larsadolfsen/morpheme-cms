@@ -268,12 +268,21 @@ test('selected blocks that stand together move together', () => {
   assert.deepEqual([into, at], ['text', 7]);
 });
 
-test('a section color that no heading follows never reaches a heading when a block moves', () => {
+test('a section color that no heading follows never reaches a heading when a block moves or goes', () => {
   const color = '<div data-section="primary"></div>';
   const text = `Hi\n\n${color}\n\n::block{#b1}\n\n## Hours\n\nOpen`;
   assert.equal(moving(text, ['b1'], 1), `Hi\n\n## Hours\n\n${color}\n\n::block{#b1}\n\nOpen`);
   assert.equal(moving(text, ['b1'], -1), `${color}\n\n::block{#b1}\n\nHi\n\n## Hours\n\nOpen`);
   assert.equal(moving(`Hi\n\n::block{#b1}\n\n${color}`, ['b1'], 1), 'edge');
+  assert.equal(removing(text, ['b1']), 'Hi\n\n## Hours\n\nOpen');
+
+  const label = eyebrowHtml('Since 1990');
+  const labelled = `Hi\n\n${color}\n\n${label}\n\n::block{#b1}\n\n## Hours\n\nOpen`;
+  for (const places of [undefined, ['heading', 'intro', 'text']]) {
+    assert.equal(removing(labelled, ['b1'], places), `Hi\n\n${label}\n\n## Hours\n\nOpen`);
+    assert.equal(moving(labelled, ['b1'], 1, places), `Hi\n\n${label}\n\n## Hours\n\n::block{#b1}\n\nOpen`);
+    assert.equal(moving(labelled, ['b1'], -1, places), `Hi\n\n::block{#b1}\n\n${label}\n\n## Hours\n\nOpen`);
+  }
 });
 
 test('a block moves in and out of a section, and past a heading with its label as one part', () => {

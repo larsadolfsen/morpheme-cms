@@ -26,10 +26,10 @@ export function BlockToolbar({
     page.addEventListener('pointerdown', close);
     return () => page.removeEventListener('pointerdown', close);
   }, [frame]);
-  const names = blocks.flatMap(({ name, selected }) => (selected ? [name] : []));
-  const count = names.length;
+  const count = blocks.filter(({ selected }) => selected).length;
+  const { removed = [], kept = [], canDuplicate } = chosen ?? {};
   const remove = async () => {
-    if (await ask(t.text.removeBlocks(count, names, []), t.common.remove)) typing.remove();
+    if (await ask(t.text.removeBlocks(removed.length, removed, kept), t.common.remove)) typing.remove();
   };
   return (
     <PageToolbar place={chosen} frame={frame} label={t.text.blocksSelected(count)} docked={!beside}>
@@ -41,25 +41,29 @@ export function BlockToolbar({
         <Tooltip text={chosen?.down ?? t.common.moveDown}>
           <SiteIconButton icon="arrow_downward" label={t.common.moveDown} disabled={!!chosen?.down} onClick={() => typing.move(1)} />
         </Tooltip>
-        <Tooltip text={t.text.more}>
-          <SiteIconButton
-            icon="more_vert"
-            label={t.text.more}
-            aria-haspopup="menu"
-            aria-expanded={!!menu}
-            onMouseDown={(e: MouseEvent) => e.stopPropagation()}
-            onClick={(e: MouseEvent<HTMLElement>) => setMenu(menu ? null : e.currentTarget)}
-          />
-        </Tooltip>
+        {(canDuplicate || removed.length > 0) && (
+          <Tooltip text={t.text.more}>
+            <SiteIconButton
+              icon="more_vert"
+              label={t.text.more}
+              aria-haspopup="menu"
+              aria-expanded={!!menu}
+              onMouseDown={(e: MouseEvent) => e.stopPropagation()}
+              onClick={(e: MouseEvent<HTMLElement>) => setMenu(menu ? null : e.currentTarget)}
+            />
+          </Tooltip>
+        )}
         <Menu anchor={menu} label={t.text.more} onClose={() => setMenu(null)}>
-          {chosen?.canDuplicate && (
+          {canDuplicate && (
             <MenuItem icon="content_copy" onClick={() => void typing.duplicate()}>
               {t.text.duplicateBlock}
             </MenuItem>
           )}
-          <MenuItem icon="delete" onClick={() => void remove()}>
-            {t.common.remove}
-          </MenuItem>
+          {removed.length > 0 && (
+            <MenuItem icon="delete" onClick={() => void remove()}>
+              {t.common.remove}
+            </MenuItem>
+          )}
         </Menu>
       </SelectionBar>
     </PageToolbar>

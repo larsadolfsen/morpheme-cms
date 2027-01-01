@@ -42,3 +42,28 @@ export function groupMove(parts, places, by) {
   const shift = by < 0 ? past - first : past - last;
   return { ok: true, first, last, past, places: places.map((p) => p + shift) };
 }
+
+/**
+ * The chosen blocks that stay when the others are removed: the locked ones, and the last one shown of a kind that the page needs.
+ * @param {{ id: string, type?: string, hidden: boolean }[]} blocks every block of the page
+ * @param {string[]} chosen
+ * @param {Pick<import('../../schema').Template, 'required' | 'locked'>} [template] @returns {string[]}
+ */
+export function keptIds(blocks, chosen, { required = [], locked = [] } = {}) {
+  return chosen.filter((id) => {
+    const { type } = blocks.find((block) => block.id === id);
+    const shown = blocks.filter((block) => block.type === type && !block.hidden).map((block) => block.id);
+    return locked.includes(type) || (required.includes(type) && shown[0] === id && shown.every((each) => chosen.includes(each)));
+  });
+}
+
+/**
+ * Whether the page may have one more block of this one's kind.
+ * @param {{ id: string, type?: string }[]} blocks every block of the page
+ * @param {string} id
+ * @param {Pick<import('../../schema').Template, 'max' | 'locked'>} [template]
+ */
+export function allowsAnother(blocks, id, { max = {}, locked = [] } = {}) {
+  const { type } = blocks.find((block) => block.id === id);
+  return !locked.includes(type) && blocks.filter((block) => block.type === type).length < (max[type] ?? Infinity);
+}

@@ -19,13 +19,16 @@ import { parseMarker } from '../../../lib/section-marker.mjs';
 import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
+import { allowsAnother, keptIds } from './blockActionRules.mjs';
 import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { t } from '../../i18n';
+import type { Template } from '../../schema';
 import { editLink, hasMark, linkAt } from './textLink';
 
 type Mark = 'strong' | 'emphasis';
 type Region = ReturnType<typeof pageText>['regions'][number];
 type Change = Parameters<typeof makeChange>[0];
+type Kind = { type?: string; name: string; hidden: boolean };
 /** The post's featured image and date, which are changed where they stand. */
 export type PostTop = { image?: Record<string, any>; datePublished?: string };
 export type Typed = PostTop & {
@@ -39,8 +42,9 @@ export type Typed = PostTop & {
   picked: { mark: Picked; place: Place } | null;
   /** The page's blocks, where each stands in `Typing`'s `layer`. */
   blocks: (Place & { id: string; name: string; selected: boolean })[];
-  /** Where the selected blocks stand together, in the frame's window, why they can't move up or down, and whether they are one block that can be copied. */
-  chosen: (Place & { up?: string; down?: string; canDuplicate: boolean }) | null;
+  /** Where the selected blocks stand together, in the frame's window, why they can't move up or down, whether they are one block that can be
+   * copied, and the names of those that can be removed and of those the page needs. */
+  chosen: (Place & { up?: string; down?: string; canDuplicate: boolean; removed: string[]; kept: string[] }) | null;
 };
 export type Typing = {
   undo: () => void;
@@ -56,7 +60,7 @@ export type Typing = {
   move: (by: -1 | 1) => void;
   /** Puts a copy of the selected block right after it. */
   duplicate: () => Promise<void>;
-  /** Takes the selected blocks out of the page. */
+  /** Takes the selected blocks out of the page, except those it needs. */
   remove: () => void;
   /** The element over the page that the blocks' checkboxes are drawn in. */
   layer: HTMLElement;
@@ -115,13 +119,14 @@ const lowerHeadings = (level: number) =>
   });
 
 /** Makes the texts of the drawn page editable. `draw` gives what the site shows for a part of the text that isn't typed in,
- * `rows` the page's blocks by ID, which get the copies that are made, `nameOf` what a block is called, `showTop` draws a post's image and date, and `onChange` hears what the page
+ * `rows` the page's blocks by ID, which get the copies that are made, `kindOf` what a block is, `template` which blocks the page needs, `showTop` draws a post's image and date, and `onChange` hears what the page
  * holds after each change. */
 export async function startTyping(
   doc: Document,
   page: Record<string, any>,
   rows: Map<string, Record<string, any>>,
-  nameOf: (id: string) => string,
+  kindOf: (id: string) => Kind,
+  template: Template | undefined,
   draw: (source: string) => Promise<DocumentFragment>,
   showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
@@ -135,7 +140,8 @@ export async function startTyping(
   const text = pageText(page, new Set(PLACES.filter(placeOf)), (id) => isHeldRow(rows.get(id)), ctx, markdownNow);
   const regions = placeOf('text') ? text.regions : [];
   const docsAtStart = Object.fromEntries(regions.map(({ mark, doc }) => [mark, doc]));
-  const names = new Map(text.blocks(docsAtStart).map(({ id }) => [id!, nameOf(id!)]));
+  const kinds = new Map(text.blocks(docsAtStart).map(({ id }) => [id!, kindOf(id!)]));
+  const nameOf = (id: string) => kinds.get(id)!.name;
 
   const drawn = new Map<string, DocumentFragment>();
   const drawPart = async (source: string) =>
@@ -220,9 +226,10 @@ export async function startTyping(
       if (!boxes.length) return [];
       const { top, bottom, left, right } = around(boxes);
       const place = { top: top - from.top, bottom: bottom - from.top, left: left - from.left, right: right - from.left };
-      return [{ id: id!, name: names.get(id!)!, selected: chosen.includes(id!), ...place }];
+      return [{ id: id!, name: nameOf(id!), selected: chosen.includes(id!), ...place }];
     });
   };
+  const onPage = () => text.blocks(docs()).map(({ id }) => ({ id: id!, ...kinds.get(id!)! }));
   const whyNot = (by: -1 | 1) => {
     const plan = text.move(docs(), chosen, by);
     if (plan.ok) return undefined;
@@ -231,6 +238,8 @@ export async function startTyping(
   const chosenIn = (): Typed['chosen'] => {
     const all = blocks.filter((block) => block.selected);
     if (!all.length) return null;
+    const here = onPage();
+    const kept = keptIds(here, chosen, template);
     const from = layer.getBoundingClientRect();
     const { top, bottom, left, right } = around(all);
     return {
@@ -240,7 +249,9 @@ export async function startTyping(
       right: from.left + right,
       up: whyNot(-1),
       down: whyNot(1),
-      canDuplicate: all.length === 1 && isBlockRow(rows.get(all[0].id)),
+      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(here, chosen[0], template),
+      removed: chosen.filter((id) => !kept.includes(id)).map(nameOf),
+      kept: kept.map(nameOf),
     };
   };
   const read = () => {
@@ -293,6 +304,8 @@ export async function startTyping(
     if (!last) return;
     last[run]();
     to.push(last);
+    const here = onPage().map(({ id }) => id);
+    chosen = chosen.filter((id) => here.includes(id));
     read();
     tell();
   };
@@ -370,15 +383,16 @@ export async function startTyping(
     const plan = text.move(docs(), chosen, by);
     if (!plan.ok) return;
     make(plan, chosen);
-    announce(
-      chosen.length === 1 ? t.text.blockMoved(names.get(chosen[0])!, plan.place, plan.of) : t.text.blocksMoved(chosen.length, by < 0),
-    );
+    announce(chosen.length === 1 ? t.text.blockMoved(nameOf(chosen[0]), plan.place, plan.of) : t.text.blocksMoved(chosen.length, by < 0));
   };
+  const isOff = () => doc.body.inert || !doc.defaultView;
   const remove = () => {
-    const ids = chosen;
-    chosen = [];
+    const kept = keptIds(onPage(), chosen, template);
+    const ids = chosen.filter((id) => !kept.includes(id));
+    if (isOff() || !ids.length) return;
+    chosen = kept;
     make(text.remove(docs(), ids), ids);
-    announce(ids.length === 1 ? t.text.blockRemoved(names.get(ids[0])!) : t.text.blocksRemoved(ids.length));
+    announce(ids.length === 1 ? t.text.blockRemoved(nameOf(ids[0])) : t.text.blocksRemoved(ids.length));
   };
   const duplicate = async () => {
     const [id] = chosen;
@@ -389,14 +403,13 @@ export async function startTyping(
     });
     const copyId: string = made.at(-1)!['@id'];
     made.forEach((row) => rows.set(row['@id'], row));
-    names.set(copyId, names.get(id)!);
+    kinds.set(copyId, kinds.get(id)!);
     await drawPart(`::block{#${copyId}}`);
-    const isHere = () => text.blocks(docs()).some((block) => block.id === id);
-    if (doc.body.inert || !doc.defaultView || !isHere()) return;
+    if (isOff() || !onPage().some((block) => block.id === id)) return;
     chosen = [copyId];
     make(text.duplicate(docs(), id, copyId), chosen);
-    const all = text.blocks(docs());
-    announce(t.text.blockAdded(names.get(id)!, all.findIndex((block) => block.id === copyId) + 1, all.length));
+    const all = onPage();
+    announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === copyId) + 1, all.length));
   };
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { groupMove, hideChoice, removeChoice } from './blockActionRules.mjs';
+import { allowsAnother, groupMove, hideChoice, keptIds, removeChoice } from './blockActionRules.mjs';
 
 test('Hide hides all that are shown, a mix reads Hide, and only hidden blocks read Show', () => {
   const some = hideChoice([
@@ -41,4 +41,23 @@ test('selected blocks move together past one part, not apart, not past an edge o
   assert.deepEqual(groupMove(parts, [0, 3], 1), { ok: false, why: 'apart' });
   assert.deepEqual(groupMove(parts, [0], -1), { ok: false, why: 'edge' });
   assert.deepEqual(groupMove(parts, [4], 1), { ok: false, why: 'locked' });
+});
+
+test('the last shown block of a kind the page needs stays, and a kind at its limit gets no copy', () => {
+  const blocks = [
+    { id: 'a', type: 'posts', hidden: false },
+    { id: 'b', type: 'posts', hidden: false },
+    { id: 'c', type: 'posts', hidden: true },
+    { id: 'd', type: 'search', hidden: false },
+    { id: 'e', type: 'cards', hidden: false },
+  ];
+  const template = { required: ['posts'], locked: ['search'], max: { posts: 3, cards: 2 } };
+  assert.deepEqual(keptIds(blocks, ['a', 'e'], template), []);
+  assert.deepEqual(keptIds(blocks, ['a', 'b', 'c', 'd', 'e'], template), ['a', 'd']);
+  assert.deepEqual(keptIds(blocks, ['a', 'b'], undefined), []);
+  assert.deepEqual(
+    ['a', 'd', 'e'].map((id) => allowsAnother(blocks, id, template)),
+    [false, false, true],
+  );
+  assert.ok(allowsAnother(blocks, 'd', undefined));
 });

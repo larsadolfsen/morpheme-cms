@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { blockIdsOf, isBlockRow, parseBlock } from '../../../lib/blocks.mjs';
+import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
 import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
@@ -15,6 +15,7 @@ import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNo
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
 import { ScheduleDialog, type PublishWay } from '../../ScheduleDialog';
+import type { MarkdownCollection } from '../../schema';
 import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
 import { zoneName } from '../../when';
@@ -23,7 +24,7 @@ import { BlockChecks } from '../components/BlockChecks';
 import { BlockToolbar } from '../components/BlockToolbar';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
-import { siteBlocks } from '../data/blocks/registry';
+import { asStandardTemplate, siteBlocks } from '../data/blocks/registry';
 import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
@@ -45,6 +46,7 @@ import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
+import { newRowsOf } from './newRows.mjs';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
@@ -84,17 +86,6 @@ const rowsById = ({ rows = [] }: OpenedPage) => new Map(rows.map((row) => [row['
 
 const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
-
-/** The blocks `page` places that the saved one doesn't, with what is inside them and their media. */
-function newRowsOf(page: Record<string, any>, saved: Record<string, any>, byId: Map<string, Record<string, any>>) {
-  const before = blockIdsOf(saved);
-  const ids = new Set(blockIdsOf(page).filter((id) => !before.includes(id)));
-  for (const id of ids) for (const inside of blockIdsOf(byId.get(id) ?? {})) ids.add(inside);
-  const rows = [...byId.values()];
-  const blocks = rows.filter((row) => ids.has(row['@id']) && isBlockRow(row));
-  const used = JSON.stringify(blocks);
-  return [...blocks, ...rows.filter((row) => !isBlockRow(row) && used.includes(`"${row['@id']}"`))];
-}
 
 function blockData({ url }: Record<string, any>, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
@@ -183,11 +174,13 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useEffect(() => {
     if (!frame || !page || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
-    const nameOf = (id: string) => {
+    const kindOf = (id: string) => {
       const block = parseBlock(blockDivOf(id, byId) ?? '');
       const made = siteBlocks.find(({ type }) => type === block?.type);
-      return made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      return { type: block?.type, name, hidden: block?.props.hidden === true };
     };
+    const template = asStandardTemplate(collection.template, standardPage());
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     let drawn = byId.get(page.image?.['@id'])?.contentUrl;
@@ -206,7 +199,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, nameOf, draw, showTop, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, kindOf, template, draw, showTop, keepTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
@@ -262,7 +255,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       setProblem(e.message);
     });
   };
-  const collection = collectionsFor(env.files).find((c) => c.id === list)!;
+  const collection = collectionsFor(env.files).find((c) => c.id === list) as MarkdownCollection;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
   const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
     const now = nowTyped.current;
@@ -342,7 +335,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!hasBoth) setView('draft');
   }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
-  const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
+  const standardPage = () => standardAt(live ? opened!.shells![0] : page!.url, env);
   const busy = !typed || saving || reading;
   const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
@@ -494,7 +487,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           times={opened!.times ?? {}}
           live={live}
           text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
-          standard={isStandard()}
+          standard={!!standardPage()}
           publishOnly={isFile(page!)}
           groups={publishing.groups}
           now={{

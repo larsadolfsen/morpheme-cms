@@ -195,11 +195,23 @@ const has = (doc, test) => {
 const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
 const isBreak = (node) => node.type.name === 'hardbreak' && !node.attrs.isInline;
 
-/** Makes a change in these transactions, one for each text it changes.
+const strayMarkers = (doc) => {
+  const places = [];
+  doc.descendants((node, pos, parent, at) => {
+    if (node.type.name === 'fixed' && partOf(node).marker && parent.maybeChild(at + 1) && partOf(parent.child(at + 1)).label)
+      places.push({ from: pos, to: pos + node.nodeSize });
+  });
+  return places;
+};
+
+/** Makes a change in these transactions, one for each text it changes. A marker with a label but no heading goes, so that no heading
+ * that comes to stand under it gets its color.
  * @param {Change} change @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
 export function makeChange({ cuts, into, at, parts }, changes) {
   const moved = parts ?? cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
-  for (const { mark, from, to } of cuts) changes[mark].delete(changes[mark].mapping.map(from), changes[mark].mapping.map(to));
+  const strays = Object.keys(changes).flatMap((mark) => strayMarkers(changes[mark].doc).map((place) => ({ mark, ...place })));
+  for (const { mark, from, to } of [...strays, ...cuts])
+    changes[mark].delete(changes[mark].mapping.map(from), changes[mark].mapping.map(to));
   if (into) changes[into].insert(changes[into].mapping.map(at), moved);
 }
 
