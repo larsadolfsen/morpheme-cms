@@ -103,6 +103,7 @@ const related = (await getPosts())
         <Image
           id={HERO_ID}
           image={imageFor(image, { alt: imageAlt ?? '', decorative: post.data.imageDecorative })}
+          crop={post.data.imageCrop}
           fetchPriority="high"
           className="mo-post__picture"
           sizes="min(60rem, calc(100vw - 2.5rem))"

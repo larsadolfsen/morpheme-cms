@@ -12,6 +12,7 @@ export const postViewOf = (post: Post): PostView => ({
   imageAlt: post.data.image
     ? altFor(post.data.image, { alt: post.data.imageAlt, decorative: post.data.imageDecorative }).alt || undefined
     : undefined,
+  imageCrop: post.data.imageCrop,
   date: post.data.date.toISOString(),
   dateText: formatDate(post.data.date),
   minutes: readingMinutes(post.body),
