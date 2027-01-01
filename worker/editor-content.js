@@ -87,7 +87,7 @@ const openedOn = (env, onLiveChange) => {
     const connection = connectionTo(env.CONTENT);
     const storage = openStorage(connection);
     const files = mediaFilesOf(env);
-    const deploy = gatewayDeploy(config.deploy, { connection, storage, hook: env.DEPLOY_HOOK_URL, shown: SHOWN });
+    const deploy = gatewayDeploy(config.deploy, { connection, storage, local: !!env.SITE_FILES, hook: env.DEPLOY_HOOK_URL, shown: SHOWN });
     const update = async (ids) => {
       const answer = await deploy.update(ids);
       if (!answer.ok) throw new Error(answer.error.message);

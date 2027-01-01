@@ -10,6 +10,8 @@ The button copies the starter into a new GitHub repository and deploys it to Clo
 
 After the first deploy, [add a deploy hook](../gateway/deploy.md#starting-a-build), so that publishing in the editor starts a build. Until then, what you publish is stored but doesn't show on the site.
 
+If a build stops because the database can't be read, [give the build token access to D1](../gateway/deploy.md#pages-built-as-html).
+
 ## How it works
 
 - **Starter:** every site is made from the starter, an Astro project that uses the `@morphemecms/cms` package for the editor, the base theme and the site's Worker
