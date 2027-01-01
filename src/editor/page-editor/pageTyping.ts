@@ -67,6 +67,13 @@ const FRAME_STYLE = `
 [data-editor='blocks'] { position: absolute; top: 0; left: 0; }
 `;
 
+const boxesOf = (dom: HTMLElement): Place[] =>
+  dom.style.display === 'contents'
+    ? [...dom.children].flatMap((child) => boxesOf(child as HTMLElement))
+    : dom.offsetHeight
+      ? [dom.getBoundingClientRect()]
+      : [];
+
 const around = (places: Place[]): Place => ({
   top: Math.min(...places.map(({ top }) => top)),
   bottom: Math.max(...places.map(({ bottom }) => bottom)),
@@ -200,10 +207,9 @@ export async function startTyping(
   const blocksNow = () => {
     const from = layer.getBoundingClientRect();
     return text.blocks(docs()).flatMap(({ mark, to, id }) => {
-      const range = doc.createRange();
-      range.selectNode(viewOf(mark).nodeDOM(to - 1)!);
-      const { top, bottom, left, right } = range.getBoundingClientRect();
-      if (top === bottom) return [];
+      const boxes = boxesOf(viewOf(mark).nodeDOM(to - 1) as HTMLElement);
+      if (!boxes.length) return [];
+      const { top, bottom, left, right } = around(boxes);
       const place = { top: top - from.top, bottom: bottom - from.top, left: left - from.left, right: right - from.left };
       return [{ id: id!, name: names.get(id!)!, selected: chosen.includes(id!), ...place }];
     });

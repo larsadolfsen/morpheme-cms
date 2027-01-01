@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { createPortal } from 'react-dom';
+import { toggleKey } from '@theme/behaviors/selectable/selectionRules.mjs';
 import Checkbox from '@theme/ui/Checkbox';
 import type { Typed, Typing } from '../page-editor/pageTyping';
 
@@ -39,7 +40,7 @@ export const BlockChecks = memo(function BlockChecks({
   typing: Pick<Typing, 'layer' | 'select'>;
 }) {
   const chosen = blocks.flatMap(({ id, selected }) => (selected ? [id] : []));
-  const toggle = (id: string) => typing.select(chosen.includes(id) ? chosen.filter((each) => each !== id) : [...chosen, id]);
+  const toggle = (id: string) => typing.select(toggleKey(chosen, id));
   return createPortal(
     <>
       <style>{STYLE}</style>

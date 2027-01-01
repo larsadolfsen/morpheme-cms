@@ -105,7 +105,13 @@ test('the blank lines around an image in the middle stay as they were', () => {
 });
 
 test('what stands above the H1 stays above it', () => {
-  for (const above of ['![A cat](/cat.jpg)\n\n', `<div data-section="primary"></div>\n\n${eyebrowHtml('Since 1990')}\n\n`, 'Above\n\n']) {
+  const label = eyebrowHtml('Since 1990');
+  for (const above of [
+    '![A cat](/cat.jpg)\n\n',
+    `${label}\n\nAbove\n\n${label}\n\n`,
+    `<div data-section="primary"></div>\n\n${eyebrowHtml('Since 1990')}\n\n`,
+    'Above\n\n',
+  ]) {
     const text = `${above}# About\n\nHello\n\n${above}## More\n\nText\n`;
     assert.equal(typing(open({ name: 'About', text }), 'Hello', 'Hi').text, text.replace('Hello', 'Hi'));
     assert.equal(typing(open({ name: 'About', text }), 'About', 'Us').text, text.replace('About', 'Us'));
@@ -220,6 +226,18 @@ test('a block moves past the part beside it, and the rest of the text stays exac
   assert.equal(moving(text, ['b1'], 1), 'Some  *text*\n\n* one\n* two\n\n| a |\n|---|\n\n::block{#b1}\n\nLast  one\n');
   assert.equal(moving('::block{#b1}\n\nHello', ['b1'], -1), 'edge');
   assert.equal(moving('Hello\n::block{#b1}\n::block{#b2}\n::block{#b3}', ['b2'], 1), 'Hello\n::block{#b1}\n\n::block{#b3}\n\n::block{#b2}');
+});
+
+test('the parts that meet when a block moves away stay apart', () => {
+  const pictures = '- ![a](/a.png)\n\n::block{#b1}\n\n- ![b](/b.png)\n\n  ```\n  - c\n  ```';
+  assert.equal(moving(pictures, ['b1'], -1), '::block{#b1}\n\n- ![a](/a.png)\n\n* ![b](/b.png)\n\n  ```\n  - c\n  ```');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n    code', ['b1'], -1), '::block{#b1}\n\n- a\n\n```\ncode\n```');
+  assert.equal(
+    moving('- ![a](/a.png)\n\n::block{#b1}\n\n- ![b](/b.png)\n\n* c', ['b1'], -1),
+    '::block{#b1}\n\n- ![a](/a.png)\n\n* ![b](/b.png)\n\n- c',
+  );
+  const aligned = '- a\n\n<div data-align="center"></div>\n\n- b\n\nText';
+  assert.equal(typing(open({ name: 'About', text: aligned }), 'Text', 'Hi').text, aligned.replace('Text', 'Hi'));
 });
 
 test('selected blocks that stand together move together', () => {

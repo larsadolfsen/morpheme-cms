@@ -117,16 +117,26 @@ const startsSection = (parts, at = 0) => {
 };
 const isHeading = (part) => part?.level === 1 || part?.level === 2;
 
-const BULLETS = /^( {0,3})([-*+])(?=\s|$)/gm;
-const NUMBERS = /^( {0,3}\d+)([.)])(?=\s|$)/gm;
-const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/m)[1];
+const signsIn = (list) =>
+  MARKDOWN.parse(list)
+    .children.find(({ type }) => type === 'list')
+    .children.map(({ position: { start } }) => start.offset + list.slice(start.offset).search(/\D/));
+const signOf = (list) => list[signsIn(list)[0]];
 /** A list with another sign than the lists beside it, which Markdown would read as one list with it. */
 export function apartFrom(beside, list) {
+  if (!beside.length) return list;
   const signs = beside.map(signOf);
-  const [lines, all] = '.)'.includes(signOf(list)) ? [NUMBERS, '.)'] : [BULLETS, '-*+'];
-  const sign = [signOf(list), ...all].find((each) => !signs.includes(each));
-  return sign ? list.replace(lines, `$1${sign}`) : list;
+  const own = signOf(list);
+  const sign = [own, ...('.)'.includes(own) ? '.)' : '-*+')].find((each) => !signs.includes(each)) ?? own;
+  return signsIn(list).reduce((text, at) => text.slice(0, at) + sign + text.slice(at + 1), list);
 }
+
+/** Indented code as fenced code, which a list or a footnote above it can't take in. */
+const fenced = ({ value }) => {
+  const fence = '`'.repeat(Math.max(2, ...(value.match(/`+/g) ?? []).map(({ length }) => length)) + 1);
+  return `${fence}\n${value}\n${fence}`;
+};
+const isIndented = ({ nodes: [{ type }], source }) => type === 'code' && !/^[`~]/.test(source);
 
 const plainOf = (node) => node.value ?? (node.children ?? []).map(plainOf).join('');
 
@@ -264,7 +274,8 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     if (h1 < 0) return list;
     const above = units.slice(0, h1).flatMap(({ key }, at) => (at === marker ? [] : [key]));
     const isLabelled = units[h1 - 1]?.label;
-    let at = isLabelled ? list.findIndex(({ key }) => key === above.at(-1)) + 1 : 0;
+    const labels = list.flatMap(({ key }, i) => (isLabelled && key === above.at(-1) ? [i] : []));
+    let at = isLabelled ? labels[above.filter((key) => key === above.at(-1)).length - 1] + 1 : 0;
     while (!isLabelled && above.includes(list[at]?.key)) above.splice(above.indexOf(list[at++].key), 1);
     list.splice(at, 0, ...(docs.heading?.textContent.trim() ? pieceOf(docs.heading) : [unit(units[h1])]));
     if (marker >= 0) list.splice(at - (h1 - marker - 1), 0, unit(units[marker]));
@@ -293,14 +304,17 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
       const found = next < 0 ? units.findIndex(isIt) : next;
       if (found >= 0) at = found;
       used.add(found);
-      return { text: found < 0 ? own : units[found].source, isList, found };
+      return found < 0 ? { text: own, isList, found } : { text: units[found].source, isList: units[found].isList, found };
     });
     let out = '';
     parts.forEach((part, i) => {
       const [before, after] = [parts[i - 1], parts[i + 1]];
-      const lists = [before, part.found < 0 && after?.found >= 0 && after].flatMap((each) => (each && each.isList ? [each.text] : []));
-      if (part.isList) part.text = apartFrom(lists, part.text);
       const follows = before?.found >= 0 && part.found === before.found + 1;
+      const isAsItWas = follows && before.text === units[before.found].source;
+      const lists = [before, part.found < 0 && after?.found >= 0 && after].flatMap((each) => (each && each.isList ? [each.text] : []));
+      if (part.isList && !isAsItWas) part.text = apartFrom(lists, part.text);
+      const takesIn = before && !follows && (before.isList || before.text.startsWith('[^'));
+      if (takesIn && part.found >= 0 && isIndented(units[part.found])) part.text = fenced(units[part.found].nodes[0]);
       out += `${before ? (follows ? units[part.found].gap : '\n\n') : ''}${part.text}`;
     });
     return out && out + text.slice(tail.length);
