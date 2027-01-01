@@ -32,6 +32,7 @@ describe('the editor saves pages of the database through /api/content and everyt
   let gateway;
   const gitCommits = [];
   let gitFails = false;
+  let updateFails = false;
   let removed = null;
   let contentSave;
   const kept = new Map();
@@ -68,7 +69,10 @@ describe('the editor saves pages of the database through /api/content and everyt
 
     const storage = openStorage(sqliteConnection(':memory:'));
     await storage.setup();
-    gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
+    const onLiveChange = async () => {
+      if (updateFails) throw new Error('No deploy hook');
+    };
+    gateway = { ...gatewayStorage(storage, { onLiveChange }), schedule: gatewaySchedule(storage) };
     const folder = await mkdtemp(join(tmpdir(), 'morpheme-client-'));
     await mkdir(join(folder, 'pages'));
     await writeFile(join(folder, 'pages', 'about.md'), '---\ntitle: About\npath: /about/\n---\n\nHello\n');
@@ -138,6 +142,22 @@ describe('the editor saves pages of the database through /api/content and everyt
     );
     assert.match(folders.pages[0].text, /Hello/);
     assert.deepEqual(folders.blog, []);
+  });
+
+  test('a change that is published but may not show on the site says so, and is kept', async () => {
+    const told = [];
+    github.onWarning((text) => told.push(text));
+    const save = async (from, to) => {
+      const [page] = await github.loadFiles(['src/content/pages/about.md']);
+      await github.commit('Edit', [{ path: page.path, content: page.text.replace(from, to), oid: page.oid }]);
+      assert.match((await github.loadFiles([page.path]))[0].text, new RegExp(to));
+    };
+    await save('Hello', 'Good day');
+    assert.deepEqual(told, []);
+    updateFails = true;
+    await save('Good day', 'Hello');
+    updateFails = false;
+    assert.deepEqual(told, ['The change may not show on the site yet: No deploy hook']);
   });
 
   test('a page of the database is saved through the route and the rest to git, and a save of only pages has no git commit', async () => {

@@ -51,7 +51,16 @@ async function request<T>(base: string, path: string, body?: unknown): Promise<T
 
 const api = <T>(path: string, body?: unknown) => request<T>('/api/github/', path, body);
 
-const content = <T>(path: string, body?: unknown) => request<T>('/api/content/', path, body);
+let warn = (_text: string) => {};
+
+/** What to do with a warning of the site's gateway, when a change is kept but may not show on the site yet. */
+export const onWarning = (run: typeof warn) => void (warn = run);
+
+async function content<T>(path: string, body?: unknown): Promise<T> {
+  const answer = await request<T & { warnings?: string[] }>('/api/content/', path, body);
+  answer.warnings?.forEach((text) => warn(text));
+  return answer;
+}
 
 type Page = RepoFile & { at: string };
 
