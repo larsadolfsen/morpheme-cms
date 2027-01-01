@@ -10,7 +10,7 @@ import { EditorState, Plugin, Selection, type Transaction } from '@milkdown/kit/
 import { Decoration, DecorationSet, EditorView } from '@milkdown/kit/prose/view';
 import checkIcon from 'virtual:icon/check';
 import { announce } from '../../../lib/announce';
-import { isBlockRow } from '../../../lib/blocks.mjs';
+import { blockIdsOf, isBlockRow } from '../../../lib/blocks.mjs';
 import { isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { withOwnBlocks } from '../../../lib/storage/ownBlocks.mjs';
 import { checkMarks } from '../../checkMarks.mjs';
@@ -61,7 +61,7 @@ export type Typing = {
   /** Puts a copy of the selected block right after it. */
   duplicate: () => Promise<void>;
   /** Puts a new block after the selected ones, else after the part with the caret, else last. Without it the page has no place for one. */
-  insert?: (block: Record<string, any>) => Promise<void>;
+  insert?: (block: Record<string, any>) => Promise<boolean>;
   /** The types of the page's blocks. */
   types: () => string[];
   /** Takes the selected blocks out of the page, except those it needs. */
@@ -234,6 +234,7 @@ export async function startTyping(
       return [{ id: id!, name: nameOf(id!), selected: chosen.includes(id!), ...place }];
     });
   };
+  const allBlocks = () => blockIdsOf(text.page(docs())).map((id) => ({ id, ...kindOf(id) }));
   const onPage = () => text.blocks(docs()).map(({ id }) => ({ id: id!, ...kinds.get(id!)! }));
   const whyNot = (by: -1 | 1) => {
     const plan = text.move(docs(), chosen, by);
@@ -246,7 +247,7 @@ export async function startTyping(
     return {
       up: whyNot(-1),
       down: whyNot(1),
-      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(here, chosen[0], template),
+      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(allBlocks(), chosen[0], template),
       removed: removed.map(nameOf),
       kept: kept.map(nameOf),
     };
@@ -405,19 +406,21 @@ export async function startTyping(
     announce(removed.length === 1 ? t.text.blockRemoved(nameOf(removed[0])) : t.text.blocksRemoved(removed.length));
   };
   /** Puts the last of these new rows after the blocks `ids`, and selects it. */
-  const put = async (made: Record<string, any>[], ids: () => string[]) => {
+  const put = async (made: Record<string, any>[], ids: () => string[] | null) => {
     const id: string = made.at(-1)!['@id'];
     made.forEach((row) => rows.set(row['@id'], row));
     kinds.set(id, kindOf(id));
     await drawPart(`::block{#${id}}`);
-    if (isOff()) return;
+    const after = ids();
+    if (isOff() || !after) return false;
     const caret = active && { mark: regions[views.indexOf(active)].mark, pos: active.state.selection.head };
-    const plan = text.insert(docs(), id, ids(), caret ?? undefined);
+    const plan = text.insert(docs(), id, after, caret ?? undefined);
     make(plan, [id]);
     show([id], 'start');
     select([id]);
     const all = onPage();
     announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === id) + 1, all.length));
+    return true;
   };
   const duplicate = async () => {
     const [id] = chosen;
@@ -426,7 +429,7 @@ export async function startTyping(
       rowOf: (each) => rows.get(each),
       newId: () => crypto.randomUUID(),
     });
-    await put(made, () => [id]);
+    await put(made, () => (onPage().some((block) => block.id === id) ? [id] : null));
   };
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {
@@ -530,7 +533,7 @@ export async function startTyping(
     move,
     duplicate,
     insert: regions.length ? (block) => put([block], () => chosen) : undefined,
-    types: () => onPage().flatMap(({ type }) => type ?? []),
+    types: () => allBlocks().flatMap(({ type }) => type ?? []),
     remove,
     layer,
     destroy: () => {

@@ -66,6 +66,8 @@ export type BlockAsk = {
   canCrop: boolean;
   template?: Template;
   data: BlockData;
+  /** Closes what is open, and asks first when something is filled in. Whether anything was open. */
+  close: () => boolean;
   choose: (offer?: {
     image?: boolean;
     have?: string[];
@@ -287,7 +289,7 @@ export function useBlockDialog(
   const onBack = useCallback(async () => {
     if (!(await latest.current.leave())) history.pushState({ ...history.state, sheet: 'mo-editor-block-page' }, '');
   }, []);
-  useSheetBack(look === 'subpage' && !!open, onBack, 'mo-editor-block-page');
+  useSheetBack(!!open && (allFields || look === 'subpage'), onBack, 'mo-editor-block-page');
 
   useEffect(() => {
     const at = copyOf.current;
@@ -382,6 +384,11 @@ export function useBlockDialog(
     canCrop: crop && !data.page,
     template,
     data,
+    close: () => {
+      if (!openNow.current) return false;
+      void latest.current.leave();
+      return true;
+    },
     choose: (offer) => ask({ step: 'choose', image: offer?.image, have: offer?.have, live: offer?.live }),
     section: async (current, options) => {
       const answered = await ask(

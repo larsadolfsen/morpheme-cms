@@ -154,8 +154,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   useEffect(() => setMenu(null), [wide]);
-  const nowTyping = useRef(typing);
-  nowTyping.current = typing;
+  const [toInsert, setToInsert] = useState<Record<string, any> | null>(null);
   const nowTyped = useRef(typed);
   const keepTyped = (now: Typed) => {
     nowTyped.current = now;
@@ -350,8 +349,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
     const block = answer && newBlockOf(answer.type, answer.props, () => crypto.randomUUID());
-    if (block) await nowTyping.current?.insert?.(block);
+    if (block) setToInsert(block);
   };
+  useEffect(() => {
+    if (!toInsert || !typing?.insert) return;
+    typing.insert(toInsert).then(
+      (isIn) => isIn && setToInsert(null),
+      (e: Error) => {
+        setToInsert(null);
+        env.notify({ text: e.message, error: true, kind: 'failed' });
+      },
+    );
+  }, [toInsert, typing]);
   const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
   const laterWays: PublishWay[] = live ? ['schedule', 'unpublish'] : ['schedule'];
@@ -405,7 +414,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           : undefined
       }
       progress={saving ? { label: t.app.busy.saving } : undefined}
-      back={{ href: back, label: collection.label, guard: leaveTo }}
+      back={{ href: back, label: collection.label, guard: (go) => blockAsk.close() || leaveTo(go) }}
       actions={
         <>
           {wide ? (

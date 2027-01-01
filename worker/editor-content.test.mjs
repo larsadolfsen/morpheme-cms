@@ -1354,6 +1354,17 @@ describe('/api/content', () => {
       assert.equal(entries[1].item['@id'], recordAt('/images/b.png')[0]['@id']);
       assert.equal(entries[1].item.contentUrl, undefined);
 
+      const featured = card('featured', 'Featured');
+      featured.itemListElement[0].item.image = shown('/images/c.png');
+      const { page: before } = await list.open({ url: '/about/' });
+      const both = { ...before, image: shown('/images/c.png'), text: `${first}\n\n::block{#featured}` };
+      await list.save({ page: both, rows: [featured], openedAt: before.dateModified });
+      const { page: saved3, rows: kept3 } = await list.open({ url: '/about/' });
+      const { image, ...imageless } = saved3;
+      const block = kept3.find((row) => row['@id'] === 'featured');
+      assert.equal(image['@id'], block.itemListElement[0].item.image['@id'], 'a new image the page and a new block share has one record');
+      await list.save({ page: { ...imageless, text: first }, openedAt: saved3.dateModified });
+
       const person = { '@type': 'Person', '@id': 'someone', blockType: 'a', role: 'admin' };
       await assert.rejects(change(`${first}\n\n::block{#someone}`, [person]), /not a block/);
 
