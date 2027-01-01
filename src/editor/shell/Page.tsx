@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { RepoFile, Viewer } from '../data/save/github';
 import { type Part, collectionOf } from '../../schema';
 import { companyParts, blockParts, seoParts, appearance, partScreens, collectionsFor, isOwnList } from '../data/settings/site';
@@ -63,10 +63,19 @@ import Screen from './Screen';
 import { t } from '../../i18n';
 import { EmptyNote } from '../../ui';
 
-const PageEditor = lazy(() => import('../page-editor/PageEditor'));
-const Parts = lazy(() => import('../screens/developer/Parts'));
-const ComponentParts = lazy(() => import('../../BlockParts').then((parts) => ({ default: parts.ComponentParts })));
-const BlocksParts = lazy(() => import('../../BlockParts').then((parts) => ({ default: parts.BlocksParts })));
+const NotLoaded = () => (
+  <Screen title={siteName} back={{ href: '#', label: siteName }}>
+    <EmptyNote>{t.app.screenNotLoaded}</EmptyNote>
+  </Screen>
+);
+
+const onDemand = <P,>(load: () => Promise<{ default: ComponentType<P> }>) =>
+  lazy<ComponentType<P>>(() => load().catch((): { default: ComponentType<P> } => ({ default: NotLoaded })));
+
+const PageEditor = onDemand(() => import('../page-editor/PageEditor'));
+const Parts = onDemand(() => import('../screens/developer/Parts'));
+const ComponentParts = onDemand<object>(() => import('../../BlockParts').then((parts) => ({ default: parts.ComponentParts })));
+const BlocksParts = onDemand<object>(() => import('../../BlockParts').then((parts) => ({ default: parts.BlocksParts })));
 
 function partAt(route: string, files: RepoFile[]): Part | null {
   const [, companyId, ownId, ...more] = route.split('/');
@@ -93,13 +102,7 @@ function formAt(route: string, files: RepoFile[]): { part: Part; at: string; pag
 
 type PageProps = { route: string; files: RepoFile[]; env: Env; user: Viewer | null; builtAt: Date | null; onLogout: () => void };
 
-export const Page = (props: PageProps) => (
-  <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
-    <Shown {...props} />
-  </Suspense>
-);
-
-function Shown({ route, files, env, user, builtAt, onLogout }: PageProps) {
+export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (!route) return <Start builtAt={builtAt} files={files} env={env} />;
   if (route.startsWith('page-editor/')) return <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />;
   if (route === 'shortcuts') return <ShortcutsPage />;

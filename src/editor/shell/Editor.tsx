@@ -32,7 +32,7 @@ import { movedRoute } from './movedRoutes.mjs';
 import { screenOf, arrived, restoreScroll, up } from './nav';
 import { apps } from '../data/blocks/registry';
 import { settingsHome, settingsRoute, commitBuildInstalls, autoUpdate } from '../../AppList';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { useListDrafts, restoreKeptLists, settleListDrafts } from '../data/lists/listDraft';
 import { t, siteT, siteText } from '../../i18n';
 import { collectionsFor, setOwnRowLists, listRowsOf, asWritten } from '../data/settings/site';
@@ -603,7 +603,9 @@ export function Editor() {
         <>
           <div className="mo-editor-content mo-fill mo-editor-content-frame" data-move={move ?? undefined}>
             {files ? (
-              <Page key={visit} route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
+              <Suspense key={visit} fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
+                <Page route={route} files={files} env={env} user={user} builtAt={builtAt} onLogout={signOut} />
+              </Suspense>
             ) : (
               <Screen
                 title={loadingTitle ?? siteName}
