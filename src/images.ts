@@ -51,4 +51,6 @@ export async function colorsInImage(file: Blob): Promise<string[]> {
   return sourceColorsOf(context.getImageData(0, 0, canvas.width, canvas.height).data);
 }
 
+export const isSvg = (file: Blob) => file.type === 'image/svg+xml' || (file instanceof File && /\.svg$/i.test(file.name));
+
 export const publicPath = (path: string) => path.replace(/^public/, '');

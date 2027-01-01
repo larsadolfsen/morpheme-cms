@@ -34,6 +34,7 @@ const listedPost = (p: Post): ListedPost => ({
   description: p.data.description,
   image: p.data.image,
   imageAlt: p.data.image ? altFor(p.data.image, { alt: p.data.imageAlt, decorative: p.data.imageDecorative }).alt || undefined : undefined,
+  imageCrop: p.data.imageCrop,
   date: p.data.date.toISOString(),
   minutes: readingMinutes(p.body),
 });

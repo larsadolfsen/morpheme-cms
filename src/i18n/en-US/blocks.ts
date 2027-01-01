@@ -544,7 +544,10 @@ export const blocks = {
   },
   actionButton: {
     label: 'Action button',
-    hint: 'One button in the bottom corner.',
+    hint: 'A button or menu in the corner.',
+    name: 'Name of the menu',
+    nameHint: 'What the buttons have in common, like “Get in touch”. It shows when someone points at the menu.',
+    icon: 'Icon of the menu',
     addressHint: 'An email or a phone number becomes a link too. #top goes to the top of the page.',
   },
   search: {

@@ -265,7 +265,7 @@ function pageOf({ cards = [], hero, store = new Map(), motion = false, storage =
       closest: (selector) => {
         if (selector === 'a') return button ? null : link;
         if (selector === '[hidden]') return hidden ? link : null;
-        return button ? card : null;
+        return button && selector.includes('card') ? card : null;
       },
     };
     link.closest = () => link;

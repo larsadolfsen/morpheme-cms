@@ -51,3 +51,10 @@ test('`and` binds tighter than `or`, and `or` chains', () => {
   assert.equal(inUse(f, fields, { a: 'n', b: 'y', c: '' }), false);
   assert.equal(inUse(f, fields, { a: 'n', b: 'n', c: 'last' }), true);
 });
+
+test('`atLeast` counts the items of a list', () => {
+  const f = target({ field: 'a', is: [], atLeast: 2 });
+  assert.equal(inUse(f, fields, { a: [1, 2] }), true);
+  assert.equal(inUse(f, fields, { a: [1] }), false);
+  assert.equal(inUse(f, fields, {}), false);
+});
