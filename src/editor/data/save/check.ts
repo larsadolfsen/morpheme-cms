@@ -23,9 +23,10 @@ export function inUse(
       let at: Around = { fields, value, around };
       while (at.around && !at.fields.some((f) => f.name === name)) at = at.around;
       const by = at.fields.find((f) => f.name === name);
+      const held = at.value?.[name] ?? by?.default ?? '';
+      const fits = only.is.includes(String(held)) || (Array.isArray(held) && held.length >= (only.atLeast ?? Infinity));
       const holds =
-        only.is.includes(String(at.value?.[name] ?? by?.default ?? '')) !== !!only.not &&
-        (!by || by === field || only.loose || here.includes(by) || inUse(by, at.fields, at.value, at.around, here));
+        fits !== !!only.not && (!by || by === field || only.loose || here.includes(by) || inUse(by, at.fields, at.value, at.around, here));
       if (!holds) return false;
     }
     return true;

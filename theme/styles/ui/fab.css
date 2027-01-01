@@ -336,12 +336,10 @@
       container-type: scroll-state;
     }
     @container scroll-state((scrolled: block-end) and (scrollable: block-start) and (scrollable: block-end)) {
-      [data-fab]:not(:focus-visible, :has(:focus-visible)) {
+      [data-fab]:not(:focus-visible, :has(:focus-visible, [aria-expanded='true'])) {
         opacity: 0;
         pointer-events: none;
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        [data-fab]:not(:focus-visible, :has(:focus-visible)) {
+        @media (prefers-reduced-motion: no-preference) {
           scale: 0;
           transition-property: scale, opacity;
           transition-duration: var(--mo-sys-motion-duration-short4);
@@ -350,7 +348,7 @@
       }
     }
   }
-  [data-fab][data-hidden]:not(:focus-visible, :has(:focus-visible)) {
+  [data-fab][data-hidden]:not(:focus-visible, :has(:focus-visible, [aria-expanded='true'])) {
     opacity: 0;
     pointer-events: none;
     @media (prefers-reduced-motion: no-preference) {
