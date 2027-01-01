@@ -66,7 +66,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
 export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useFocusWhile(true);
   const [opened, setOpened] = useState<OpenedPage | null>(null);
-  const [html, setHtml] = useState('');
+  const [drawing, setDrawing] = useState({ html: '', times: 0 });
   const [problem, setProblem] = useState('');
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [typing, setTyping] = useState<Typing | null>(null);
@@ -80,10 +80,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const open = async (from: Typed | null = null) => {
     const found = await openPage(url);
     if (!found.page) throw new Error(t.preview.notHere);
-    const drawn = await frontendHtml(found.page, found, env);
+    const html = await frontendHtml(found.page, found, env);
     if (from && (nowTyped.current?.name !== from.name || nowTyped.current.text !== from.text)) return;
     setOpened(found);
-    setHtml(drawn);
+    setDrawing(({ times }) => ({ html, times: times + 1 }));
   };
   useEffect(() => {
     open().catch((e: Error) => setProblem(e.message));
@@ -223,8 +223,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         </>
       }
     >
-      {html ? (
-        <PageFrame key={html} html={html} width={width} title={page!.name} onReady={setFrame}>
+      {drawing.times ? (
+        <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} onReady={setFrame}>
           {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
         </PageFrame>
       ) : (

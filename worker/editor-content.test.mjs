@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { before, describe, test } from 'node:test';
 import sharp from 'sharp';
 import { workerModules } from '../scripts/worker-modules.mjs';
-import { blockHtml, blockIdsOf } from '../lib/blocks.mjs';
+import { blockHtml, blockIdsOf, unescape } from '../lib/blocks.mjs';
 import { gatewaySchedule } from '../lib/gateway/schedule.mjs';
 import { gatewayStorage } from '../lib/gateway/storage.mjs';
 import { PAGES_TAG } from '../lib/storage/cacheTags.mjs';
@@ -13,11 +13,12 @@ import { d1Connection, sqliteConnection } from '../lib/storage/connection.mjs';
 import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
-import { headerRows } from '../lib/storage/pageBody.mjs';
+import { entriesWithRows, headerRows } from '../lib/storage/pageBody.mjs';
 import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
+import { pageList } from '../lib/storage/pageList.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
-import { openStorage } from '../lib/storage/storage.mjs';
+import { idsIn, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
 import { d1 } from './fixtures/d1.mjs';
 
@@ -903,6 +904,67 @@ describe('/api/content', () => {
       const { status } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
       assert.equal(status, 'published', 'the website shows the copy too');
     }
+  });
+
+  test('a copy of a block keeps its picture when one page is in the database and the other in a file', async () => {
+    const cards = (image) => ({
+      '@type': 'ItemList',
+      componentType: 'FilledCard',
+      name: 'Crew',
+      itemListElement: [{ '@type': 'ListItem', item: { '@type': 'Thing', name: 'Kim', image } }],
+    });
+    const inFile = cards({ '@type': 'ImageObject', contentUrl: '/images/file.png', description: 'From the file' });
+    const files = repository({
+      'src/content/pages/team.md': `---\nid: team\ntitle: Team\n---\n\nHello\n\n:::block{#b1abc}\n${JSON.stringify(inFile)}\n:::\n`,
+    });
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    const gateway = gatewayStorage(withFallback(storage, githubProvider(files)));
+    await gateway.save(writer, [
+      { document: { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hi\n\n::block{#b2abc}' }, openedAt: null },
+      { document: { ...cards({ '@id': 'im1' }), '@id': 'b2abc' }, openedAt: null },
+      {
+        document: { '@type': 'ImageObject', '@id': 'im1', contentUrl: '/images/row.png', description: 'From the database' },
+        openedAt: null,
+      },
+    ]);
+    await gateway.publish(writer, 'about');
+    const list = pageList(gateway, { writer });
+    const shown = async () => {
+      const [about] = await entriesWithRows(gatewayStorage(storage), [], { type: 'WebPage', addressOf: () => '' });
+      await about.load();
+      return unescape(about.body);
+    };
+    const add = async (url, id) => {
+      const { page } = await list.open({ url });
+      const saved = await list.save({ page: { ...page, text: `${page.text}\n\n::block{#${id}}` }, openedAt: page.dateModified });
+      return () => list.publish({ id: page['@id'], openedAt: saved.page.dateModified });
+    };
+    const visitorsGet = async (id) => (await gateway.get({ kind: 'visitor' }, { id })).value;
+    const [picture] = [...idsIn((await visitorsGet('b1abc')).itemListElement)].filter((id) => id !== 'b1abc');
+    const before = await visitorsGet(picture);
+    const publishAbout = await add('/about/', 'b1abc');
+    assert.deepEqual(await visitorsGet(picture), before, 'the website still shows the picture where the block came from');
+    await publishAbout();
+    assert.match(await shown(), /row\.png.*From the database.*file\.png.*From the file/s);
+    await (
+      await add('/team/', 'b2abc')
+    )();
+    assert.match(files.store.get('src/content/pages/team.md'), /file\.png.*From the file.*row\.png.*From the database/s);
+  });
+
+  test('on GitHub, a page does not get a line for the block of an archived page', async () => {
+    const files = repository({
+      'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
+      'src/content/pages/team.md': `---\nid: team\ntitle: Team\n---\n\n:::block{#b1abc}\n{"@type":"ItemList","componentType":"FilledCard","itemListElement":[]}\n:::\n`,
+    });
+    const gateway = gatewayStorage(githubProvider(files));
+    await gateway.archive(writer, 'team');
+    const list = pageList(gateway, { writer });
+    const { page } = await list.open({ url: '/about/' });
+    const save = (text) => list.save({ page: { ...page, text }, openedAt: page.dateModified });
+    await assert.rejects(save('Hello\n\n::block{#b1abc}'), /b1abc/);
+    assert.match((await save('Hello\n\n::block{#none}')).page.text, /#none/);
   });
 
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
