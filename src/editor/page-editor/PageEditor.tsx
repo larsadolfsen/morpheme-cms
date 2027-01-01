@@ -6,8 +6,10 @@ import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
 import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { timeOfMoment } from '../../../lib/notice.mjs';
+import { hasStoredForm } from '../../../lib/storage/pageFileBlocks.mjs';
 import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
 import { draftPath, pageOf } from '../../../lib/versions.mjs';
+import { useBlockDialog } from '../../BlockDialog';
 import { recordsIn } from '../../fileRecords.mjs';
 import { t } from '../../i18n';
 import { altInUse, libraryAltOf, resolveAlt, wholeImage } from '../../imageAlt.mjs';
@@ -19,12 +21,13 @@ import type { MarkdownCollection } from '../../schema';
 import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
 import { zoneName } from '../../when';
+import { Fields } from '../blocks/fields/context';
 import type { Group } from '../blocks/fields/PagePicker';
 import { BlockChecks } from '../components/BlockChecks';
 import { BlockToolbar } from '../components/BlockToolbar';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
-import { asStandardTemplate, siteBlocks } from '../data/blocks/registry';
+import { asStandardTemplate, notOffered, siteBlocks } from '../data/blocks/registry';
 import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
@@ -47,7 +50,7 @@ import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
-import { newRowsOf } from './newRows.mjs';
+import { newBlockOf, newRowsOf } from './newRows.mjs';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
@@ -88,10 +91,10 @@ const rowsById = ({ rows = [] }: OpenedPage) => new Map(rows.map((row) => [row['
 const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
 
-function blockData({ url }: Record<string, any>, env: Env) {
+function blockData(path: string, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
   const { lists, testimonials, site, relations } = env;
-  return { lists, testimonials, site, relations, path: url, libraryAlt: (src: string) => libraryAltOf(records, src) };
+  return { lists, testimonials, site, relations, path, libraryAlt: (src: string) => libraryAltOf(records, src) };
 }
 
 function standardAt(url: string, env: Env) {
@@ -128,7 +131,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
     date: post ? date : undefined,
     image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true, crop } : null,
     body,
-    data: blockData(page, env),
+    data: blockData(page.url, env),
   });
 }
 
@@ -151,12 +154,13 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   useEffect(() => setMenu(null), [wide]);
+  const [toInsert, setToInsert] = useState<Record<string, any> | null>(null);
   const nowTyped = useRef(typed);
   const keepTyped = (now: Typed) => {
     nowTyped.current = now;
     setTyped(now);
   };
-  const { pickImage, picker, keepPicked } = useImagePick(env);
+  const { pickImage, pickImages, picker, keepPicked } = useImagePick(env);
   const page = opened?.page;
   const open = async (from: Typed | null = null) => {
     const found = await openPage(page ? { id: page['@id'] } : { url });
@@ -171,9 +175,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
   const { byId } = drawing;
-  const data = useMemo(() => page && blockData(page, env), [page, env]);
+  const address = page?.url ?? url;
+  const data = useMemo(() => blockData(address, env), [address, env]);
+  const off = useMemo(() => notOffered(env.files), [env.files]);
   useEffect(() => {
-    if (!frame || !page || !data) return;
+    if (!frame || !page) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const kindOf = (id: string) => {
       const block = parseBlock(blockDivOf(id, byId) ?? '');
@@ -181,7 +187,6 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
       return { type: block?.type, name, hidden: block?.props.hidden === true };
     };
-    const template = asStandardTemplate(collection.template, standardPage());
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     let drawn = byId.get(page.image?.['@id'])?.contentUrl;
@@ -220,8 +225,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const keepImages = (edits: ReturnType<typeof editsOf>) =>
-    keepPicked(edits).catch((e: Error) => {
+  const keepImages = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) =>
+    keepPicked([edits, newRowsOf({ ...from, ...edits }, from, byId)]).catch((e: Error) => {
       throw new Error(e.message);
     });
   const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
@@ -236,7 +241,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     setTyping(null);
     try {
       const mine = editsOf(nowTyped.current!);
-      await keepImages(mine);
+      await keepImages(before, mine);
       const [found, { mergeSaves }] = await Promise.all([openPage({ id: before['@id'] }), import('./mergeSaves')]);
       if (!found.page) throw new Error(t.preview.notHere);
       const theirs = found.page;
@@ -274,7 +279,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         changed.current = true;
       };
       if (isDirty(now)) {
-        await keepImages(edits);
+        await keepImages(page, edits);
         keep(await saveEdits(page, edits));
       }
       if (next) keep(await next(current));
@@ -333,8 +338,31 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!hasBoth) setView('draft');
   }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
-  const standardPage = () => standardAt(live ? opened!.shells![0] : page!.url, env);
+  const liveAddress = live ? opened!.shells![0] : address;
+  const standard = useMemo(() => standardAt(liveAddress, env), [liveAddress, env]);
   const busy = !typed || saving || reading;
+  const template = asStandardTemplate(collection.template, standard);
+  const kept = [...off, ...(template?.locked ?? [])];
+  const offered = siteBlocks.filter(({ type, inline }) => hasStoredForm(type) && !inline?.grid && !kept.includes(type));
+  const [blockAsk, blockDialog] = useBlockDialog(offered, { ...data, pickImages }, template, {
+    allFields: true,
+    back: typed?.name || page?.name,
+  });
+  const insert = async () => {
+    const answer = await blockAsk.choose({ have: typing!.types() });
+    const block = answer && newBlockOf(answer.type, answer.props);
+    if (block) setToInsert(block);
+  };
+  useEffect(() => {
+    if (!toInsert || !typing?.insert) return;
+    typing.insert(toInsert).then(
+      (isIn) => isIn && setToInsert(null),
+      (e: Error) => {
+        setToInsert(null);
+        env.notify({ text: e.message, error: true, kind: 'failed' });
+      },
+    );
+  }, [toInsert, typing]);
   const canSave = dirty && !saving && !reading;
   const publishes = dirty || opened?.status !== 'published';
   const laterWays: PublishWay[] = live ? ['schedule', 'unpublish'] : ['schedule'];
@@ -388,7 +416,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           : undefined
       }
       progress={saving ? { label: t.app.busy.saving } : undefined}
-      back={{ href: back, label: collection.label, guard: leaveTo }}
+      back={{ href: back, label: collection.label, guard: (go) => blockAsk.close() || leaveTo(go) }}
       actions={
         <>
           {wide ? (
@@ -458,7 +486,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               typed={typed}
               picked={typed.picked}
               record={byId.get(typed.image?.['@id'])}
-              library={data!.libraryAlt}
+              library={data.libraryAlt}
               frame={frame!}
               typing={typing}
               pickImage={pickImage}
@@ -472,20 +500,30 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       <SiteToolbar
         label={t.common.pageTools}
         kind="docked"
-        primary={<SiteIconButton icon="add" label={t.blocks.insert} kind="filled" shape="square" disabled />}
+        primary={
+          <SiteIconButton
+            icon="add"
+            label={t.blocks.insert}
+            kind="filled"
+            shape="square"
+            disabled={busy || !typing?.insert}
+            onClick={() => void insert()}
+          />
+        }
       >
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
         <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
         <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
         <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
       </SiteToolbar>
+      <Fields.Provider value={{ ...data, pickImage, page: url }}>{blockDialog}</Fields.Provider>
       {picker}
       {publishing && (
         <ScheduleDialog
           times={opened!.times ?? {}}
           live={live}
           text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
-          standard={!!standardPage()}
+          standard={!!standard}
           publishOnly={isFile(page!)}
           groups={publishing.groups}
           now={{
