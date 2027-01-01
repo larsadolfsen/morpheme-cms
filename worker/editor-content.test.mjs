@@ -1138,6 +1138,40 @@ describe('/api/content', () => {
     }
   });
 
+  test('in a database, a post follows its image’s alt text again after an undo of a saved change', async () => {
+    for (const library of ['Library', undefined]) {
+      const storage = openStorage(sqliteConnection(':memory:'));
+      await storage.setup();
+      const gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
+      const record = {
+        '@type': 'ImageObject',
+        '@id': 'u9abc',
+        contentUrl: '/media/a.png',
+        description: library,
+        creativeWorkStatus: 'Draft',
+      };
+      const post = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', image: { '@id': 'u9abc' } };
+      await gateway.save(
+        writer,
+        [record, post].map((document) => ({ document, openedAt: null })),
+      );
+      const list = pageList(gateway, { writer });
+      const { page } = await list.open({ url: '/news/' });
+      for (const change of [{ description: 'Other' }, { description: 'Other', decorative: true }]) {
+        const changed = await list.save({
+          page: { ...page, image: { ...page.image, ...change } },
+          openedAt: (await list.open({ url: '/news/' })).page.dateModified,
+        });
+        assert.equal(changed.page.image.description, 'Other');
+        const undone = await list.save({
+          page: { ...changed.page, image: wholeImage(page.image, record) },
+          openedAt: changed.page.dateModified,
+        });
+        assert.deepEqual(undone.page.image, { '@id': 'u9abc' });
+      }
+    }
+  });
+
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
     const files = repository({
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
