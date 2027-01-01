@@ -12,12 +12,30 @@ const sourcesOf = (parts) => parts.map(({ source }) => source);
 const wordsOf = ({ source }) => new Set(source.toLowerCase().match(/[\p{L}\p{N}]+/gu));
 const isSame = (a, b) => a.source === b.source;
 const isBlock = ({ source }) => source.startsWith('::block{');
+/** Whether a part belongs to the one after it: a section's marker or its label. */
+const isLead = ({ marker, label }) => Boolean(marker || label);
+/** Whether more than half of the words are in both. */
+const isMostly = (a, b) => [...a].filter((word) => b.has(word)).length * 4 > a.size + b.size;
 /** Whether one part is likely the other, changed: both the title, or more than half of their words in common. */
 const isLike = (a, b) => {
   if (isBlock(a) || isBlock(b)) return false;
   if (a.level === 1 && b.level === 1) return true;
-  return [...a.words].filter((word) => b.words.has(word)).length * 4 > a.words.size + b.words.size;
+  return isMostly(a.words, b.words);
 };
+
+/** How many of the parts from `start` on are pieces of `whole`, which was split into them or joined from them: none, or two or more.
+ * @param {Placed} whole @param {Placed[]} parts @param {number} start @param {(at: number) => boolean} isOpen */
+function piecesOf(whole, parts, start, isOpen) {
+  const left = new Set(whole.words);
+  const found = new Set();
+  let end = start;
+  for (; end < parts.length && isOpen(end) && !isBlock(parts[end]) && !isLead(parts[end]); end++) {
+    const words = [...parts[end].words];
+    if (words.filter((word) => left.has(word)).length * 2 <= words.length) break;
+    words.forEach((word) => (left.delete(word), found.add(word)));
+  }
+  return !isBlock(whole) && !isLead(whole) && end - start > 1 && isMostly(found, whole.words) ? end - start : 0;
+}
 
 /** Where each part of `from` stands in `to`, in order, or -1.
  * @param {Placed[]} from @param {Placed[]} to @param {(a: Placed, b: Placed) => boolean} fits @returns {number[]} */
@@ -33,21 +51,28 @@ function placesIn(from, to, fits) {
   });
 }
 
-/** As many texts as before are the same ones, changed. A block is never paired with another part. */
+/** As many texts as before are the same ones, changed. A block, and what leads a section, is never paired with another kind of part. */
 const inTurn = (/** @type {Part[]} */ was, /** @type {Part[]} */ now) => {
   const texts = was.filter((part) => !isBlock(part));
   const places = now.map((_, i) => i).filter((i) => !isBlock(now[i]));
-  return was.map((part) => (isBlock(part) || texts.length !== places.length ? -1 : places[texts.indexOf(part)]));
+  return was.map((part) => {
+    const place = texts.length === places.length ? places[texts.indexOf(part)] : undefined;
+    return place !== undefined && isLead(part) === isLead(now[place]) ? place : -1;
+  });
 };
 
-/** What became of each part of `from` in `to`: the part as it is now, or null when it is gone, and where the parts that moved and the new
- * ones stand: before each part and at the end.
- * @param {Placed[]} from @param {Placed[]} to */
+/**
+ * What became of each part of `from` in `to`: the parts it is `now`, and what was added to lead it, like a section's marker. A `joined`
+ * part is in the part before it. The parts that moved and the new ones are `added` before each part and at the end.
+ * @param {Placed[]} from @param {Placed[]} to
+ */
 function changesIn(from, to) {
   const places = /** @type {number[]} */ (Array(from.length).fill(-1));
+  const lengths = Array(from.length).fill(1);
   const moved = new Set();
-  const isFree = (place) => !places.includes(place);
-  const pairBetween = (/** @type {(was: Placed[], now: Placed[]) => number[]} */ pair) => {
+  const joined = new Set();
+  const isFree = (place) => !places.some((first, at) => first >= 0 && place >= first && place < first + lengths[at]);
+  const pairBetween = (/** @type {(was: number[], now: number[]) => void} */ pair) => {
     let was = [];
     let next = 0;
     for (let at = 0; at <= from.length; at++) {
@@ -57,33 +82,62 @@ function changesIn(from, to) {
         continue;
       }
       const end = places[at] ?? to.length;
-      const now = to.map((_, place) => place).filter((place) => place >= next && place < end && isFree(place));
-      const found = pair(
-        was.map((each) => from[each]),
-        now.map((each) => to[each]),
+      pair(
+        was,
+        to.map((_, place) => place).filter((place) => place >= next && place < end && isFree(place)),
       );
-      was.forEach((each, i) => (places[each] = now[found[i]] ?? -1));
       was = [];
       next = end + 1;
     }
   };
+  const pairWith = (/** @type {(was: Placed[], now: Placed[]) => number[]} */ find) =>
+    pairBetween((was, now) =>
+      find(
+        was.map((at) => from[at]),
+        now.map((place) => to[place]),
+      ).forEach((found, i) => (places[was[i]] = now[found] ?? -1)),
+    );
+  const pairPieces = () =>
+    pairBetween((was, now) => {
+      let next = 0;
+      for (const at of was)
+        for (let i = next; i < now.length && places[at] === -1; i++) {
+          const split = piecesOf(from[at], to, now[i], isFree);
+          const parts = split ? 1 : piecesOf(to[now[i]], from, at, (each) => places[each] === -1);
+          if (!parts) continue;
+          places.fill(now[i], at, at + parts);
+          lengths[at] = split || 1;
+          for (let each = at + 1; each < at + parts; each++) joined.add(each);
+          next = i + lengths[at];
+        }
+    });
   for (const fits of [isSame, isLike]) {
-    pairBetween((was, now) => placesIn(was, now, fits));
+    if (fits === isLike) pairPieces();
+    pairWith((was, now) => placesIn(was, now, fits));
     from.forEach((part, at) => {
       if (places[at] >= 0) return;
       places[at] = to.findIndex((each, place) => isFree(place) && fits(part, each));
       if (places[at] >= 0) moved.add(at);
     });
   }
-  pairBetween(inTurn);
+  pairWith(inTurn);
   const added = Array.from({ length: from.length + 1 }, () => /** @type {{ part: Placed, at: number }[]} */ ([]));
+  const leads = from.map(() => /** @type {Placed[]} */ ([]));
   let before = 0;
   to.forEach((part, place) => {
-    const at = places.indexOf(place);
-    if (at < 0 || moved.has(at)) added[before].push({ part, at });
-    else before = at + 1;
+    const at = places.lastIndexOf(place);
+    if (at >= 0 && !moved.has(at)) before = at + 1;
+    else if (at >= 0) added[before].push({ part, at });
+    else if (isFree(place)) {
+      let next = place;
+      while (next < to.length && isFree(next) && isLead(to[next])) next++;
+      const led = next > place ? places.indexOf(next) : -1;
+      if (led >= 0) leads[led].push(part);
+      else added[before].push({ part, at });
+    }
   });
-  return { now: places.map((place) => to[place] ?? null), moved, added };
+  const now = places.map((place, at) => (place < 0 || joined.has(at) ? [] : to.slice(place, place + lengths[at])));
+  return { now, moved, joined, added, leads };
 }
 
 /** What stands before the first new section, and the rest. */
@@ -114,12 +168,15 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   let title;
   const kept = [];
   for (let at = 0; at < was.length; at++) {
-    const versions = [was[at], own.now[at], other.now[at]].map((part) => (part ? [part] : []));
+    let end = at + 1;
+    while (own.joined.has(end) || other.joined.has(end)) end++;
+    const versions = [was, own.now, other.now].map((parts) => parts.slice(at, end).flat());
     const sources = versions.map(sourcesOf);
     const side = await sideOf('text', ...sources);
     if (!side) return null;
-    if (!changedBy(...sources) && was[at].level === 1) title = side;
-    kept.push(versions[side === 'mine' ? 1 : 2]);
+    if (!changedBy(...sources) && versions[0].some(({ level }) => level === 1)) title = side;
+    kept[at] = versions[side === 'mine' ? 1 : 2];
+    while (at + 1 < end) kept[++at] = [];
   }
   let text = '';
   let last;
@@ -128,7 +185,12 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
     text += `${!last ? '' : part.after === last.was ? part.gap : '\n\n'}${source}`;
     last = { was: part.source, source, isList: part.isList };
   };
-  const addAll = (placed) => placed.forEach(({ part, at }) => (at < 0 ? [part] : kept[at]).forEach(add));
+  const addKept = (at) => {
+    const theirLeads = other.leads[at];
+    const ownLeads = own.leads[at].filter((part) => !theirLeads.some((each) => isSame(each, part)));
+    [...theirLeads, ...ownLeads, ...kept[at]].forEach(add);
+  };
+  const addAll = (placed) => placed.forEach(({ part, at }) => (at < 0 ? add(part) : addKept(at)));
   for (let at = 0; at <= was.length; at++) {
     const theirOwn = [...other.added[at]];
     const mineOnly = own.added[at].filter((each) => {
@@ -138,7 +200,7 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
     });
     const sides = [other.added[at], mineOnly].map(cutAtSection);
     for (const half of [0, 1]) sides.forEach((halves) => addAll(halves[half]));
-    if (at < was.length && !own.moved.has(at) && !other.moved.has(at)) kept[at].forEach(add);
+    if (at < was.length && !own.moved.has(at) && !other.moved.has(at)) addKept(at);
   }
   const end = theirs.text ?? '';
   const merged = { ...theirs, text: text && text + end.slice(end.trimEnd().length) };

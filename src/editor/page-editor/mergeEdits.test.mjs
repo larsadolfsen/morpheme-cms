@@ -8,6 +8,7 @@ const partsOf = (text) =>
     source,
     level: source.startsWith('# ') ? 1 : source.startsWith('## ') ? 2 : 0,
     isList: source.startsWith('- '),
+    marker: source.startsWith('<!--'),
   }));
 
 async function merge(before, mine, theirs, ...answers) {
@@ -44,6 +45,9 @@ test('what two people changed in different parts is kept, with each block either
     ['a\n\nb\n\nc', 'c\n\nb\n\na', 'A\n\nb\n\nc', 'c\n\nb\n\nA'],
     ['hello\n\nb\n\nc', 'hello\n\nb\n\nc\n\nb', 'b\n\nhello\n\nb\n\nc', 'b\n\nhello\n\nb\n\nc\n\nb'],
     ['## One\n\na', '## One\n\na\n\nmine', '## One\n\na\n\n## New\n\nx', '## One\n\na\n\nmine\n\n## New\n\nx'],
+    ['a\n\n## B\n\nb', 'a\n\n## New\n\nx\n\n## B\n\nb', 'a\n\n<!-- s -->\n\n## B\n\nb', 'a\n\n## New\n\nx\n\n<!-- s -->\n\n## B\n\nb'],
+    ['a\n\n## B', '<!-- s -->\n\n## B', '## B\n\na', '<!-- s -->\n\n## B'],
+    ['a b c d e f\n\ng', 'a b c d\n\ne f\n\ng', 'a b c d e f\n\nG', 'a b c d\n\ne f\n\nG'],
   ])
     assert.deepEqual(await mergeText(before, mine, theirs), { text: merged, asked: [] });
 });
@@ -59,6 +63,16 @@ test('a part both changed is asked about, and a no to the question merges nothin
     text: 'q two again\n\nnew',
     asked: [[['q two more'], ['q two again']]],
   });
+});
+
+test('a paragraph one of them split or joined is asked about whole, so no piece of it comes twice', async () => {
+  const split = ['a b c d e f', 'a b c d\n\ne f', 'a b c d e g'];
+  const asked = [[['a b c d', 'e f'], ['a b c d e g']]];
+  assert.deepEqual(await mergeText(...split, 'theirs'), { text: 'a b c d e g', asked });
+  assert.deepEqual(await mergeText(...split, 'mine'), { text: 'a b c d\n\ne f', asked });
+  const joined = ['a b c d\n\ne f\n\nz', 'a b c d e f\n\nz', 'a b c d\n\n::block{#b1}\n\ne g\n\nz'];
+  assert.equal((await mergeText(...joined, 'theirs')).text, 'a b c d\n\ne g\n\n::block{#b1}\n\nz');
+  assert.equal((await mergeText(...joined, 'mine')).text, 'a b c d e f\n\n::block{#b1}\n\nz');
 });
 
 test('a block either of them added stays, whoever wins the text beside it', async () => {
