@@ -9,6 +9,7 @@
           "@id": "lphrz"
         }
       ],
+      "containerColor": "primary",
       "description": "Black Friday: 10% off your first order until Sunday.",
       "potentialAction": [
         {

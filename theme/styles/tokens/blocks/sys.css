@@ -449,7 +449,7 @@
 }
 /* A filled card on a container color: the matching pair (lib/color-pairs.mjs), its container and its roles. The page's own roles are read from --mo-comp-block-page-*, so a section's swap does not change them. The card is one of the parts whose tokens are declared again from the roles (the selector heads of the token files); these rules are not in a layer and are more specific than those heads, so the card's pair wins. */
 :is(
-  .mo-app-bar[data-container-color='primary'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='primary'],
   .mo-block-cards.mo-is-colored.mo-block-cards__primary .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__primary .mo-block-carousel__card
 ) {
@@ -466,7 +466,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='secondary'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='secondary'],
   .mo-block-cards.mo-is-colored.mo-block-cards__secondary .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary .mo-block-carousel__card
 ) {
@@ -483,7 +483,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-secondary);
 }
 :is(
-  .mo-app-bar[data-container-color='tertiary'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='tertiary'],
   .mo-block-cards.mo-is-colored.mo-block-cards__tertiary .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary .mo-block-carousel__card
 ) {
@@ -500,7 +500,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-tertiary);
 }
 :is(
-  .mo-app-bar[data-container-color='error'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='error'],
   .mo-block-cards.mo-is-colored.mo-block-cards__error .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__error .mo-block-carousel__card
 ) {
@@ -517,7 +517,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-error);
 }
 :is(
-  .mo-app-bar[data-container-color='primary-container'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='primary-container'],
   .mo-block-cards.mo-is-colored.mo-block-cards__primary-container .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-container .mo-block-carousel__card
 ) {
@@ -534,7 +534,8 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-primary-container);
 }
 :is(
-  .mo-app-bar[data-container-color='secondary-container'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='secondary-container'],
+  .mo-banner:not([data-container-color]),
   .mo-block-cards.mo-is-colored.mo-block-cards__secondary-container .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-container .mo-block-carousel__card
 ) {
@@ -551,7 +552,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-secondary-container);
 }
 :is(
-  .mo-app-bar[data-container-color='tertiary-container'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='tertiary-container'],
   .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-container .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-container .mo-block-carousel__card
 ) {
@@ -568,7 +569,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-container);
 }
 :is(
-  .mo-app-bar[data-container-color='error-container'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='error-container'],
   .mo-block-cards.mo-is-colored.mo-block-cards__error-container .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__error-container .mo-block-carousel__card
 ) {
@@ -585,7 +586,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-error-container);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-dim'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-dim'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-dim .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-dim .mo-block-carousel__card
 ) {
@@ -602,7 +603,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface .mo-block-carousel__card
 ) {
@@ -618,7 +619,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-bright'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-bright'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-bright .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-bright .mo-block-carousel__card
 ) {
@@ -635,7 +636,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-container-lowest'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-container-lowest'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-lowest .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-lowest .mo-block-carousel__card
 ) {
@@ -652,7 +653,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-container-low'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-container-low'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-low .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-low .mo-block-carousel__card
 ) {
@@ -669,7 +670,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-container'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-container'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-container .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container .mo-block-carousel__card
 ) {
@@ -686,7 +687,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-container-high'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-container-high'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-high .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-high .mo-block-carousel__card
 ) {
@@ -703,7 +704,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='surface-container-highest'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='surface-container-highest'],
   .mo-block-cards.mo-is-colored.mo-block-cards__surface-container-highest .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__surface-container-highest .mo-block-carousel__card
 ) {
@@ -720,7 +721,7 @@
   --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
 }
 :is(
-  .mo-app-bar[data-container-color='inverse-surface'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='inverse-surface'],
   .mo-block-cards.mo-is-colored.mo-block-cards__inverse-surface .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__inverse-surface .mo-block-carousel__card
 ) {
@@ -737,7 +738,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-inverse-surface);
 }
 :is(
-  .mo-app-bar[data-container-color='primary-fixed'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='primary-fixed'],
   .mo-block-cards.mo-is-colored.mo-block-cards__primary-fixed .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-fixed .mo-block-carousel__card
 ) {
@@ -754,7 +755,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed);
 }
 :is(
-  .mo-app-bar[data-container-color='primary-fixed-dim'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='primary-fixed-dim'],
   .mo-block-cards.mo-is-colored.mo-block-cards__primary-fixed-dim .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__primary-fixed-dim .mo-block-carousel__card
 ) {
@@ -771,7 +772,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-primary-fixed-dim);
 }
 :is(
-  .mo-app-bar[data-container-color='secondary-fixed'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='secondary-fixed'],
   .mo-block-cards.mo-is-colored.mo-block-cards__secondary-fixed .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-fixed .mo-block-carousel__card
 ) {
@@ -788,7 +789,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed);
 }
 :is(
-  .mo-app-bar[data-container-color='secondary-fixed-dim'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='secondary-fixed-dim'],
   .mo-block-cards.mo-is-colored.mo-block-cards__secondary-fixed-dim .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__secondary-fixed-dim .mo-block-carousel__card
 ) {
@@ -805,7 +806,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-secondary-fixed-dim);
 }
 :is(
-  .mo-app-bar[data-container-color='tertiary-fixed'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='tertiary-fixed'],
   .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-fixed .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-fixed .mo-block-carousel__card
 ) {
@@ -822,7 +823,7 @@
   --mo-sys-color-on-primary: var(--mo-sys-color-tertiary-fixed);
 }
 :is(
-  .mo-app-bar[data-container-color='tertiary-fixed-dim'],
+  :is(.mo-app-bar, .mo-banner)[data-container-color='tertiary-fixed-dim'],
   .mo-block-cards.mo-is-colored.mo-block-cards__tertiary-fixed-dim .mo-block-cards__card,
   .mo-block-carousel.mo-is-colored.mo-block-carousel__tertiary-fixed-dim .mo-block-carousel__card
 ) {
