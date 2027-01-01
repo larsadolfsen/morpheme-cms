@@ -1115,6 +1115,21 @@ describe('/api/content', () => {
     assert.match(files.store.get('src/drafts/blog/last.md'), /^imageAlt: Theirs$/m);
   });
 
+  test('on GitHub, a post keeps its own alt text when an app saves only its name after another post with its image was saved', async () => {
+    const post = (id) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n`;
+    const files = repository({ 'src/content/blog/first.md': post('first'), 'src/content/blog/last.md': post('last') });
+    const provider = githubProvider(files);
+    const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+    const { value: first } = await gateway.get(writer, { id: 'first' });
+    const list = pageList(gateway, { writer });
+    const { page } = await list.open({ url: '/last/' });
+    await list.save({ page: { ...page, image: { ...page.image, description: 'Theirs', decorative: false } }, openedAt: page.dateModified });
+    const app = { kind: 'app', id: 'p', permissions: [{ contract: 'storage', type: 'BlogPosting', operations: ['get', 'list', 'save'] }] };
+    const { ok } = await gateway.save(app, [{ document: { ...first, name: 'New' }, openedAt: first.dateModified }]);
+    assert.equal(ok, true);
+    assert.match(files.store.get('src/drafts/blog/first.md'), /^imageAlt: Mine$/m);
+  });
+
   test('on GitHub, an undo after a save brings back a post’s image and its alt text', async () => {
     const source = '---\nid: first\ntitle: First\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n';
     const alt = { description: 'Mine', decorative: false };
