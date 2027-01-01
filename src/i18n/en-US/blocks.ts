@@ -17,7 +17,7 @@ export const blocks = {
     hint: 'Select or upload an image.',
     src: 'Image',
     alt: 'Alt text',
-    altHint: 'Describe the image in a few words, for people who can’t see it.',
+    altHint: 'Describe the image in a few words, for people who are blind or have low vision.',
     decorative: 'Decorative image',
     decorativeHint: 'Screen readers skip the image.',
     decorativeToggle: ['On', 'Off'] as [string, string],
