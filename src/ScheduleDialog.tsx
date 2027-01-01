@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from '@theme/ui/Button';
+import ButtonGroup from '@theme/ui/ButtonGroup';
 import { choose } from './ask';
 import PagePicker, { type Group } from './editor/blocks/fields/PagePicker';
 import { DateTimeField } from './editor/components/DateTimeField';
@@ -10,7 +11,7 @@ import { PAGES, POSTS } from '../lib/storage/pagePaths.mjs';
 import { published } from '../lib/versions.mjs';
 import { t } from './i18n';
 import { draftOf, timesFrom, type ChangedTimes, type Draft, type Times } from './scheduleTimes.mjs';
-import { SiteDialog, siteDialogModalClass, SiteRadioButton, SiteRadioGroup } from './themeUi';
+import { SiteDialog, siteDialogModalClass } from './themeUi';
 import { timeZone } from './when';
 
 /** The live pages and posts of the database that `path` can send its visitors to. */
@@ -69,7 +70,7 @@ export function ScheduleDialog({
   const [before] = useState(() => draftOf(times, timeZone));
   const [draft, setDraft] = useState(typed ?? before);
   const [way, setWay] = useState<PublishWay>((!times.publishTime && ways?.[0]) || 'schedule');
-  const wayLabels = { publish: v.publishNow, schedule: v.schedule, unpublish: v.unpublish };
+  const wayText = { publish: v.publishText, schedule: text, unpublish: unpublishText };
   const [problems, setProblems] = useState<{ publish?: string; unpublish?: string }>({});
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal();
@@ -109,12 +110,20 @@ export function ScheduleDialog({
     <SheetBody inPane>
       {ways && (
         <>
-          <SiteRadioGroup label={v.publishWay}>
+          <ButtonGroup
+            kind="connected"
+            label={v.publishWay}
+            selection="required"
+            value={[way]}
+            onChange={([next]) => setWay(next as PublishWay)}
+          >
             {ways.map((each) => (
-              <SiteRadioButton key={each} name={`${id}-way`} label={wayLabels[each]} checked={each === way} onChange={() => setWay(each)} />
+              <Button key={each} kind="filled" value={each}>
+                {v[each]}
+              </Button>
             ))}
-          </SiteRadioGroup>
-          {way !== 'publish' && <p>{way === 'schedule' ? text : unpublishText}</p>}
+          </ButtonGroup>
+          <p>{wayText[way]}</p>
         </>
       )}
       {way === 'schedule' && (
@@ -170,6 +179,7 @@ export function ScheduleDialog({
         headlineId={`${id}-headline`}
         supportingText={!ways && <p>{text}</p>}
         closeLabel={t.common.cancel}
+        actionBar={!!ways}
         dismiss={
           <Button kind="text" data-dialog-close>
             {t.common.cancel}

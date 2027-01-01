@@ -72,8 +72,8 @@ export const forms = {
   writeAddress: 'Write the URL with letters or digits.',
   versions: {
     publish: 'Publish',
-    publishNow: 'Publish now',
-    publishWay: 'What do you want to do?',
+    publishText: 'Your latest changes go on the website now.',
+    publishWay: 'Ways to publish',
     switchLabel: 'Version to edit',
     noticeLiveTitle: 'You are editing the published version',
     noticeLive: 'What you save here goes on the website at once. A draft is waiting and stays as it is.',

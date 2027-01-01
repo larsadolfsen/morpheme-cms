@@ -265,7 +265,7 @@
     :where(dialog.mo-is-modal) :where(.mo-dialog).mo-is-full-screen {
       max-height: calc(100dvh - 3rem);
     }
-    .mo-dialog.mo-is-full-screen .mo-dialog__header {
+    .mo-dialog.mo-is-full-screen :is(.mo-dialog__header, .mo-dialog__action-bar) {
       display: contents;
     }
     .mo-dialog.mo-is-full-screen .mo-dialog__close {
@@ -366,6 +366,23 @@
       padding: 1.5rem; /* "Top/left/right padding 24dp" (specs) */
       overflow-y: auto;
       scroll-timeline: --mo-dialog-scroll block;
+    }
+    .mo-dialog.mo-is-full-screen .mo-dialog__action-bar {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      box-sizing: content-box;
+      min-height: var(--mo-comp-full-screen-dialog-action-bar-container-height);
+      padding-inline: 0.75rem;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--mo-comp-full-screen-dialog-action-bar-container-color);
+      box-shadow: var(--mo-comp-full-screen-dialog-action-bar-container-elevation);
+    }
+    .mo-dialog.mo-is-full-screen .mo-dialog__action-bar > * {
+      display: block;
+      margin: 0;
     }
     /* On scroll the header is in a surface container at the second elevation (the tokens' on-scroll values). */
     @supports (animation-timeline: scroll()) {

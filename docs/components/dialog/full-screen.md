@@ -26,6 +26,17 @@ The HTML of a full-screen dialog:
 </dialog>
 ```
 
+## Buttons at the bottom
+
+A dialog can have its buttons in an action bar at the bottom, within reach of the thumb. They go in `mo-dialog__action-bar`, after the content, and the header keeps the close button and the headline:
+
+```html
+<div class="mo-dialog__action-bar">
+  <button type="button" class="mo-button mo-button--text">Cancel</button>
+  <button type="button" class="mo-button mo-button--text">Publish</button>
+</div>
+```
+
 ## Tokens
 
 To change the full-screen dialog in your theme, set these tokens in its `styles/global.css`. The values shown are Material 3's, which the base theme uses, from the token set `md.comp.full-screen-dialog`.
