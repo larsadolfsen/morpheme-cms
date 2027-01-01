@@ -262,7 +262,7 @@ const SURFACE_ROLES = [
   ['Card, filled', '.mo-filled-card', 'surface-container-highest', 'developer/parts/ui'],
   ['Card, elevated', '.mo-elevated-card', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', 'developer/parts/ui'],
-  ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
+  ['Theme list row', '.mo-editor-themes li, main li', 'surface-container', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
   ['Top app bar, scrolled', '.mo-app-bar[data-stuck]:not([data-container-color])', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
