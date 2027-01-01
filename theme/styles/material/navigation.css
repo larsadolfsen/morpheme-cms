@@ -20,8 +20,14 @@
     margin: 0.25rem 0 0.75rem 0.5rem;
     align-self: flex-start;
   }
-  /* The action bar's buttons are the common buttons, round and as everywhere else (only pressed a little squarer), the filled one to
+  /* Below the expanded width, a page with an action bar at the bottom of the screen (site-action.css) doesn't show its own FAB, only an action button, which stands over the bar.
+   The bar's buttons are the common buttons, round and as everywhere else (only pressed a little squarer), the filled one to
    the right, after the outlined one or the text. */
+  @media (width < 52.5rem) {
+    body:has(.mo-action-bar) [data-fab]:not([data-place]) {
+      display: none;
+    }
+  }
   .mo-action-bar__row > :where(.mo-button).mo-is-filled {
     order: 2;
   }

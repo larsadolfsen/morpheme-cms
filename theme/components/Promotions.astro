@@ -16,8 +16,10 @@ const inOrder = [
   [...promotions.filter(({ place }) => place !== 'top' && place !== 'corner'), ...promotions.filter(({ place }) => place === 'corner')],
   [],
 ];
+const backToTop = promotions.some(({ promotion }) => promotion.potentialAction?.some(({ target }) => target === '#top'));
 ---
 
+{backToTop && <span id="top"></span>}
 {html.map((part, i) => (
   <>
     <Fragment set:html={part} />

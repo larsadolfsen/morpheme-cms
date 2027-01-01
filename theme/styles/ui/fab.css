@@ -262,6 +262,14 @@
     max-width: 20rem;
     padding-inline-start: var(--mo-comp-fab-large-gap, 1rem);
   }
+  /* An action button never collapses, so its label is as wide as its text. "Avoid wrapping or truncating text" (M3, Extended FAB): only a label wider than the window is cut, with an ellipsis. */
+  [data-place] > .mo-extended-fab {
+    max-width: 100%;
+  }
+  [data-place] > .mo-extended-fab > .mo-extended-fab__label {
+    max-width: none;
+    text-overflow: ellipsis;
+  }
   .mo-extended-fab[data-collapsed] > .mo-extended-fab__label {
     max-width: 0;
     padding-inline-start: 0;

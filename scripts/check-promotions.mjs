@@ -136,6 +136,8 @@ async function checkActionButton(page, label) {
   await page
     .waitForFunction(() => scrollY === 0 && document.activeElement === document.body, null, { timeout: 5000 })
     .catch(() => problems.push(`${label}: the page or its focus is not at the top`));
+  await page.setViewportSize({ width: page.viewportSize().width, height: 12000 });
+  await seen(TO_TOP.id, false, 'on a page with nothing to scroll');
 }
 
 async function checkScope(page, label, { id, app }) {
