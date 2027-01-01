@@ -1,6 +1,6 @@
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
-import { MIN_LIST, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
+import { MIN_LIST, equalPanes, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
@@ -274,12 +274,12 @@ async function checkFilesPane(width) {
   await page.waitForTimeout(600);
   const before = await panesOf(page);
   if (single !== !before.pane) problems.push(`${label}: before a file is chosen, ${before.pane ? 2 : 1} panes show`);
-  if (!single && !/^Choose a file/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
+  if (!single && !/Choose a file/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await page.locator('main [data-media-tile]').first().click();
   await page.waitForTimeout(900);
   const got = await page.evaluate(() => ({
     hash: location.hash,
-    pane: !!document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + aside.mo-sheet__container.mo-is-side'),
+    pane: !!document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + section'),
     dialogs: document.querySelectorAll('dialog[open]').length,
     tiles: [...document.querySelectorAll('main [data-media-tile]')].filter((t) => t.getBoundingClientRect().width > 0).length,
   }));
@@ -288,22 +288,23 @@ async function checkFilesPane(width) {
       problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify(got)})`);
   } else {
     if (got.hash !== '#files') problems.push(`${label}: the address changed to ${got.hash} (the details are beside the grid)`);
-    if (!got.pane) problems.push(`${label}: the file's details are not the side sheet beside the grid`);
+    if (!got.pane) problems.push(`${label}: the file's details are not beside the grid`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over Files`);
     if (!got.tiles) problems.push(`${label}: the grid is not in view beside the details`);
     const both = await panesOf(page);
     if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} tiles are marked as the chosen file`);
     const overlap = await page.evaluate(() => {
       const fab = document.querySelector('.mo-editor-fab');
-      const sheet = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
-      if (!fab || !sheet) return 'missing';
+      const pane = document.querySelector('.mo-editor-split > section');
+      if (!fab || !pane) return 'missing';
       const f = fab.getBoundingClientRect();
-      const r = sheet.getBoundingClientRect();
+      const r = pane.getBoundingClientRect();
       const hit = f.left < r.right && f.right > r.left && f.top < r.bottom && f.bottom > r.top;
-      return hit ? `fab ${Math.round(f.left)}-${Math.round(f.right)}, sheet ${Math.round(r.left)}-${Math.round(r.right)}` : '';
+      return hit ? `button ${Math.round(f.left)}-${Math.round(f.right)}, details ${Math.round(r.left)}-${Math.round(r.right)}` : '';
     });
-    if (overlap === 'missing') problems.push(`${label}: no create button or no details sheet to compare`);
+    if (overlap === 'missing') problems.push(`${label}: no create button or no details to compare`);
     else if (overlap) problems.push(`${label}: the create button is on the details (${overlap})`);
     await menuOverPanes(page, label);
     const alt = page.getByRole('textbox', { name: /^Alt text/ });
@@ -318,10 +319,10 @@ async function checkFilesPane(width) {
     await page.waitForTimeout(500);
     if (!/typed /.test(await alt.inputValue())) problems.push(`${label}: a wider window drops the alt text being typed`);
     if ((await panesOf(page)).marked !== 1) problems.push(`${label}: a wider window again does not show both the list and the chosen file`);
-    await page.locator('[data-side-sheet-close]:visible').click();
+    await page.locator('.mo-editor-split > section').getByRole('button', { name: 'Close' }).click();
     await page.waitForTimeout(300);
     const closed = await panesOf(page);
-    if (!closed.pane || closed.marked || !/^Choose a file/.test(closed.text))
+    if (!closed.pane || closed.marked || !/Choose a file/.test(closed.text))
       problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
     await page.setViewportSize({ width: 700, height: 900 });
     await page.waitForTimeout(500);

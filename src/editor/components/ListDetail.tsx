@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type SyntheticEvent } from 'react';
-import { SiteSideSheet } from '../../themeUi';
+import IconButton from '@theme/ui/IconButton';
 import { SupportingText } from '../../ui';
 import { t } from '../../i18n';
 import { holdPanelOpen } from '../shell/sidePanel';
@@ -30,10 +30,9 @@ export function ListDetail({
   children?: ReactNode;
 }) {
   const id = useId();
-  const split = useRef<HTMLDivElement>(null);
+  const pane = useRef<HTMLElement>(null);
   const lastInList = useRef<HTMLElement>(null);
   const chosen = headline !== undefined;
-  const paneOf = () => split.current?.querySelector<HTMLElement>(':scope > aside');
   const remember = (e: SyntheticEvent<HTMLElement>) => {
     lastInList.current = (e.target as HTMLElement).closest<HTMLElement>('button, a, input');
   };
@@ -45,29 +44,35 @@ export function ListDetail({
   const closeOnEscape = (e: KeyboardEvent<HTMLElement>) => {
     const target = e.target as Element;
     if (e.key !== 'Escape' || e.defaultPrevented || !twoPanes || !chosen) return;
-    if (!paneOf()?.contains(target) || target.closest('dialog')) return;
+    if (!pane.current?.contains(target) || target.closest('dialog')) return;
     e.preventDefault();
     close();
   };
-  useEffect(() => paneOf()?.setAttribute('tabindex', '-1'), [twoPanes, page]);
   useEffect(() => {
-    if (chosen && twoPanes) paneOf()?.focus({ preventScroll: true });
+    if (chosen && twoPanes) pane.current?.focus({ preventScroll: true });
   }, [chosen]);
   return (
-    <div ref={split} className="mo-editor-split" data-page={page || undefined} onKeyDown={closeOnEscape}>
+    <div className="mo-editor-split" onKeyDown={closeOnEscape}>
       <div hidden={page} className="mo-fill" onFocus={remember} onClickCapture={remember}>
         {list}
       </div>
       {(twoPanes || page) && (
-        <SiteSideSheet
-          headline={headline ?? t.common.details}
-          headlineId={`${id}-headline`}
-          closeLabel={chosen ? t.common.close : undefined}
-          onClose={close}
-          className="mo-editor-selection-pane"
+        <section
+          ref={pane}
+          tabIndex={-1}
+          aria-labelledby={page ? undefined : id}
+          className={page ? undefined : 'mo-fill mo-stack mo-editor-selection-pane'}
         >
+          {!page && (
+            <div className="mo-row">
+              <h2 id={id} className="mo-fill mo-typescale-title-large">
+                {headline ?? t.common.details}
+              </h2>
+              {chosen && <IconButton icon="close" label={t.common.close} onClick={close} />}
+            </div>
+          )}
           <SheetBody inPane>{chosen ? children : <SupportingText medium>{empty}</SupportingText>}</SheetBody>
-        </SiteSideSheet>
+        </section>
       )}
     </div>
   );

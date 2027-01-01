@@ -6,6 +6,7 @@ import {
   animationsSettled,
   barTools,
   cancelOf,
+  equalPanes,
   panesOf,
   menuOverPanes,
   pressInsert,
@@ -1300,33 +1301,34 @@ async function checkBlockSettingsPane(width) {
   await row.waitFor({ timeout: 10_000 });
   const before = await panesOf(page);
   if (single !== !before.pane) problems.push(`${label}: before a block is chosen, ${before.pane ? 2 : 1} panes show`);
-  if (!single && !/^Choose a block/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
+  if (!single && !/Choose a block/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await row.click();
   await page.waitForTimeout(500);
   const got = await page.evaluate(() => {
-    const aside = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
-    const box = aside?.getBoundingClientRect();
+    const pane = document.querySelector('.mo-editor-split > section');
+    const box = pane?.getBoundingClientRect();
     const first = [...document.querySelectorAll('main button, main [role=button]')]
       .find((b) => /^Buttons/.test(b.textContent.trim()))
       ?.getBoundingClientRect();
     return {
-      aside: !!aside,
+      pane: !!pane,
       dialogs: document.querySelectorAll('dialog[open]').length,
-      close: !!aside?.querySelector('[data-side-sheet-close]'),
+      close: !!pane?.querySelector('button[aria-label="Close"]'),
       clear: !!box && !!first && first.right <= box.left + 1,
     };
   });
   if (single) {
-    if (got.aside || got.dialogs !== 1) problems.push(`${label}: in a single pane the details are not a sheet over the list`);
+    if (got.pane || got.dialogs !== 1) problems.push(`${label}: in a single pane the details are not a sheet over the list`);
   } else {
-    if (!got.aside) problems.push(`${label}: the block's details are not a standard side sheet (pane)`);
+    if (!got.pane) problems.push(`${label}: the block's details are not beside the list`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over the page while the details are in the pane`);
     if (!got.close) problems.push(`${label}: the pane has no close button`);
     if (!got.clear) problems.push(`${label}: the list is covered by the pane`);
     const both = await panesOf(page);
     if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} rows are marked as the chosen block`);
-    if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > aside'))))
+    if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > section'))))
       problems.push(`${label}: choosing a block does not move the focus to its details`);
     await menuOverPanes(page, label);
     await page.setViewportSize({ width: 700, height: 900 });
@@ -1337,11 +1339,11 @@ async function checkBlockSettingsPane(width) {
       .catch(() => problems.push(`${label}: a narrower window does not keep the chosen block's details`));
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
-    await page.locator('.mo-editor-split > aside').focus();
+    await page.locator('.mo-editor-split > section').focus();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     const closed = await panesOf(page);
-    if (!closed.pane || closed.marked || !/^Choose a block/.test(closed.text))
+    if (!closed.pane || closed.marked || !/Choose a block/.test(closed.text))
       problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
     if (!(await row.evaluate((e) => e === document.activeElement)))
       problems.push(`${label}: after the details closed, the focus did not go back to the row`);
