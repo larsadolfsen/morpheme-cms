@@ -23,7 +23,7 @@ const GROUPS = ['none', 'strong', 'soft', 'neutral', 'fixed'] as const;
 const LAYOUT = {
   '--mo-comp-stack-gap': 'var(--mo-ref-space-100)',
   '--mo-comp-grid-gap': 'var(--mo-ref-space-100)',
-  '--mo-comp-grid-columns': 3,
+  '--mo-comp-grid-columns': 2,
 } as CSSProperties;
 
 export function ThemeColors({ value, options, defaultColor, onChange }: ThemeColorChoice) {
@@ -46,7 +46,9 @@ export function ThemeColors({ value, options, defaultColor, onChange }: ThemeCol
               }}
               onClick={() => onChange(o.value)}
             >
-              <div className="mo-typescale-label-medium">{o.label}</div>
+              <div className="mo-typescale-label-medium" style={{ paddingInlineEnd: 'var(--mo-ref-space-200)' }}>
+                {o.label}
+              </div>
             </Card>
           ))}
         </div>
