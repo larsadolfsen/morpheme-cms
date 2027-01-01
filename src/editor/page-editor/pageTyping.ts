@@ -271,7 +271,7 @@ export async function startTyping(
   style.textContent = FRAME_STYLE;
   doc.head.append(style);
   const mounts = regions.map(({ mark }) => (mark === 'lead' ? (placeOf(mark)!.firstElementChild as HTMLElement) : placeOf(mark)!));
-  const picks = (['image', 'date'] as const).filter(placeOf);
+  const picks = page['@type'] === 'BlogPosting' ? (['image', 'date'] as const).filter(placeOf) : [];
   leaveOnly(doc.body, [...mounts, ...picks.map((mark) => placeOf(mark)!)]);
   const plain = () => ({ dom: doc.createElement('span') });
   regions.forEach((region, at) => {

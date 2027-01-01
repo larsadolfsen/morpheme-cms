@@ -1051,6 +1051,14 @@ describe('/api/content', () => {
       assert.equal((await change(use({ description: '' })))[2], undefined);
       assert.equal((await change(use({ decorative: true })))[3], true);
       assert.ok(!(await change(use({ decorative: false })))[3]);
+      const fresh = { contentUrl: '/images/new.png', description: 'New here', decorative: false };
+      assert.deepEqual((await change(() => ({ image: fresh }))).slice(1), ['/images/new.png', 'New here', undefined]);
+      assert.deepEqual((await change(() => ({ image: { contentUrl: '/images/library.png' } }))).slice(1), [
+        '/images/library.png',
+        undefined,
+        undefined,
+      ]);
+      assert.ok(!files.store.get('src/content/blog/news.md')?.includes('imageAlt'));
       if (where.database) {
         const [, address, alt] = await change(() => ({ image: { contentUrl: LIBRARY.contentUrl } }));
         assert.deepEqual([address, alt], [LIBRARY.contentUrl, 'A row']);

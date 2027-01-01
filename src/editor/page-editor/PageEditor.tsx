@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
@@ -90,12 +90,14 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
   const { image, imageAlt, imageDecorative } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
   const h1 = pageH1(body);
+  const post = page['@type'] === 'BlogPosting';
+  const date = page.datePublished ?? (opened.status === 'changed' ? undefined : new Date().toISOString());
   return pageDocument({
     shell: addresses,
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
-    post: page['@type'] === 'BlogPosting',
-    date: page.datePublished ?? (opened.status === 'changed' ? undefined : page.dateModified),
+    post,
+    date: post ? date : undefined,
     image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true } : null,
     body,
     data: blockData(page, env),
@@ -133,14 +135,15 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
   const page = opened?.page;
+  const byId = useMemo(() => opened && rowsById(opened), [opened]);
+  const data = useMemo(() => page && blockData(page, env), [page, env]);
   useEffect(() => {
-    if (!frame || !page) return;
-    const byId = rowsById(opened);
-    const data = blockData(page, env);
+    if (!frame || !page || !byId || !data) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const isPlaced = (id: string) => isHeldRow(byId.get(id));
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
+    let drawn = byId.get(page.image?.['@id'])?.contentUrl;
     const showTop = async (top: PostTop) => {
       shown = top;
       const doc = frame.contentDocument!;
@@ -148,8 +151,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const record = byId.get(top.image?.['@id']);
       const src = top.image?.contentUrl ?? record?.contentUrl;
       if (!src) return;
-      const here = await inline(src);
-      if (shown === top) drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt);
+      const here = src === drawn ? undefined : await inline(src);
+      if (shown !== top) return;
+      drawn = src;
+      drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt);
     };
     let left = false;
     let started: Typing | undefined;
@@ -357,8 +362,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               key={typed.picked.mark}
               typed={typed}
               picked={typed.picked}
-              record={rowsById(opened!).get(typed.image?.['@id'])}
-              library={(src) => blockData(page!, env).libraryAlt(src)}
+              record={byId!.get(typed.image?.['@id'])}
+              library={data!.libraryAlt}
               frame={frame!}
               typing={typing}
               pickImage={pickImage}

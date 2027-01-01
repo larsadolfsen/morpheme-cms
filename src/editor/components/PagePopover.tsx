@@ -33,7 +33,7 @@ export function PagePopover({
   return (
     <SiteDialog
       ref={part}
-      role="dialog"
+      role="alertdialog"
       aria-labelledby={headline}
       headline={title}
       headlineId={headline}

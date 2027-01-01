@@ -2,7 +2,6 @@ import { useId, type ChangeEvent } from 'react';
 import { t } from '../../i18n';
 import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
 import { postDateOf } from '../../pagePreview';
-import { inUtc } from '../../postDate.mjs';
 import { SiteButton, SiteDatePicker, SiteSwitch, SiteTextField } from '../../themeUi';
 import { editorDatePickerTexts } from '../components/DateTimeField';
 import { PagePopover } from '../components/PagePopover';
@@ -32,7 +31,8 @@ export function PostTopPopover({
   const id = useId();
   const box = { place, frame, onClose: typing.closePicked };
   if (mark === 'date') {
-    const time = datePublished && datePublished.length > 10 ? inUtc(datePublished).toISOString().slice(10) : '';
+    const shown = postDateOf(frame.contentDocument!)!.dateTime;
+    const time = datePublished && datePublished.length > 10 ? shown.slice(10) : '';
     return (
       <PagePopover {...box} title={t.common.datePicker.date}>
         <SiteDatePicker
@@ -40,7 +40,7 @@ export function PostTopPopover({
           name={id}
           label={t.common.datePicker.date}
           kind="modal"
-          value={postDateOf(frame.contentDocument!)!.dateTime.slice(0, 10)}
+          value={shown.slice(0, 10)}
           texts={editorDatePickerTexts}
           onChange={(day: string) => day && typing.edit({ datePublished: day + time })}
         />
@@ -60,8 +60,7 @@ export function PostTopPopover({
         onClick={async () => {
           const contentUrl = await pickImage();
           if (!contentUrl) return;
-          const held = library(contentUrl);
-          typing.edit({ image: { contentUrl, description: held?.alt ?? '', decorative: held?.decorative ?? false } });
+          typing.edit({ image: library(contentUrl) ? { contentUrl } : { contentUrl, description: '', decorative: false } });
         }}
       >
         {t.forms.changeImage}

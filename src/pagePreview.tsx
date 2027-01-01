@@ -187,15 +187,16 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   return box.content;
 }
 
-/** Shows another featured image on a drawn post. */
-export function drawPostImage(doc: Document, src: string, alt: string) {
+/** Shows another alt text on a drawn post's featured image, and another image when there is a `src`. */
+export function drawPostImage(doc: Document, src: string | undefined, alt: string) {
   const img = doc.querySelector<HTMLImageElement>('[data-editor="image"] img');
   if (!img) return;
+  img.alt = alt;
+  if (src === undefined) return;
   img.parentElement!.querySelectorAll('source').forEach((source) => source.remove());
   img.closest<HTMLElement>('.mo-image-frame')?.style.removeProperty('aspect-ratio');
   for (const name of ['srcset', 'sizes', 'width', 'height']) img.removeAttribute(name);
   img.src = src;
-  img.alt = alt;
 }
 
 /** Where a drawn post shows its date. */
