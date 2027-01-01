@@ -1834,6 +1834,14 @@ async function checkPublishing(width, height) {
   await page.waitForTimeout(600);
   if (asked.filter((action) => action === 'publish').length !== 1) problems.push(`${label}: the page was not published once (${asked})`);
   if (await dialog.count()) problems.push(`${label}: a dialog is still open after publishing`);
+  if (phone) {
+    await publish.click();
+    const ways = await dialog.first().locator('.mo-button-group button').allInnerTexts();
+    if (ways.map((way) => way.trim()).join() !== 'Publish,Schedule,Unpublish')
+      problems.push(`${label}: with nothing new, the ways are ${ways}`);
+    else if (await dialog.first().locator('.mo-dialog__actions button').last().isEnabled())
+      problems.push(`${label}: nothing new can be published`);
+  }
   await page.close();
 }
 
