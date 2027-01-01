@@ -1,6 +1,6 @@
 import { type RepoFile, takesUploads } from '../../data/save/github';
 import { collectionsFor } from '../../data/settings/site';
-import { fixedName, slugify } from '../../../schema';
+import { type Collection, fixedName, slugify } from '../../../schema';
 import { fileName, mediaOf, filesOf, MEDIA, FILES, stemOf, endingOf, readdress, filerAddresses } from './files';
 import { config, siteName } from '@site/editor';
 import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
@@ -39,7 +39,7 @@ import { ListDetail, useTwoPanes } from '../../components/ListDetail';
 
 let keptListScroll = 0;
 
-function nameOf(file: RepoFile, collections: ReturnType<typeof collectionsFor>): string | null {
+function nameOf(file: RepoFile, collections: Collection[]): string | null {
   for (const c of collections)
     if (c.kind === 'files') {
       const own = c.files.find((f) => f.file === file.path);
