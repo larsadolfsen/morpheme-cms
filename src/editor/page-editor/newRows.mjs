@@ -14,6 +14,9 @@ export function newRowsOf(page, saved, byId) {
   return [...blocks, ...rows.filter((row) => MEDIA_TYPES.includes(row['@type']) && used.includes(`"${row['@id']}"`))];
 }
 
+/** A short ID for a new block or entry. */
+export const newId = () => crypto.randomUUID().slice(0, 8);
+
 /** A new block as it is stored, from what a person filled in.
- * @param {string} type @param {Record<string, any>} props @param {() => string} newId */
-export const newBlockOf = (type, props, newId) => ({ ...withEntryIds(storedForm(type, props), newId), '@id': newId() });
+ * @param {string} type @param {Record<string, any>} props */
+export const newBlockOf = (type, props) => ({ ...withEntryIds(storedForm(type, props), newId), '@id': newId() });

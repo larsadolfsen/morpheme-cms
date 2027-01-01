@@ -350,7 +350,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   });
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
-    const block = answer && newBlockOf(answer.type, answer.props, () => crypto.randomUUID());
+    const block = answer && newBlockOf(answer.type, answer.props);
     if (block) setToInsert(block);
   };
   useEffect(() => {

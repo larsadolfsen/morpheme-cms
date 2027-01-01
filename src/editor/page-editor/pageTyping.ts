@@ -20,6 +20,7 @@ import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
 import { allowsAnother, removal } from './blockActionRules.mjs';
+import { newId } from './newRows.mjs';
 import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { t } from '../../i18n';
 import type { Template } from '../../schema';
@@ -427,7 +428,7 @@ export async function startTyping(
     const [, ...made] = withOwnBlocks([{ text: `::block{#${id}}`, creativeWorkStatus: page.creativeWorkStatus }], {
       own: new Set(),
       rowOf: (each) => rows.get(each),
-      newId: () => crypto.randomUUID(),
+      newId,
     });
     await put(made, () => (onPage().some((block) => block.id === id) ? [id] : null));
   };

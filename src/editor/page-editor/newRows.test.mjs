@@ -22,13 +22,11 @@ test('a save sends the blocks that are new to the page, those inside them and th
   );
 });
 
-test('a block from the insert dialog is stored as a page file holds it, with its own IDs', () => {
-  let made = 0;
-  const newId = () => `id${++made}`;
-  const block = newBlockOf('cards', { items: [{ title: 'Hours "now"', image: '/images/a.png', alt: 'A cat' }] }, newId);
+test('a block from the insert dialog is stored as a page file holds it, with short IDs of its own', () => {
+  const block = newBlockOf('cards', { items: [{ title: 'Hours "now"', image: '/images/a.png', alt: 'A cat' }] });
   const [{ '@id': entry, item }] = block.itemListElement;
   assert.equal(block['@type'], 'ItemList');
   assert.equal(new Set([block['@id'], entry]).size, 2);
-  assert.ok([block['@id'], entry].every((id) => id.startsWith('id')));
+  assert.ok([block['@id'], entry].every((id) => /^[\da-f]{8}$/.test(id)));
   assert.equal(item.name, 'Hours "now"');
 });
