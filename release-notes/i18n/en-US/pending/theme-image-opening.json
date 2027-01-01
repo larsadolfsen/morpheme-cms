@@ -1,0 +1,6 @@
+{
+  "id": "theme-image-opening",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A theme that names a way to open images that doesn't exist is refused when the site is built, and the message lists the ways to choose from"
+}
