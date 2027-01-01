@@ -16,6 +16,7 @@ import { imageLoading } from './lib/imageLoadingBuild.mjs';
 import { appBuilds, appFoldersPlugin } from './lib/apps.mjs';
 import { appSelf } from './site/appSelf.mjs';
 import { appCss } from './site/appCss.mjs';
+import { buildFile } from './lib/storage/site.mjs';
 import { DRAWN } from './pages/drawn.mjs';
 import { isNoindex } from './site/noindex.mjs';
 import { line } from './lib/scheduled.mjs';
@@ -26,6 +27,11 @@ import { licensesIntegration, siteOwners } from './lib/licenses.mjs';
 
 const ROOT = `${process.cwd()}/`;
 const DATABASE = config.storage?.content !== 'github';
+const BUILT = DATABASE && config.deploy?.pages === 'html';
+const buildEnv = fileURLToPath(new URL('lib/storage/buildEnv.mjs', import.meta.url));
+
+/** Sorted after `/[...slug]`, so a built page wins its address. */
+const UNBUILT = '/[...unbuilt]';
 
 const PAGES = {
   '/': 'index.astro',
@@ -47,12 +53,25 @@ const PAGES = {
   '/editor/version.json': 'editor/version.json.js',
 };
 
-/** A build without a host's adapter keeps the Worker's own module as an import it never runs.
- * @returns {import('vite').Plugin} */
-const workersModule = () => ({
-  name: 'morpheme-workers-module',
-  resolveId: (id) => (id === 'cloudflare:workers' ? { id, external: true } : null),
-});
+/** A build without a host's adapter keeps the Worker's own module as an import it never runs. A build that draws the pages from the
+ * database reads the copy of it there.
+ * @returns {import('vite').Plugin[]} */
+const workersModule = () => [
+  {
+    name: 'morpheme-build-env',
+    apply: 'build',
+    enforce: 'pre',
+    applyToEnvironment: (environment) => BUILT && environment.name === 'prerender',
+    resolveId: (id) => (id === 'cloudflare:workers' ? buildEnv : null),
+  },
+  {
+    name: 'morpheme-workers-module',
+    resolveId: (id) => (id === 'cloudflare:workers' ? { id, external: true } : null),
+  },
+];
+
+/** The addresses the build drew from the database, which `/sitemap-content.xml` lists. */
+const fromDatabase = new Set();
 
 const PRIVATE_FILES = [
   '.env',
@@ -72,20 +91,34 @@ const PRIVATE_FILES = [
 const pagesIntegration = () => ({
   name: 'morpheme-pages',
   hooks: {
-    'astro:config:setup': ({ injectRoute, addMiddleware }) => {
+    'astro:config:setup': ({ command, injectRoute, addMiddleware }) => {
       const componentsPath = (config.componentsPath || process.env.MORPHEME_COMPONENTS_PATH)?.replace(/\/$/, '');
       const pages = {
         ...PAGES,
         ...(componentsPath ? { [componentsPath]: 'components.astro' } : {}),
         ...(DATABASE ? DRAWN : {}),
+        ...(BUILT && command === 'build' ? { [UNBUILT]: 'unbuilt.astro' } : {}),
       };
       for (const [pattern, file] of Object.entries(pages))
         injectRoute({
           pattern,
           entrypoint: fileURLToPath(new URL(`pages/${file}`, import.meta.url)),
-          ...(DATABASE && pattern in DRAWN ? { prerender: false } : {}),
+          ...(DATABASE && pattern in DRAWN ? { prerender: BUILT && command === 'build' } : {}),
+          ...(pattern === UNBUILT ? { prerender: false } : {}),
         });
       addMiddleware({ entrypoint: new URL('pages/drawn.mjs', import.meta.url), order: 'pre' });
+    },
+    'astro:build:start': async ({ logger }) => {
+      if (!BUILT) return;
+      const { contentForBuild } = await import('./lib/deploy/cloudflareContent.mjs');
+      process.once('exit', () => fs.rmSync(buildFile(process.cwd()), { force: true }));
+      logger.info(`The pages are drawn from the ${await contentForBuild(process.cwd())} database.`);
+    },
+    'astro:build:done': ({ assets, dir }) => {
+      if (!BUILT) return;
+      for (const pattern of ['/[...slug]', '/blog/tags/[category]'])
+        for (const file of assets.get(pattern) ?? [])
+          fromDatabase.add(decodeURI(`/${file.href.slice(dir.href.length).replace(/index\.html$/, '')}`));
     },
   },
 });
@@ -150,7 +183,10 @@ export async function siteConfig() {
       },
       react(),
       sitemap({
-        filter: (page) => !isNoindex(new URL(page).pathname) && !elsewhere.includes(new URL(page).pathname),
+        filter: (page) => {
+          const { pathname } = new URL(page);
+          return !isNoindex(pathname) && !elsewhere.includes(pathname) && !fromDatabase.has(decodeURI(pathname));
+        },
         ...(DATABASE ? { customSitemaps: [`https://${config.domain}/sitemap-content.xml`] } : {}),
       }),
       criticalCss(),
@@ -159,7 +195,7 @@ export async function siteConfig() {
         hooks: { 'astro:build:done': ({ dir }) => writeMaterialShards(fileURLToPath(dir)) },
       },
       imageLoading(),
-      csp({ site: joined(...siteSources()) }),
+      csp({ site: joined(...siteSources()), drawn: BUILT ? Object.keys(DRAWN) : [] }),
       appBuilds(ROOT),
       licensesIntegration({
         root: ROOT,

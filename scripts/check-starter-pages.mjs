@@ -1,9 +1,11 @@
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
+import { binOf } from './bin.mjs';
 import { seedSql } from './database-seed.mjs';
 import { startServer, startWorker } from './draw-pages.mjs';
 
@@ -13,6 +15,7 @@ const documents = [
     '@type': 'WebPage',
     '@id': 'live1',
     url: '/from-database/',
+    previousUrls: [{ url: '/moved-away/' }],
     name: 'Live page',
     text: 'Text of Live page\n\n::block{#b1}',
     creativeWorkStatus: 'Published',
@@ -106,6 +109,7 @@ export async function checkStarterPages(site, directory) {
     await expect('/from-database/', 200, 'Card of Live page');
     await expect('/from-database/', 200, '<title>Live page | Harbor Cafe</title>');
     await expect('/from-database/', 200, '<html lang="nb" ');
+    await expect('/moved-away/', 301);
     await expect('/draft-in-database/', 404, 'Page not found');
     await expect('/nowhere/', 404, 'Page not found');
     const live = await get('/from-database/');
@@ -142,6 +146,74 @@ export async function checkStarterPages(site, directory) {
   } finally {
     await worker.stop();
   }
+}
+
+/**
+ * Builds the starter with `pages: 'html'` and checks that the build writes the pages of the database, that a draft is in none of it,
+ * that the Worker only answers for an address without a page, and that a database that can't be read stops the build.
+ * @param {string} site the installed starter @param {string} directory a folder for the seed
+ */
+export async function checkHtmlBuild(site, directory) {
+  const settings = join(site, 'src', 'site', 'config.ts');
+  writeFileSync(settings, readFileSync(settings, 'utf8').replace("pages: 'cached'", "pages: 'html'"));
+  const seed = join(directory, 'html');
+  mkdirSync(seed);
+  const sql = await seedSql(documents, seed);
+  mkdirSync(join(site, '.morpheme'), { recursive: true });
+  cpSync(join(seed, 'seed.sqlite'), join(site, '.morpheme', 'site.sqlite'));
+  const build = [binOf('astro', 'astro', site), 'build'];
+  execFileSync(process.execPath, build, { cwd: site, stdio: 'inherit' });
+
+  const problems = [];
+  const dist = join(site, 'dist');
+  const built = (path) => (existsSync(join(dist, path)) ? readFileSync(join(dist, path), 'utf8') : '');
+  for (const [path, text] of [
+    ['index.html', '<html'],
+    ['404.html', 'Page not found'],
+    ['blog/index.html', '<html'],
+    ['from-database/index.html', 'Text of Live page'],
+    ['from-database/index.html', 'Card of Live page'],
+    ['from-database/index.html', '<title>Live page | Harbor Cafe</title>'],
+    ['from-database/index.html', '<style data-critical>'],
+    ['rss.xml', '<rss'],
+    ['search.json', '/from-database/'],
+    ['cookie-list.json', '['],
+    ['sitemap-content.xml', '/from-database/'],
+  ])
+    if (!built(path).includes(text)) problems.push(`the build's ${path} lacks "${text}"`);
+  if (built('sitemap-0.xml').includes('/from-database/')) problems.push('a page of the database is in two sitemaps');
+  for (const path of readdirSync(dist, { recursive: true, encoding: 'utf8' }))
+    if (/\.(html|json|xml)$/.test(path) && /Draft page|draft-in-database/.test(built(path)))
+      problems.push(`a draft is in the build's ${path}`);
+
+  const worker = await startWorker(site, join(site, 'dist-server', 'wrangler.json'), sql);
+  try {
+    for (const [path, status, text] of [
+      ['/from-database/', 200, 'Text of Live page'],
+      ['/moved-away/', 301, ''],
+      ['/draft-in-database/', 404, 'Page not found'],
+      ['/nowhere/', 404, 'Page not found'],
+      ['/100%25/', 404, 'Page not found'],
+    ]) {
+      const response = await fetch(`${worker.base}${path}`, { redirect: 'manual' });
+      if (response.status !== status || !(await response.text()).includes(text)) problems.push(`${path} answered ${response.status}`);
+      if (status === 301 && response.headers.get('location') !== '/from-database/') problems.push(`${path} does not lead to the page`);
+    }
+  } finally {
+    await worker.stop();
+  }
+
+  const env = {
+    ...process.env,
+    MORPHEME_LIVE_CONTENT: '1',
+    CLOUDFLARE_API_BASE_URL: 'http://127.0.0.1:9',
+    CLOUDFLARE_ACCOUNT_ID: 'none',
+    CLOUDFLARE_API_TOKEN: 'none',
+  };
+  const refused = spawnSync(process.execPath, build, { cwd: site, env, encoding: 'utf8' });
+  if (refused.status === 0 || !`${refused.stdout}${refused.stderr}`.includes("The site's database could not be read"))
+    problems.push(`a build without its database ended with ${refused.status}:\n${refused.stdout}${refused.stderr}`);
+  if (problems.length) throw new Error(`The starter built as HTML is wrong:\n${problems.join('\n')}`);
 }
 
 /** What is wrong with the picture that the editor put on the Contact page. @param {string} site @param {string} base the server's address */

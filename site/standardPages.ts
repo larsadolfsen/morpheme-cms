@@ -12,6 +12,9 @@ export const standardPaths: {
   cookies: string;
 } = paths;
 
+/** Whether a page is drawn somewhere else than at its own address: the front page, the blog page and the 404 page. */
+export const isStandardPath = (path: string) => [standardPaths.front, standardPaths.blog, standardPaths.notFound].includes(path);
+
 export type PageSection = { type: string; hidden?: boolean; heading?: string; body?: string } & Record<string, any>;
 export type StandardPageView = { page: Page; heading: string; intro?: string; sections: PageSection[] };
 
