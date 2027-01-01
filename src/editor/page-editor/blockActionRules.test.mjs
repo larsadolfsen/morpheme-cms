@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import * as assert from 'node:assert/strict';
+import { text } from '../../i18n/en-US/text.ts';
 import { allowsAnother, groupMove, hideChoice, removal, removeChoice } from './blockActionRules.mjs';
 
 test('Hide hides all that are shown, a mix reads Hide, and only hidden blocks read Show', () => {
@@ -43,7 +44,7 @@ test('selected blocks move together past one part, not apart, not past an edge o
   assert.deepEqual(groupMove(parts, [4], 1), { ok: false, why: 'locked' });
 });
 
-test('the last shown block of a kind the page needs stays, and a kind at its limit gets no copy', () => {
+test('the last shown block of a kind the page needs stays, and a kind at its limit or not allowed gets no copy', () => {
   const blocks = [
     { id: 'a', type: 'posts', hidden: false },
     { id: 'b', type: 'posts', hidden: false },
@@ -60,4 +61,11 @@ test('the last shown block of a kind the page needs stays, and a kind at its lim
     [false, false, true],
   );
   assert.ok(allowsAnother(blocks, 'd', undefined));
+  assert.ok(!allowsAnother(blocks, 'e', { blocks: ['posts'] }));
+});
+
+test('the question before a removal names every block', () => {
+  const names = ['Cards', 'Table', 'Tabs', 'List', 'Steps', 'Carousel'];
+  const question = text.removeBlocks(names.length, names, ['Search']);
+  for (const name of [...names, 'Search']) assert.match(question, new RegExp(name));
 });
