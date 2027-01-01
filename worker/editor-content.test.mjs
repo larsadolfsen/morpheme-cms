@@ -1101,6 +1101,19 @@ describe('/api/content', () => {
     assert.deepEqual((await shown('last')).alt, ['Theirs', undefined]);
   });
 
+  test('on GitHub, a post keeps its own alt text when another post with its image was saved meanwhile', async () => {
+    const post = (id) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n`;
+    const files = repository({ 'src/content/blog/first.md': post('first'), 'src/content/blog/last.md': post('last') });
+    const provider = githubProvider(files);
+    const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+    const [first, last] = await Promise.all(['first', 'last'].map((name) => list.open({ url: `/${name}/` })));
+    const image = { ...last.page.image, description: 'Theirs', decorative: false };
+    await list.save({ page: { ...last.page, image }, openedAt: last.page.dateModified });
+    await list.save({ page: { ...first.page, name: 'New' }, openedAt: first.page.dateModified });
+    assert.match(files.store.get('src/drafts/blog/first.md'), /^imageAlt: Mine$/m);
+    assert.match(files.store.get('src/drafts/blog/last.md'), /^imageAlt: Theirs$/m);
+  });
+
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
     const files = repository({
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
