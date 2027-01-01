@@ -1902,10 +1902,20 @@ async function checkEditorPageBlocks(width) {
       body: JSON.stringify(JSON.parse(r.request().postData()).action === 'redirects' ? { pages: [] } : opened),
     }),
   );
+  const footerCarousel = await page.evaluate(async () => {
+    const shell = new DOMParser().parseFromString(await (await fetch('/blocks/carousel/')).text(), 'text/html');
+    shell
+      .querySelector('footer')
+      .append(shell.querySelector('[data-carousel-layout="multi-browse"]').closest('[data-carousel-frame]').cloneNode(true));
+    return `<!doctype html>${shell.documentElement.outerHTML}`;
+  });
+  await page.route(`${site}/blocks/carousel/`, (r) => r.fulfill({ contentType: 'text/html', body: footerCarousel }));
   await page.evaluate(() => (location.hash = '#page-editor/photos/'));
   const frame = page.frameLocator('iframe');
   await frame.locator('[contenteditable="true"] [data-carousel]').first().waitFor();
   await page.waitForTimeout(400);
+  const laidOut = await frame.locator('footer [data-carousel-item]').first().getAttribute('style');
+  if (!laidOut?.includes('--mo-comp-carousel-mask')) problems.push(`${label}: a carousel in the footer has no layout`);
   const shape = frame.locator('.mo-is-multi-aspect [data-carousel-item]').first();
   await shape.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);

@@ -90,6 +90,7 @@ export async function startTyping(
   showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
 ): Promise<Typing> {
+  startBlocks(doc.body);
   const editor = textEditor().use(checkMarks(checkIcon));
   await editor.remove([createCodeBlockInputRule, insertHrInputRule, insertImageInputRule, insertTableInputRule].flat());
   await editor.create();

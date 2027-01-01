@@ -12,8 +12,10 @@ export function startBlocks(root: HTMLElement) {
   for (const img of root.querySelectorAll<HTMLImageElement>(
     '[data-carousel-layout="multi-aspect-ratio"] .mo-carousel-item__media > img:not([width])',
   )) {
-    img.addEventListener('load', () => widen(img), { once: true });
     img.loading = 'eager';
-    if (img.complete) widen(img);
+    img.decode().then(
+      () => widen(img),
+      () => {},
+    );
   }
 }
