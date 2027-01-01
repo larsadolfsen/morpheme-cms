@@ -9,6 +9,7 @@ import type { Place } from '../hooks/useBeside';
 
 const MAX_ZOOM = 4;
 const ZOOM_STEP = 1.25;
+const LEAST_CHANGE = 0.001;
 
 type Touch = { x: number; y: number };
 type Gesture = { from: Crop; at: Touch; apart: number; frame: DOMRect };
@@ -40,7 +41,12 @@ export function CropToolbar({
   const now = useRef({ crop, onCrop });
   now.current = { crop, onCrop };
   const partOf = (img: HTMLImageElement, part?: Crop) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight, part);
-  const keep = (img: HTMLImageElement, to: Crop) => `${partOf(img, now.current.crop)}` !== `${to}` && now.current.onCrop(to);
+  const keep = (img: HTMLImageElement, to: Crop) => {
+    const { crop: stored, onCrop: change } = now.current;
+    const from = partOf(img, stored);
+    if (to.some((n, at) => Math.abs(n - from[at]) > LEAST_CHANGE)) change(to);
+    else drawCrop(img, stored);
+  };
   const widthIn = (img: HTMLImageElement, width: number) => {
     const [, , most] = partOf(img);
     return Math.min(most, Math.max(most / MAX_ZOOM, width));
