@@ -2,7 +2,7 @@
 
 @layer components {
   [data-icon-color='primary'] {
-    --mo-comp-icon-color: var(--mo-sys-color-primary, var(--mo-comp-block-accent));
+    --mo-comp-icon-color: var(--mo-comp-block-accent);
   }
 }
 @layer components {

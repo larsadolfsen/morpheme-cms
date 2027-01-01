@@ -52,11 +52,11 @@ The `svg` content is the icon's paths, left out here. An item without a `url` is
 
 ## Tokens
 
-A theme that uses the segmented list fills these tokens. The values come from the token set `md.comp.list`.
+A theme that uses the segmented list fills these tokens. The values come from the token set `md.comp.list`. A row's color is Morpheme's choice: `surface-container` stands out from the page's `surface`, so each row and the gaps between them show.
 
 ```css
 :root {
-  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface);
+  --mo-comp-list-list-item-segmented-container-color: var(--mo-sys-color-surface-container);
   --mo-comp-list-segmented-gap: 2px;
   --mo-comp-list-container-shape: var(--mo-sys-shape-corner-large);
   --mo-comp-list-list-item-container-expressive-shape: var(--mo-sys-shape-corner-extra-small);

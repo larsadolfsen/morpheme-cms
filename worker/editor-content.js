@@ -70,6 +70,18 @@ const withTimes = (storage, host) => ({
   schedule: gatewaySchedule(storage, { promotionBlock }),
 });
 
+/** The gateway for one request, which adds the warnings of its answers to `warnings`. */
+const noting = (gateway, warnings) => {
+  const noted =
+    (run) =>
+    async (...args) => {
+      const answer = await run(...args);
+      warnings.push(...(answer?.warnings ?? []));
+      return answer;
+    };
+  return Object.fromEntries(Object.entries(gateway).map(([name, part]) => [name, typeof part === 'function' ? noted(part) : part]));
+};
+
 const openedOn = (env, onLiveChange) => {
   if (!opened.has(env.CONTENT)) {
     const connection = connectionTo(env.CONTENT);
@@ -264,19 +276,26 @@ const isOid = (value) => typeof value === 'string' && /^[0-9a-f]{40}([0-9a-f]{24
  * @param {Request} request @param {Record<string, any>} env @param {{ waitUntil?: Function }} ctx
  * @param {{ mayEdit?: (request: Request) => Promise<{ push?: boolean } | null>, gateway?: ReturnType<typeof gatewayStorage> | null, files?: import('../lib/storage/mediaFolder.mjs').MediaFiles | null, repository?: import('../lib/storage/githubProvider.mjs').PageFiles | null, router?: { saveText: Function } | null, uses?: Parameters<typeof mediaFiles>[2]['uses'], writer?: { kind: 'account', id: string } }} [options]
  */
-export async function handleContent(
+export async function handleContent(request, env, ctx, { gateway = contentGateway(env), ...options } = {}) {
+  const warnings = [];
+  const answer = await answerContent(request, env, ctx, { ...options, warnings, gateway: gateway && noting(gateway, warnings) });
+  return answer.ok && warnings.length ? json({ ...(await answer.json()), warnings: [...new Set(warnings)] }) : answer;
+}
+
+async function answerContent(
   request,
   env,
   ctx,
   {
     mayEdit = (r) => access(r),
-    gateway = contentGateway(env),
+    gateway,
+    warnings,
     files = mediaFilesOf(env),
     repository = repositoryOf(request, env, ctx),
     router = routerOf(env, repository),
     uses = router ?? (databaseOf(env) ? mediaUses(env, openedOn(env).storage) : undefined),
     writer,
-  } = {},
+  },
 ) {
   const route = new URL(request.url).pathname.slice('/api/content/'.length);
   const may = await mayEdit(request);
@@ -344,7 +363,8 @@ export async function handleContent(
     if (route === 'documents') {
       if (!router || !ROUTED.includes(body.type)) return await documents(body, gateway, options);
       if (!READS.includes(body.action)) await repository.repairCopies();
-      return await documents(body, withTimes(router, databaseOf(env) ? openedOn(env).host : undefined), options);
+      const routed = withTimes(router, databaseOf(env) ? openedOn(env).host : undefined);
+      return await documents(body, noting(routed, warnings), options);
     }
     return json({ error: 'not found' }, 404);
   } catch (e) {

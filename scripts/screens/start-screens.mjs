@@ -262,7 +262,7 @@ const SURFACE_ROLES = [
   ['Card, filled', '.mo-filled-card', 'surface-container-highest', 'developer/parts/ui'],
   ['Card, elevated', '.mo-elevated-card', 'surface-container-low', 'developer/parts/ui'],
   ['Rich tooltip', '.mo-tooltip.mo-is-rich', 'surface-container', 'developer/parts/ui'],
-  ['Theme list row', '.mo-editor-themes li, main li', 'surface', 'appearance/themes'],
+  ['Theme list row', '.mo-editor-themes li, main li', 'surface-container', 'appearance/themes'],
   ['Navigation drawer, modal', '.mo-navigation-drawer:not(.mo-navigation-drawer__standard)', 'surface-container-low', 'developer/parts/ui'],
   ['Top app bar, scrolled', '.mo-app-bar[data-stuck]:not([data-container-color])', 'surface-container', 'developer/parts/ui'],
   ['Navigation bar', '.mo-nav-bar', 'surface-container', 'developer/parts/ui'],
@@ -1189,7 +1189,6 @@ async function checkListInCard(width, height) {
       return r.getBoundingClientRect();
     };
     const row = c.querySelector('.mo-list__item-container');
-    const icon = row?.querySelector('.mo-list__item-leading');
     const cr = c.getBoundingClientRect();
     const rr = row?.getBoundingClientRect();
     return (
@@ -1197,7 +1196,7 @@ async function checkListInCard(width, height) {
         left: rr.left - cr.left,
         right: cr.right - rr.right,
         title: text(c.querySelector('h2')).left,
-        icon: icon.getBoundingClientRect().left,
+        row: rr.left,
       }
     );
   });
@@ -1207,10 +1206,8 @@ async function checkListInCard(width, height) {
       problems.push(
         `${label}: the row's layer is ${Math.round(m.left)} and ${Math.round(m.right)} dp from the card's edges, under the card's 16 dp padding`,
       );
-    if (Math.abs(m.title - m.icon) > 1)
-      problems.push(
-        `${label}: the title starts at ${Math.round(m.title)} and the row's icon at ${Math.round(m.icon)}; they should line up`,
-      );
+    if (Math.abs(m.title - m.row) > 1)
+      problems.push(`${label}: the title starts at ${Math.round(m.title)} and the row at ${Math.round(m.row)}; they should line up`);
   }
   await page.close();
 }
