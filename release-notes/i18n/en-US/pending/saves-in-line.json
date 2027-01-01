@@ -2,5 +2,5 @@
   "id": "saves-in-line",
   "kind": "line",
   "mark": "improvement",
-  "text": "An app can import any number of posts and pages, one at a time so that your website stays fast"
+  "text": "An app that imports posts and pages is no longer stopped after 60 a minute, and your website stays fast meanwhile"
 }
