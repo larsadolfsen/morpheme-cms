@@ -18,7 +18,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   `'sqlite'` or `'github'`, `fallback` is `'github'` or nothing, and `media` is `'r2'` or `'folder'`. A site with two database
  *   providers, or none named, fails its check.
  * @property {{ provider: string; pages?: 'cached' | 'html' }} [deploy] Which host makes a change to the site's content show
- *   (docs/gateway/deploy.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
+ *   (docs/gateway/deploy.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'html' }`. A site whose content is in
  *   a database names it, or fails its check.
  */
 
@@ -125,7 +125,7 @@ const deployProblems = (deploy, storage) => {
   if (!deploy)
     return storage.content === 'github'
       ? []
-      : ["deploy is missing: name the host in src/site/config.ts, like deploy: { provider: 'cloudflare', pages: 'cached' }."];
+      : ["deploy is missing: name the host in src/site/config.ts, like deploy: { provider: 'cloudflare', pages: 'html' }."];
   const problems = [];
   if (deploy.provider !== 'cloudflare') problems.push(`deploy.provider is "${deploy.provider}", and only "cloudflare" is built.`);
   if (deploy.pages !== undefined && !['cached', 'html'].includes(deploy.pages))
@@ -149,5 +149,6 @@ export const defineSite = (own) => {
   const files = `/${folders.files.replace(/^public\//, '')}/`;
   const reserved = [...new Set([...STANDARD.reserved, files, '/filer/', '/files/', '/ny/'])];
   if (own.componentsPath) reserved.push(own.componentsPath);
-  return { ...STANDARD, ...CHOICES, ...own, folders, reserved, pinned };
+  const deploy = own.deploy && { ...own.deploy, pages: own.deploy.pages ?? 'html' };
+  return { ...STANDARD, ...CHOICES, ...own, deploy, folders, reserved, pinned };
 };

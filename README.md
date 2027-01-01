@@ -16,7 +16,7 @@ Before you deploy, add [R2](https://developers.cloudflare.com/r2/get-started/), 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
-Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
+The site runs on Cloudflare's [free plan](https://developers.cloudflare.com/workers/platform/pricing/).
 
 Releases are published to npm from GitHub Actions (`.github/workflows/publish.yml`, with npm's trusted publishing)
 when a release is made on GitHub with the tag `v<version>`.

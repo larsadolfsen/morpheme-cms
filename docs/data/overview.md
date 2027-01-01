@@ -53,7 +53,7 @@ The site's `src/site/config.ts` names the services behind the gateway's contract
 
 ```ts
 storage: { content: 'd1', media: 'r2' },
-deploy: { provider: 'cloudflare', pages: 'cached' },
+deploy: { provider: 'cloudflare', pages: 'html' },
 backup: 'd1-time-travel',
 ```
 

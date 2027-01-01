@@ -2,10 +2,10 @@
 
 New code and new content reach visitors through one contract, on any host
 
-This site runs on Cloudflare and draws each page on its first visit, named in `src/site/config.ts`:
+This site runs on Cloudflare and builds its pages as HTML, named in `src/site/config.ts`:
 
 ```ts
-deploy: { provider: 'cloudflare', pages: 'cached' },
+deploy: { provider: 'cloudflare', pages: 'html' },
 ```
 
 ## The deploy contract
@@ -56,9 +56,10 @@ The Cloudflare host app has one setting, `pages`, for how a page reaches a visit
 
 | `pages` | A page | A change to one page | A change to a global, like the header or the colors |
 | :--- | :--- | :--- | :--- |
-| `'cached'`, the default | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
-| `'html'` | Built as HTML before anyone visits | Builds every page, and `update` returns `building` | Builds every page, and `update` returns `building` |
+| `'cached'` | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
+| `'html'`, the default | Built as HTML before anyone visits | Builds every page, and `update` returns `building` | Builds every page, and `update` returns `building` |
 
+- **Which to choose:** `'html'` works on Cloudflare's free plan, because a visit runs no code to draw a page. `'cached'` shows a change within seconds, without a build, and needs Workers Paid
 - **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
 - **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting
 
@@ -101,9 +102,9 @@ With `pages: 'html'`, the build writes the same pages and files as HTML, so a vi
 
 - **Where the content comes from:** the build copies the published content from the site's database once, draws every page from the copy, and then deletes it. A draft is never in the build
 - **Which database:** a build on Cloudflare, or with `morpheme ci-build`, reads the database that the `CONTENT` binding in `wrangler.jsonc` names, by its `database_id` or its name. Any other build reads the database on your computer
-- **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker. When there is none yet, the build draws the pages from the site's files only, and says so in its log. Give the binding its `database_id` when the database has another name
+- **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker. When there is none yet, the build draws the pages from the site's files only, and says so in its log. When the live site already has a database, the build stops instead, and the live site stays as it was. Give the binding its `database_id` when the database has another name
 - **When the database can't be read:** the build stops, and the live site stays as it was. The same happens when `wrangler.jsonc` has no `CONTENT` binding
-- **Access:** the token that builds the site needs to read D1
+- **Access:** the token that builds the site needs to read D1. Cloudflare's [default build token](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token) doesn't list that permission, so when the build's log says the database can't be read, add **D1** to the token in the Cloudflare dashboard, under **My Profile** > **API Tokens**
 - **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when it can't be a file of its own. The other pages are built, and the sitemap lists only those. These can't be built:
   - an address that doesn't end with `/`
   - an address over 1,024 bytes, or with a part over 255 bytes

@@ -34,7 +34,10 @@ manifest.dependencies['@morphemecms/cms'] = `file:../${tarball}`;
 writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 
 const settings = join(site, 'src', 'site', 'config.ts');
-writeFileSync(settings, readFileSync(settings, 'utf8').replace("owner: 'me'", "owner: 'owner'"));
+writeFileSync(
+  settings,
+  readFileSync(settings, 'utf8').replace("owner: 'me'", "owner: 'owner'").replace("pages: 'html'", "pages: 'cached'"),
+);
 
 run(site, 'git', ['init', '-q']);
 npmRun(site, 'install');
