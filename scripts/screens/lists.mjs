@@ -1345,6 +1345,39 @@ async function checkListRowColors() {
         }
         return out;
       });
+      const segmented = await page.evaluate(() => {
+        const out = {};
+        for (const look of [
+          'mo-text-section mo-is-surface',
+          'mo-text-section mo-is-primary mo-is-colored',
+          'mo-text-section mo-is-inverse-surface mo-is-colored',
+          'mo-text-section mo-is-surface-container mo-is-colored',
+          'mo-footer',
+        ]) {
+          const area = document.createElement('section');
+          area.className = look;
+          area.innerHTML =
+            '<div class="mo-prose"><ul class="mo-list mo-is-segmented mo-block-list"><li><div class="mo-list__item-container"><span class="mo-list__item-leading mo-list__item-leading-icon"></span><span class="mo-list__item-content"><span class="mo-list__item-headline">Heading</span><span class="mo-list__item-supporting">Text</span><span class="mo-skeleton"></span></span></div></li></ul></div>';
+          document.querySelector('main').append(area);
+          const style = (sel) => getComputedStyle(area.querySelector(sel));
+          out[look] = {
+            area: getComputedStyle(area).backgroundColor,
+            row: style('li').backgroundColor,
+            skeleton: style('.mo-skeleton').backgroundColor,
+            text: ['.mo-list__item-headline', '.mo-list__item-supporting', '.mo-list__item-leading']
+              .map((sel) => style(sel).color)
+              .join(' '),
+          };
+          area.remove();
+        }
+        return out;
+      });
+      const { text } = Object.values(segmented)[0];
+      for (const [look, c] of Object.entries(segmented)) {
+        if (c.text !== text) problems.push(`${width}px ${scheme} segmented row in ${look}: the text is ${c.text}, not the page's ${text}`);
+        if ([c.area, c.skeleton].includes(c.row))
+          problems.push(`${width}px ${scheme} segmented row in ${look}: the row ${c.row} has the color of its area or of its loading part`);
+      }
       for (const [color, c] of Object.entries(got)) {
         if (c.heading !== c.h1 || c.heading !== c.text)
           problems.push(

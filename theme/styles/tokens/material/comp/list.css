@@ -68,6 +68,45 @@
   --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-surface-container-high);
   --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-primary);
 }
+/* Segmented rows in a section on a colour keep the page's surface pair, like the cards there (sys.css): their container is the page's, so their text,
+   icons, state layers and focus ring are too. A section with an image has the inverse set on both, so it keeps that. */
+:where(.mo-text-section).mo-is-colored:not(.mo-has-image) .mo-is-segmented,
+.mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture]) .mo-is-segmented {
+  color: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-surface: var(--mo-comp-block-page-surface);
+  --mo-sys-color-on-surface: var(--mo-comp-block-page-on-surface);
+  --mo-sys-color-on-surface-variant: var(--mo-comp-block-page-on-surface-variant);
+  --mo-sys-color-primary: var(--mo-comp-block-page-primary);
+  --mo-sys-color-on-primary: var(--mo-comp-block-page-on-primary);
+  --mo-comp-block-text: var(--mo-sys-color-on-surface);
+  --mo-comp-block-muted: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-block-accent: var(--mo-sys-color-primary);
+  --mo-comp-block-on-accent: var(--mo-sys-color-on-primary);
+  --mo-comp-button-text-label-text-color: var(--mo-sys-color-primary);
+  --mo-comp-list-list-item-label-text-color: var(--mo-sys-color-on-surface);
+  --mo-comp-list-list-item-supporting-text-color: var(--mo-sys-color-on-surface-variant);
+  --mo-comp-list-list-item-leading-avatar-color: var(--mo-sys-color-primary-container);
+  --mo-comp-list-list-item-leading-avatar-label-color: var(--mo-sys-color-on-primary-container);
+  --mo-comp-list-item-leading-icon-selected-color: var(--mo-sys-color-primary);
+  --mo-comp-list-item-focus-indicator-color: var(--mo-sys-color-secondary);
+  --mo-comp-list-segmented-hover-surface: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%),
+    transparent
+  );
+  --mo-comp-list-segmented-pressed-surface: color-mix(
+    in srgb,
+    var(--mo-sys-color-on-surface) calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%),
+    transparent
+  );
+  --mo-comp-list-item-focus-surface: var(--mo-comp-list-segmented-pressed-surface);
+}
+/* On an area that is surface-container itself (the footer, a section on that colour) the rows take the page's surface, so each is still seen. */
+.mo-footer .mo-is-segmented,
+:where(.mo-text-section).mo-is-surface-container:not(.mo-has-image) .mo-is-segmented,
+.mo-editor-text .ProseMirror > [data-section-color='surface-container']:not([data-section-picture]) .mo-is-segmented {
+  --mo-comp-list-list-item-segmented-container-color: var(--mo-comp-block-page-surface);
+}
 /* The List "expand" kind (ui.css) of "List - Expand" and "FAQ list". Its plain design is the rows on the page with a line between them; its
      card design has each item on its own surface container, 2px apart, 16px outer and 4px inner corners, and a state layer on the item pointed at. */
 @layer components {
