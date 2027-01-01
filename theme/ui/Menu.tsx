@@ -21,6 +21,7 @@ const InMenu = createContext(false);
 export const anchorOf = (id: string) => `--menu-${id.replace(/[^\w-]/g, '')}`;
 
 export function Menu({
+  id,
   color,
   groups,
   className,
@@ -31,6 +32,7 @@ export function Menu({
   children,
   ...rest
 }: {
+  id?: string;
   color?: MenuColor;
   groups?: MenuGroups;
   className?: string;
@@ -41,8 +43,8 @@ export function Menu({
   children: ReactNode;
 } & Record<string, unknown>) {
   if (anchor !== undefined)
-    return <AnchoredMenu {...{ color, groups, className, anchor, label: label!, keepFocus, onClose: onClose!, children }} />;
-  return <MenuList {...{ color, groups, className, ...rest }}>{children}</MenuList>;
+    return <AnchoredMenu {...{ id, color, groups, className, anchor, label: label!, keepFocus, onClose: onClose!, children }} />;
+  return <MenuList {...{ id, color, groups, className, ...rest }}>{children}</MenuList>;
 }
 
 function MenuList({
@@ -63,6 +65,7 @@ function MenuList({
 }
 
 function AnchoredMenu({
+  id,
   color,
   groups,
   className,
@@ -72,6 +75,7 @@ function AnchoredMenu({
   onClose,
   children,
 }: {
+  id?: string;
   color?: MenuColor;
   groups?: MenuGroups;
   className?: string;
@@ -108,6 +112,7 @@ function AnchoredMenu({
   if (!drawn) return null;
   return (
     <Menu
+      id={id}
       ref={menu}
       role="menu"
       aria-label={shown.label}

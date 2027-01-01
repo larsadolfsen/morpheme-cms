@@ -1,4 +1,4 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type MouseEventHandler, type ReactNode } from 'react';
 import { Svg } from '@morphemecms/cms/src/icon';
 import type { ButtonKind } from '@morphemecms/cms/src/standard/view';
 import Button, { buttonClass, type ButtonSize } from '@theme/ui/Button';
@@ -16,8 +16,11 @@ export default function SplitButton({
   label,
   href,
   menuLabel,
+  menuId,
   open,
   disabled,
+  onMenu,
+  menuDisabled = disabled,
   className,
   children,
   ...rest
@@ -28,14 +31,19 @@ export default function SplitButton({
   label: string;
   href?: string;
   menuLabel: string;
+  menuId?: string;
   open?: boolean;
   disabled?: boolean;
+  onMenu?: MouseEventHandler<HTMLButtonElement>;
+  menuDisabled?: boolean;
   className?: string;
-  children: ReactNode;
+  children?: ReactNode;
 } & Record<string, unknown>) {
-  const menu = useId();
+  const own = useId();
+  const menu = menuId ?? own;
+  const toggle = onMenu ? { 'aria-haspopup': 'menu' as const, onClick: onMenu } : { 'data-split-button-toggle': '' };
   return (
-    <div className={[splitButtonClass, className].filter(Boolean).join(' ')} data-split-button="">
+    <div className={[splitButtonClass, className].filter(Boolean).join(' ')} data-split-button={onMenu ? undefined : ''}>
       <Button kind={kind} size={size} icon={icon} href={href} disabled={disabled} className="mo-split-button__leading" {...rest}>
         {label}
       </Button>
@@ -45,14 +53,16 @@ export default function SplitButton({
         aria-label={menuLabel}
         aria-expanded={Boolean(open)}
         aria-controls={menu}
-        disabled={disabled}
-        data-split-button-toggle=""
+        disabled={menuDisabled}
+        {...toggle}
       >
         <Svg name="keyboard_arrow_down" size={22} className="mo-split-button__arrow" />
       </button>
-      <Menu id={menu} className="mo-split-button__menu" aria-label={menuLabel} hidden={!open} data-split-button-menu="">
-        {children}
-      </Menu>
+      {!onMenu && (
+        <Menu id={menu} className="mo-split-button__menu" aria-label={menuLabel} hidden={!open} data-split-button-menu="">
+          {children}
+        </Menu>
+      )}
     </div>
   );
 }
