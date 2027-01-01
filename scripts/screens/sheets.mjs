@@ -1768,6 +1768,16 @@ async function checkFullScreenDialog(width, height) {
   await page.close();
 }
 
+async function openPageEditor(page, opened, answerTo = () => undefined) {
+  await page.route(`${site}/api/content/documents`, (r) => {
+    const { action } = JSON.parse(r.request().postData());
+    const answer = answerTo(action) ?? (action === 'redirects' ? { pages: [] } : opened);
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+  });
+  await page.evaluate((at) => (location.hash = `#page-editor${at}`), opened.page.url);
+  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
+}
+
 async function checkPublishing(width, height) {
   const label = `${width}px publishing a page`;
   const phone = width < 600;
@@ -1789,14 +1799,10 @@ async function checkPublishing(width, height) {
     shells: ['/about/'],
   };
   const asked = [];
-  await page.route(`${site}/api/content/documents`, (r) => {
-    const { action } = JSON.parse(r.request().postData());
+  await openPageEditor(page, opened, (action) => {
     asked.push(action);
-    const answer = action === 'redirects' ? { pages: [] } : action === 'publish' ? { ...opened, status: 'published' } : opened;
-    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+    return action === 'publish' ? { ...opened, status: 'published' } : undefined;
   });
-  await page.evaluate((at) => (location.hash = `#page-editor${at}`), url);
-  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
   const publish = page.locator('.mo-app-bar').getByRole('button', { name: 'Publish', exact: true });
   const dialog = page.locator('dialog[open]');
   const typed = page.locator('iframe').first().contentFrame().locator('[contenteditable="true"]').last();
@@ -1896,12 +1902,6 @@ async function checkEditorPageBlocks(width) {
     status: 'changed',
     shells: ['/blocks/carousel/'],
   };
-  await page.route(`${site}/api/content/documents`, (r) =>
-    r.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify(JSON.parse(r.request().postData()).action === 'redirects' ? { pages: [] } : opened),
-    }),
-  );
   const footerCarousel = await page.evaluate(async () => {
     const shell = new DOMParser().parseFromString(await (await fetch('/blocks/carousel/')).text(), 'text/html');
     shell
@@ -1910,7 +1910,7 @@ async function checkEditorPageBlocks(width) {
     return `<!doctype html>${shell.documentElement.outerHTML}`;
   });
   await page.route(`${site}/blocks/carousel/`, (r) => r.fulfill({ contentType: 'text/html', body: footerCarousel }));
-  await page.evaluate(() => (location.hash = '#page-editor/photos/'));
+  await openPageEditor(page, opened);
   const frame = page.frameLocator('iframe');
   await frame.locator('[contenteditable="true"] [data-carousel]').first().waitFor();
   await page.waitForTimeout(400);

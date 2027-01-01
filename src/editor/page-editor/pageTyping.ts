@@ -118,7 +118,7 @@ export async function startTyping(
       dom.append(nodes);
     }
     dom.inert = true;
-    queueMicrotask(() => startBlocks(dom));
+    startBlocks(dom);
     return { dom, ignoreMutation: () => true };
   };
   const sectionImages = new Plugin({

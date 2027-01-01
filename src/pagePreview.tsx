@@ -14,6 +14,7 @@ import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { shownAt } from './images';
+import { widen } from '@theme/blocks/carousel/View';
 import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
@@ -135,11 +136,13 @@ async function frameImages(root: Document | DocumentFragment) {
     [...root.querySelectorAll('img')].map(async (img) => {
       img.setAttribute('src', await inline(img.getAttribute('src') ?? ''));
       const { crop } = img.dataset;
-      if (!crop) return;
+      const shapes = img.matches('[data-carousel-layout="multi-aspect-ratio"] .mo-carousel-item__media > img:not([width])');
+      if (!crop && !shapes) return;
       const shown = new Image();
       shown.src = img.src;
       await shown.decode().catch(() => {});
-      if (shown.naturalWidth) drawCrop(img, crop.split(',').map(Number) as Crop, shown);
+      if (shapes) widen(img, shown);
+      if (crop && shown.naturalWidth) drawCrop(img, crop.split(',').map(Number) as Crop, shown);
     }),
   );
 }

@@ -1,4 +1,5 @@
 import { useRef, useState, useEffect, type ReactNode } from 'react';
+import { startBlocks } from './startBlocks';
 
 export function PageFrame({
   html,
@@ -35,7 +36,7 @@ export function PageFrame({
     const doc = frame.contentDocument;
     if (!doc) return;
     doc.documentElement.inert = true;
-    if (!part) return void import('./startBlocks').then(({ startBlocks }) => startBlocks(doc.body));
+    if (!part) return startBlocks(doc.body);
     const el = doc.querySelector(part);
     if (!el) return;
     doc.documentElement.style.overflow = 'hidden';

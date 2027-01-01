@@ -8,26 +8,6 @@ export const aspectRange = { min: 9 / 16, max: 16 / 9 } as const;
 export const aspectOf = (aspect?: number) =>
   typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0 ? Math.min(aspectRange.max, Math.max(aspectRange.min, aspect)) : 1;
 
-/** Gives a photo's item the shape of the photo, once it has loaded. */
-export const widen = (img: HTMLImageElement) => {
-  if (!img.naturalWidth || !img.naturalHeight) return;
-  const item = img.closest<HTMLElement>('[data-carousel-item]');
-  item?.style.setProperty('--mo-comp-carousel-item-aspect', String(aspectOf(img.naturalWidth / img.naturalHeight)));
-  const row = item?.closest<HTMLElement>('[data-carousel-items]');
-  if (row)
-    row.style.setProperty(
-      '--mo-comp-carousel-widest',
-      String(
-        Math.max(
-          1,
-          ...[...row.querySelectorAll<HTMLElement>('[data-carousel-item]')].map(
-            (li) => Number(li.style.getPropertyValue('--mo-comp-carousel-item-aspect')) || 1,
-          ),
-        ),
-      ),
-    );
-};
-
 export const keylineLayouts: CarouselLayout[] = ['multi-browse', 'hero'];
 
 export const scriptedLayouts: CarouselLayout[] = [...keylineLayouts, 'full-screen'];
