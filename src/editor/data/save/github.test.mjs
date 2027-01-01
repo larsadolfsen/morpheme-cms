@@ -157,7 +157,7 @@ describe('the editor saves pages of the database through /api/content and everyt
     updateFails = true;
     await save('Good day', 'Hello');
     updateFails = false;
-    assert.deepEqual(told, ['The change may not show on the site yet: No deploy hook']);
+    assert.deepEqual(told, ['Not live yet: No deploy hook']);
   });
 
   test('a page of the database is saved through the route and the rest to git, and a save of only pages has no git commit', async () => {
