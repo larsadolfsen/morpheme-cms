@@ -26,11 +26,12 @@ export default function BrandForm({ env }: { env: Env }) {
   const [logo, setLogo] = useState('/logo.svg');
   const [icon, setIcon] = useState('/editor/icon-192.png');
   const [saving, setSaving] = useState(false);
-  const [drawing, setDrawing] = useState(false);
+  const [working, setWorking] = useState<string | null>(null);
   const [sources, setSources] = useState<Record<string, string>>({});
   const original = useRef<Original | null>(null);
   const images = useUploads(env, { original });
   const [pickImage, picker] = useMediaPicker(env.media, images, env.files);
+  const busy = saving || working !== null;
   const dirty = Object.keys(changes).length > 0;
 
   useEffect(() => {
@@ -40,44 +41,36 @@ export default function BrandForm({ env }: { env: Env }) {
       .catch((e) => notify({ text: t.company.brand.notLoaded((e as Error).message), error: true }));
   }, []);
 
-  async function pick(path: string): Promise<Image | null> {
+  async function pick(path: string, use: (image: Image) => void | Promise<void>) {
     const src = await pickImage();
-    if (!src) return null;
+    if (!src) return;
+    setWorking(path);
     try {
-      const image = await openImage(
-        original.current?.src === src ? original.current.file : await fetch(shownAt(src)).then((res) => res.blob()),
+      await use(
+        await openImage(original.current?.src === src ? original.current.file : await fetch(shownAt(src)).then((res) => res.blob())),
       );
       setSources((all) => ({ ...all, [path]: src }));
       notify(null);
-      return image;
-    } catch (e) {
-      notify({ text: (e as Error).message, error: true });
-      return null;
-    }
-  }
-
-  async function newLogo() {
-    const image = await pick(LOGO);
-    if (!image) return;
-    const text = logoFile(image);
-    setLogo(svgUrl(text));
-    setChanges((c) => ({ ...c, [LOGO]: text }));
-  }
-
-  async function newIcon() {
-    const image = await pick(FAVICON);
-    if (!image) return;
-    setDrawing(true);
-    try {
-      const { files, preview } = await iconFiles(image, colorsOf(env.files).light.surface);
-      setIcon(preview);
-      setChanges((c) => ({ ...c, ...files }));
     } catch (e) {
       notify({ text: (e as Error).message, error: true });
     } finally {
-      setDrawing(false);
+      setWorking(null);
     }
   }
+
+  const newLogo = () =>
+    pick(LOGO, (image) => {
+      const text = logoFile(image);
+      setLogo(svgUrl(text));
+      setChanges((c) => ({ ...c, [LOGO]: text }));
+    });
+
+  const newIcon = () =>
+    pick(FAVICON, async (image) => {
+      const { files, preview } = await iconFiles(image, colorsOf(env.files).light.surface);
+      setIcon(preview);
+      setChanges((c) => ({ ...c, ...files }));
+    });
 
   async function save() {
     if (!loaded) return notify({ text: t.company.brand.notLoadedYet, error: true });
@@ -123,7 +116,7 @@ export default function BrandForm({ env }: { env: Env }) {
       title={t.common.parts.brand}
       back={{ href: '#company', label: t.common.parts.company }}
       dirty={dirty}
-      saving={saving || drawing}
+      saving={busy}
       onSave={save}
     >
       <Group title={t.company.brand.logo} text>
@@ -137,7 +130,7 @@ export default function BrandForm({ env }: { env: Env }) {
           </SiteCard>
         </div>
         <div className="mo-row">
-          <Button kind="outlined" disabled={saving} onClick={newLogo}>
+          <Button kind="outlined" busy={working === LOGO} disabled={busy} onClick={newLogo}>
             {t.company.brand.newLogo}
           </Button>
         </div>
@@ -146,13 +139,13 @@ export default function BrandForm({ env }: { env: Env }) {
         <SupportingText medium>{t.company.brand.iconHint}</SupportingText>
         <List kind="segmented">
           <ListItem
-            leadingImage={drawing ? undefined : { src: icon, alt: '' }}
-            leadingMedia={drawing && <SiteLoadingIndicator label="" aria-hidden />}
+            leadingImage={working === FAVICON ? undefined : { src: icon, alt: '' }}
+            leadingMedia={working === FAVICON && <SiteLoadingIndicator label="" aria-hidden />}
             headline={siteName}
           />
         </List>
         <div className="mo-row">
-          <Button kind="outlined" disabled={saving || drawing} onClick={newIcon}>
+          <Button kind="outlined" disabled={busy} onClick={newIcon}>
             {t.company.brand.newIcon}
           </Button>
         </div>

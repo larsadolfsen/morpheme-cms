@@ -516,8 +516,17 @@ async function checkBrandImages() {
 
   let was = await source();
   await change('Change logo');
+  let arrive;
+  const arrived = new Promise((resolve) => (arrive = resolve));
+  await page.route(/\/images\/uploads\//, (r) => arrived.then(() => r.continue()));
   await picker.locator('[data-media-tile]').first().click();
+  await picker.waitFor({ state: 'detached' });
+  for (const name of ['Change logo', 'Change favicon'])
+    if (await page.getByRole('button', { name }).isEnabled())
+      problems.push(`${label}: "${name}" can be pressed while the chosen image is on its way`);
+  arrive();
   await changed(was);
+  await page.unroute(/\/images\/uploads\//);
 
   was = await source();
   await change('Change logo');
