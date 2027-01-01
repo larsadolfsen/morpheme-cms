@@ -1837,10 +1837,12 @@ async function checkPublishing(width, height) {
   if (phone) {
     await publish.click();
     const ways = await dialog.first().locator('.mo-button-group button').allInnerTexts();
-    if (ways.map((way) => way.trim()).join() !== 'Publish,Schedule,Unpublish')
-      problems.push(`${label}: with nothing new, the ways are ${ways}`);
+    if (ways.map((way) => way.trim()).join() !== 'Publish,Schedule') problems.push(`${label}: with nothing new, the ways are ${ways}`);
     else if (await dialog.first().locator('.mo-dialog__actions button').last().isEnabled())
       problems.push(`${label}: nothing new can be published`);
+    await dialog.first().getByRole('button', { name: 'Unpublish', exact: true }).click();
+    const last = await dialog.first().locator('.mo-dialog__actions button').last().innerText();
+    if (last.trim() !== 'Unpublish') problems.push(`${label}: the Unpublish button opens a page that ends with ${last}`);
   }
   await page.close();
 }

@@ -33,7 +33,8 @@ export type PublishWay = 'publish' | 'schedule' | 'unpublish';
 /**
  * When a page is published and unpublished. With `publishOnly`, it has only a time to publish, like a page that is a file.
  * `groups` are the pages its visitors can be sent to afterwards. `typed` is what was filled in before and could not be saved.
- * With `now`, it can also publish now, unless `isLatest` is on the site, or unpublish, and asks which when there is more than one of `ways`.
+ * With `now`, it can also publish now, unless `isLatest` is on the site, and asks which when there is more than one of `ways`.
+ * To unpublish has a page of its own, which a button opens when there are others.
  * It waits for `groups` before it unpublishes.
  */
 export function ScheduleDialog({
@@ -124,7 +125,7 @@ export function ScheduleDialog({
   );
   const fields = (
     <SheetBody inPane>
-      {asksWay && (
+      {asksWay && way !== 'unpublish' && (
         <ButtonGroup
           kind="connected"
           label={v.publishWay}
@@ -132,14 +133,23 @@ export function ScheduleDialog({
           value={[way]}
           onChange={([next]) => setWay(next as PublishWay)}
         >
-          {now.ways.map((each) => (
-            <Button key={each} kind="tonal" value={each}>
-              {v[each]}
-            </Button>
-          ))}
+          {now.ways
+            .filter((each) => each !== 'unpublish')
+            .map((each) => (
+              <Button key={each} kind="tonal" value={each}>
+                {v[each]}
+              </Button>
+            ))}
         </ButtonGroup>
       )}
       {now && <p>{wayText[way]}</p>}
+      {way === 'publish' && now?.ways.includes('unpublish') && (
+        <div>
+          <Button kind="outlined" onClick={() => setWay('unpublish')}>
+            {v.unpublish}
+          </Button>
+        </div>
+      )}
       {(!now || now.ways.includes('schedule')) && (
         <div hidden={way !== 'schedule'}>
           <SheetBody inPane>
@@ -193,7 +203,7 @@ export function ScheduleDialog({
     >
       <SiteDialog
         kind="full-screen"
-        headline={v[asksWay ? 'publish' : way]}
+        headline={v[asksWay && way !== 'unpublish' ? 'publish' : way]}
         headlineId={`${id}-headline`}
         supportingText={!now && <p>{text}</p>}
         closeLabel={t.common.cancel}
