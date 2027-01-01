@@ -1275,11 +1275,19 @@ describe('/api/content', () => {
     });
     const photo = { '@type': 'ImageObject', '@id': 'photo', contentUrl: '/images/a.png' };
     const document = { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hello\n\n::block{#first}' };
-    const storage = openStorage(sqliteConnection(':memory:'));
-    await storage.setup();
-    for (const provider of [storage, githubProvider(repository({}))]) {
+    const database = async () => {
+      const storage = openStorage(sqliteConnection(':memory:'));
+      await storage.setup();
+      return storage;
+    };
+    const [rows, files, filesOfBoth] = [await database(), githubProvider(repository({})), githubProvider(repository({}))];
+    for (const [provider, home, inFiles] of [
+      [rows, rows, false],
+      [files, files, true],
+      [withFallback(await database(), filesOfBoth), filesOfBoth, true],
+    ]) {
       const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
-      const made = await gateway.save(
+      const made = await gatewayStorage(home).save(
         writer,
         [document, card('first', 'First'), photo].map((each) => ({ document: each, openedAt: null })),
       );
@@ -1292,7 +1300,7 @@ describe('/api/content', () => {
         const { page: saved, rows } = await list.open({ url: '/about/' });
         const row = (id) => rows.find((each) => each['@id'] === id);
         const ids = blockIdsOf(saved);
-        return { ids, entries: ids.map((id) => row(id)?.itemListElement[0]), photos: rows.filter(({ contentUrl }) => contentUrl).length };
+        return { ids, entries: ids.map((id) => row(id)?.itemListElement?.[0]), photos: rows.filter(({ contentUrl }) => contentUrl).length };
       };
       const names = ({ entries }) => entries.map((entry) => entry?.item.name);
       const first = '::block{#first}';
@@ -1314,9 +1322,18 @@ describe('/api/content', () => {
       assert.deepEqual([kept.ids, names(kept)], [['first'], ['First']]);
       assert.equal((await gateway.get(writer, { id: 'unused' })).value, null);
 
+      const panel = { '@type': 'WebPageElement', '@id': 'panel', text: '::block{#inner}' };
+      const nest = () => change(`${first}\n\n::block{#panel}`, [panel, card('inner', 'Inner')]);
+      if (inFiles) await assert.rejects(nest, /inner is not on a page/);
+      else assert.deepEqual((await nest()).ids, ['first', 'panel']);
+      assert.equal(!(await gateway.get(writer, { id: 'inner' })).value, inFiles);
+
+      const person = { '@type': 'Person', '@id': 'someone', blockType: 'a', role: 'admin' };
+      await assert.rejects(change(`${first}\n\n::block{#someone}`, [person]), /not a block/);
+
       await change('Hello');
       const back = await change(`Hello\n\n${first}`, opened.rows);
-      assert.deepEqual(names(back), ['First']);
+      assert.deepEqual([back.ids, names(back)], [['first'], ['First']]);
       assert.equal(back.photos, 1, 'with its picture');
     }
   });
