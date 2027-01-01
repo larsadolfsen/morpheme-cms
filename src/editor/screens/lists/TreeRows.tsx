@@ -3,6 +3,7 @@ import { safeImageSrc } from '../../../../lib/safe-url.mjs';
 import { SiteAvatar } from '../../../themeUi';
 import { initials } from '../../../../lib/initials.mjs';
 import { t } from '../../../i18n';
+import { shownAt } from '../../../images';
 import { Icon as MaterialIcon } from '../../../icon';
 import { type ReactNode, Fragment } from 'react';
 import { saved } from '../../data/save/savedTimes';
@@ -15,7 +16,7 @@ import IconButton from '@theme/ui/IconButton';
 
 export function pictureOf(item: Item): Record<string, unknown> {
   if (!item.file) return {};
-  const src = item.image ? safeImageSrc(item.image) : '';
+  const src = item.image ? safeImageSrc(shownAt(item.image)) : '';
   if (src) return { leadingImage: { src } };
   return {
     leadingMedia: (

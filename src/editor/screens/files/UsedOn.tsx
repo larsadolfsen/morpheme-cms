@@ -3,6 +3,7 @@ import { Group, SupportingText } from '../../../ui';
 import { t } from '../../../i18n';
 import { collectionsFor } from '../../data/settings/site';
 import type { RepoFile } from '../../data/save/github';
+import { DRAFTS } from '../../../../lib/versions.mjs';
 import { itemsOf, type Item } from '../lists/listItems';
 import { hiddenIcon, pictureOf, versionLine } from '../lists/TreeRows';
 
@@ -17,9 +18,14 @@ export function UsedOn({
   files: RepoFile[];
   onOpen?: () => void;
 }) {
-  const collections = collectionsFor(files);
   const names = new Map(usedBy.map((f) => [`#${f.path}`, f.name]));
-  const uses = (kinds: typeof collections) => kinds.flatMap((c) => itemsOf(c, files).filter((item) => names.has(item.href)));
+  const own = files.filter((f) => names.has(`#${f.path}`) || f.path.startsWith(`${DRAFTS}/`));
+  const types = collectionsFor(files)
+    .filter((c) => c.kind !== 'files')
+    .map((c) => ({ id: c.id, label: c.label, items: itemsOf(c, own) }))
+    .filter(({ items }) => items.length);
+  const typed = new Set(types.flatMap(({ items }) => items.map((item) => item.href)));
+  const website = [...names].filter(([href]) => !typed.has(href)).map(([href, title]) => ({ href, title, detail: '' }));
   const row = (item: Item) => (
     <ListItem
       key={item.href}
@@ -33,7 +39,6 @@ export function UsedOn({
       trailingIcon="keyboard_arrow_right"
     />
   );
-  const settings = uses(collections.filter((c) => c.kind === 'files'));
 
   return (
     <Group title={t.media.usedOn} groups>
@@ -42,18 +47,14 @@ export function UsedOn({
           <SupportingText medium>{t.media.noPages}</SupportingText>
         </Group>
       )}
-      {collections
-        .filter((c) => c.kind !== 'files')
-        .map((c) => ({ id: c.id, label: c.label, items: uses([c]) }))
-        .filter(({ items }) => items.length)
-        .map(({ id, label, items }) => (
-          <Group key={id} title={label}>
-            {items.map(row)}
-          </Group>
-        ))}
-      {(settings.length > 0 || design) && (
+      {types.map(({ id, label, items }) => (
+        <Group key={id} title={label}>
+          {items.map(row)}
+        </Group>
+      ))}
+      {(website.length > 0 || design) && (
         <Group title={t.media.website}>
-          {settings.map(row)}
+          {website.map(row)}
           {design && <ListItem disabled headline={t.media.siteDesign} />}
         </Group>
       )}
