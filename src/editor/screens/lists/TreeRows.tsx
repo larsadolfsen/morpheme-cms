@@ -1,21 +1,20 @@
 import type { Item, Branch } from './listItems';
+import { splitPicture } from '../../../../lib/crop.mjs';
 import { safeImageSrc } from '../../../../lib/safe-url.mjs';
 import { SiteAvatar } from '../../../themeUi';
 import { initials } from '../../../../lib/initials.mjs';
 import { t } from '../../../i18n';
+import { shownAt } from '../../../images';
 import { Icon as MaterialIcon } from '../../../icon';
 import { type ReactNode, Fragment } from 'react';
-import { saved } from '../../data/save/savedTimes';
-import { capital } from '../style/capital';
-import { when } from '../../../when';
 import { useAtLeast } from '../../hooks/useAtLeast';
 import { ListItem } from '@theme/ui/List';
 import Tooltip from '@theme/ui/Tooltip';
 import IconButton from '@theme/ui/IconButton';
 
 export function pictureOf(item: Item): Record<string, unknown> {
-  if (!item.file) return {};
-  const src = item.image ? safeImageSrc(item.image) : '';
+  if (!item.versions) return {};
+  const src = item.image ? safeImageSrc(shownAt(splitPicture(item.image).src)) : '';
   if (src) return { leadingImage: { src } };
   return {
     leadingMedia: (
@@ -27,7 +26,7 @@ export function pictureOf(item: Item): Record<string, unknown> {
 }
 
 export function versionLine(item: Item, address?: boolean) {
-  if (!item.versions) return under(item, { address, text: '' });
+  if (!item.versions) return under(item, { address, text: item.detail });
   const { text, title } = item.versions;
   return under(item, {
     address,
@@ -47,7 +46,7 @@ export const hiddenIcon = (item: Item) =>
     </span>
   ) : undefined;
 
-export function under(item: Item, { address, text, plain }: { address?: boolean; text?: ReactNode; plain?: boolean }) {
+function under(item: Item, { address, text, plain }: { address?: boolean; text?: ReactNode; plain?: boolean }) {
   const status = item.status && !plain ? item.status : null;
   const line = text === false || text === '' || text == null ? null : text;
   if (!address && !status && !line) return undefined;
@@ -63,8 +62,6 @@ export function under(item: Item, { address, text, plain }: { address?: boolean;
     </Fragment>
   ));
 }
-
-export const savedTime = (item: Item) => (item.file && saved.has(item.file.path) ? capital(when(saved.get(item.file.path)!.date)) : '');
 
 export function TreeRows({
   branches,
@@ -93,7 +90,7 @@ export function TreeRows({
                 depth ? { paddingInlineStart: `calc(var(--mo-comp-list-list-item-leading-space, 0px) + ${depth * 1.25}rem)` } : undefined
               }
               leading={ring?.(item)}
-              {...(!ring && item.versions ? pictureOf(item) : {})}
+              {...(ring ? {} : pictureOf(item))}
               headline={item.title}
               supporting={item.href ? versionLine(item, wide) : t.library.pageGone}
               truncate

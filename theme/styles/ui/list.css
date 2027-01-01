@@ -112,6 +112,10 @@
   :is(.mo-list__item-leading-image, .mo-list__item-leading-video) {
     max-height: none;
   }
+  .mo-list__item-container:not(.mo-list__item-three-line):has(> .mo-list__item-leading-image)
+    > :is(.mo-list__item-trailing, .mo-list__item-trailing-supporting, .mo-list__item-control) {
+    max-height: max(var(--mo-comp-list-item-first-lines, 2lh), var(--mo-comp-list-item-image-size, 3.5rem));
+  }
   .mo-list__item-content {
     flex: 1;
     min-width: 0;

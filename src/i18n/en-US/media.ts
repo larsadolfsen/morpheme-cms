@@ -96,6 +96,7 @@ export const media = {
   fileTools: 'File',
   savedAs: (name: string) => `Will be saved as ${name}`,
   usedOn: 'Used on',
+  website: 'Website',
   siteDesign: "The website's design",
   noPages: 'No pages',
   tags: 'Tags',
