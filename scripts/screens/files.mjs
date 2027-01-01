@@ -546,15 +546,16 @@ async function checkBrandImages() {
   await upload({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
   await changed(was);
   if (sent.length !== 1) problems.push(`${label}: an uploaded PNG was sent to the files ${sent.length} times, not once`);
-  const corner = await logo.evaluate(async (img) => {
-    await img.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 40;
-    const context = canvas.getContext('2d');
-    context.drawImage(img, 0, 0, 40, 40);
-    return context.getImageData(1, 1, 1, 1).data[3];
-  });
-  if (corner) problems.push(`${label}: a transparent logo from a browser without WebP got a background`);
+  const cornerOf = (image) =>
+    image.evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 40;
+      const context = canvas.getContext('2d');
+      context.drawImage(img, 0, 0, 40, 40);
+      return context.getImageData(1, 1, 1, 1).data[3];
+    });
+  if (await cornerOf(logo)) problems.push(`${label}: a transparent logo from a browser without WebP got a background`);
 
   const icon = page.locator('main .mo-list__item-leading-image img');
   const before = await icon.getAttribute('src');
@@ -563,6 +564,7 @@ async function checkBrandImages() {
   await page
     .waitForFunction((src) => document.querySelector('main .mo-list__item-leading-image img')?.getAttribute('src') !== src, before)
     .catch(() => problems.push(`${label}: the favicon didn't change`));
+  if ((await cornerOf(icon)) !== 255) problems.push(`${label}: the favicon has no background`);
   await page.close();
 }
 

@@ -69,7 +69,7 @@ export default function BrandForm({ env }: { env: Env }) {
     if (!image) return;
     setDrawing(true);
     try {
-      const { files, preview } = await iconFiles(image, colorsOf(env.files).light.bg);
+      const { files, preview } = await iconFiles(image, colorsOf(env.files).light.surface);
       setIcon(preview);
       setChanges((c) => ({ ...c, ...files }));
     } catch (e) {
