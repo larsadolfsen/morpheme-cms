@@ -282,7 +282,26 @@ export function ProblemNote({ alert, children }: { alert?: boolean; children: Re
   );
 }
 
-export function Group({ title, text, plain, children }: { title?: ReactNode; text?: boolean; plain?: boolean; children: ReactNode }) {
+export function Group({
+  title,
+  text,
+  plain,
+  groups,
+  children,
+}: {
+  title?: ReactNode;
+  text?: boolean;
+  plain?: boolean;
+  groups?: boolean;
+  children: ReactNode;
+}) {
+  if (groups)
+    return (
+      <section className="mo-stack">
+        <h2 className="mo-typescale-title-large mo-editor-inset">{title}</h2>
+        {children}
+      </section>
+    );
   return (
     <section className="mo-editor-section">
       {title && <h2 className="mo-typescale-label-large mo-editor-group-title">{title}</h2>}

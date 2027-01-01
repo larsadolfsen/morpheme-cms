@@ -35,12 +35,11 @@ export function UsedOn({
   const settings = uses(collections.filter((c) => c.kind === 'files'));
 
   return (
-    <section className="mo-stack">
-      <h2 className="mo-typescale-title-large mo-editor-inset">{t.media.usedOn}</h2>
+    <Group title={t.media.usedOn} groups>
       {!names.size && !design && (
-        <div className="mo-editor-inset">
+        <Group text>
           <SupportingText medium>{t.media.noPages}</SupportingText>
-        </div>
+        </Group>
       )}
       {collections
         .filter((c) => c.kind !== 'files')
@@ -57,6 +56,6 @@ export function UsedOn({
           {design && <ListItem disabled headline={t.media.siteDesign} />}
         </Group>
       )}
-    </section>
+    </Group>
   );
 }
