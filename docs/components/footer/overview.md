@@ -21,7 +21,7 @@ The footer closes every page with the business's name, how to reach it, the site
 | Part | Field | Shown as |
 | :--- | :--- | :--- |
 | Container | None | A surface container with extra-large top corners |
-| Mark and name | `name` on `organization` | The site's logo as a mark, and the business's name as a headline |
+| Mark and name | `logo` and `name` on `organization` | The site's logo as an image in its own colors, and the business's name as a headline |
 | Lead | `text` | The text before the first heading, under the name |
 | Contact list | `address`, `telephone`, `email` on `organization` | A list block with leading icons, under the lead |
 | Link column | `text` | A heading, with a list block of links right below it. Each heading starts a column, and the columns share the width |

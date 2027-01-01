@@ -7,7 +7,6 @@ const FRAME_PARTS = [
   { id: 'DrawerHead', use: frame.drawerHead },
   { id: 'Footer', use: frame.footer },
   { id: 'ActionBar', use: frame.actionBar },
-  { id: 'Logo', use: frame.logo },
 ];
 
 export default function FrameParts() {

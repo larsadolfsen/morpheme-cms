@@ -379,7 +379,6 @@ export const parts = {
       drawerHead: "The site's name and role at the top of the navigation drawer.",
       footer: 'The footer: its columns, headings, links and the bottom line.',
       actionBar: "The bar with the page's actions.",
-      logo: 'The logo: its mark, name and role.',
     },
     blocksIntro: "The standard blocks and the apps' blocks in all their versions. The theme gives them their look.",
     search: 'Search the components',

@@ -20,7 +20,7 @@ The footer is a `footer` element, so it's the page's `contentinfo` landmark. Eac
   <div class="mo-footer__content">
     <div class="mo-footer__grid">
       <div class="mo-footer__about">
-        <span class="mo-logo-mark mo-footer__mark" aria-hidden="true"></span>
+        <img class="mo-footer__mark" src="/logo.svg" alt="" width="44" height="48">
         <p class="mo-footer__name">Harbor Café</p>
         <div class="mo-footer__text"><p>Coffee and lunch by the old harbor since 1998.</p></div>
         <ul class="mo-list">
