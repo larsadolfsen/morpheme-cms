@@ -108,26 +108,32 @@ export function Tab({
 
 const focusable = 'a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 
-export function TabPanel({ id, value, className, children }: { id: string; value: string; className?: string; children: ReactNode }) {
+export function TabPanel({ id, value, className, children }: { id: string; value?: string; className?: string; children: ReactNode }) {
   const panel = useRef<HTMLDivElement>(null);
   const [stop, setStop] = useState(false);
   useEffect(() => {
     const el = panel.current;
     if (!el) return;
     const check = () =>
-      setStop(![...el.querySelectorAll<HTMLElement>(focusable)].some((c) => !c.hasAttribute('disabled') && !c.closest('[inert]')));
+      setStop(
+        ![...el.querySelectorAll<HTMLElement>(focusable)].some(
+          (c) => !c.hasAttribute('disabled') && !c.closest('[inert], [hidden], dialog:not([open])'),
+        ),
+      );
     check();
     const watch = new MutationObserver(check);
-    watch.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'tabindex', 'href', 'inert'] });
+    watch.observe(el, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'tabindex', 'href', 'inert', 'hidden', 'open'],
+    });
     return () => watch.disconnect();
   }, [value]);
   return (
     <div
       ref={panel}
-      role="tabpanel"
-      id={`${id}-panel`}
-      aria-labelledby={`${id}-tab-${value}`}
-      tabIndex={stop ? 0 : undefined}
+      {...(value && { role: 'tabpanel', id: `${id}-panel`, 'aria-labelledby': `${id}-tab-${value}`, tabIndex: stop ? 0 : undefined })}
       className={className}
     >
       {children}
