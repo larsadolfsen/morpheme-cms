@@ -749,7 +749,8 @@ async function checkEmptyHint() {
             .locator('dialog[open] .mo-is-bottom > .mo-sheet__header > .mo-sheet__actions')
             .last()
             .evaluate((e) => getComputedStyle(e).borderTopWidth);
-          if (line !== '0px') problems.push(`${name}: the sheet of colors takes the side sheet's look (a ${line} line over its close button)`);
+          if (line !== '0px')
+            problems.push(`${name}: the sheet of colors takes the side sheet's look (a ${line} line over its close button)`);
           await page.getByRole('button', { name: 'Primary container', exact: true }).click();
           await saveOrClose(page);
           await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 10_000 });

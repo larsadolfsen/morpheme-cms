@@ -4,7 +4,7 @@
    keep their place in the layer (docs/superpowers/plans/2026-11-16-css-split.md). */
 @layer components {
   /* An M3 side sheet's headline in on-surface-variant. */
-  :where(.mo-is-side) .mo-sheet__headline,
+  :where(.mo-is-side > .mo-sheet__header) > .mo-sheet__headline,
   :where(.mo-sheet__container).mo-is-bottom[data-wide='side-sheet'] .mo-sheet__headline {
     color: var(--mo-sys-color-on-surface-variant);
   }
