@@ -246,7 +246,7 @@ export default function CommunicationParts() {
           </div>
         </Preview>
       </Part>
-      <Part name="Banner" use={say.banner}>
+      <Part name="Banner" m3="none" use={say.banner}>
         <Preview>
           <div className="mo-stack">
             <Example label={eg(1)} flat>
