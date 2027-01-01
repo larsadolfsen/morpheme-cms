@@ -140,6 +140,10 @@ The same four styles, each with an icon before its text.
 }
 :::
 
+## An action button with a menu
+
+An action button with two to six actions is a round button in the corner that opens a menu, like **Contact us** on this page.
+
 ## A button that copies a text
 
 Press it, and the code is on the clipboard.

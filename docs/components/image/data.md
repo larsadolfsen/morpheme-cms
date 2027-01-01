@@ -4,7 +4,7 @@ What an image stores and reads: its names, values, and fields
 
 ## Fields
 
-An image reads these fields of an `ImageObject`. [Media](../../develop/media.md#every-image-is-an-imageobject) says which are in the media record, and which a use can change.
+An image reads these fields of an `ImageObject`. [Media](../../develop/media.md#every-image-is-an-imageobject) says which are in the media record, and which are the use's own.
 
 | Field | Type | Required | Holds |
 | :--- | :--- | :--- | :--- |
@@ -13,7 +13,8 @@ An image reads these fields of an `ImageObject`. [Media](../../develop/media.md#
 | `encoding` | List of `ImageObject` | No | The smaller sizes of the image, for the browser to choose from |
 | `description` | Text | No | The alt text |
 | `decorative` | Boolean | No | `true` for an image that only decorates. Its alt text is empty |
-| `focalPoint` | List of 2 numbers | No | The point that stays in view when the image is cropped to a fixed shape |
+| `crop` | List of 4 numbers | No | The part of the image that shows in a fixed shape: left, top, width, and height |
+| `focalPoint` | List of 2 numbers | No | The point that stays as close to the center as possible when the shape changes |
 
 An image has no `componentType`, because it has no variants.
 

@@ -72,7 +72,7 @@ See [Backups](backups.md).
 | `morpheme check:contrast` | Measures the contrast of every block's text, icons, and control borders on the site and in the editor, in light and dark |
 | `morpheme accessibility` | Measures the theme in use against the WCAG 2.2 AA checks and writes its score to the theme's `accessibility.json`. It never fails on a theme's values |
 
-Build the site first. On a site with a database, `check:screens`, `check:preview`, `check:themes`, `check:contrast` and `accessibility` run the built Worker with an empty local database and draw the pages from the site's files before they check them.
+Build the site first. On a site with a database, `check:screens`, `check:preview`, `check:themes`, `check:contrast` and `accessibility` run the built Worker with an empty local database and draw the pages from the site's files before they check them. With [`pages: 'html'`](../gateway/deploy.md#pages-built-as-html), the build has written the pages already, so the checks read those.
 
 Run `morpheme` without a command, or with one it doesn't have, and it lists every command and exits with `1`.
 
@@ -81,7 +81,7 @@ Run `morpheme` without a command, or with one it doesn't have, and it lists ever
 The starter's `package.json` runs these commands:
 
 - **`npm run dev`:** `morpheme dev`
-- **`npm run build`:** builds the site's code with `astro build`. Content isn't part of the build
+- **`npm run build`:** builds the site's code with `astro build`. With [`pages: 'html'`](../gateway/deploy.md#pages-built-as-html), the build also writes the pages from the database on your computer
 - **`npm run deploy`:** builds the site and deploys the code. The site's Worker then [sets up its database](../data/overview.md#setup)
 - **`npm run check`:** runs Prettier, the types, and `morpheme check:content`
 

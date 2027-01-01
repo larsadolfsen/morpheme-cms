@@ -5,5 +5,6 @@ export type TabChoice<T extends string> = {
   value: T;
   kind?: 'primary' | 'secondary';
   options: { value: T; label: string; icon?: Icon }[];
+  slow?: boolean;
   onChange: (v: T) => void;
 };

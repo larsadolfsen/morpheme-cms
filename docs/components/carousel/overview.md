@@ -60,7 +60,8 @@ A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of it
         "name": "Fast",
         "description": "Pages are served from the edge.",
         "image": {
-          "@id": "m1fa"
+          "@id": "m1fa",
+          "description": "A runner crossing a finish line"
         },
         "url": "/speed/"
       }
@@ -73,7 +74,8 @@ A `MultiBrowseCarousel` block with 2 entries, as JSON in the `data` column of it
         "name": "Safe",
         "description": "There's no plugin to attack.",
         "image": {
-          "@id": "m2sa"
+          "@id": "m2sa",
+          "description": "A padlock on a wooden door"
         },
         "url": "/security/"
       }

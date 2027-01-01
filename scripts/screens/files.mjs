@@ -1,6 +1,7 @@
+import sharp from 'sharp';
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
-import { MIN_LIST, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
+import { equalPanes, panesOf, menuOverPanes } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
@@ -274,37 +275,65 @@ async function checkFilesPane(width) {
   await page.waitForTimeout(600);
   const before = await panesOf(page);
   if (single !== !before.pane) problems.push(`${label}: before a file is chosen, ${before.pane ? 2 : 1} panes show`);
-  if (!single && !/^Choose a file/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
+  if (!single && !/Choose a file/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await page.locator('main [data-media-tile]').first().click();
   await page.waitForTimeout(900);
   const got = await page.evaluate(() => ({
     hash: location.hash,
-    pane: !!document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + aside.mo-sheet__container.mo-is-side'),
     dialogs: document.querySelectorAll('dialog[open]').length,
     tiles: [...document.querySelectorAll('main [data-media-tile]')].filter((t) => t.getBoundingClientRect().width > 0).length,
   }));
+  const both = await panesOf(page);
   if (single) {
-    if (!got.hash.startsWith('#files/') || got.pane)
-      problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify(got)})`);
+    if (!got.hash.startsWith('#files/') || both.pane)
+      problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify({ ...got, pane: both.pane })})`);
+    const ring = await page.evaluate(() => {
+      const details = document.querySelector('.mo-editor-split > section');
+      details.focus({ focusVisible: true, preventScroll: true });
+      return getComputedStyle(details).outlineStyle;
+    });
+    if (ring !== 'none') problems.push(`${label}: the whole details page has a focus ring (${ring})`);
   } else {
     if (got.hash !== '#files') problems.push(`${label}: the address changed to ${got.hash} (the details are beside the grid)`);
-    if (!got.pane) problems.push(`${label}: the file's details are not the side sheet beside the grid`);
+    if (!both.pane) problems.push(`${label}: the file's details are not beside the grid`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over Files`);
     if (!got.tiles) problems.push(`${label}: the grid is not in view beside the details`);
-    const both = await panesOf(page);
-    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} tiles are marked as the chosen file`);
     const overlap = await page.evaluate(() => {
       const fab = document.querySelector('.mo-editor-fab');
-      const sheet = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
-      if (!fab || !sheet) return 'missing';
+      const pane = document.querySelector('.mo-editor-split > section');
+      if (!fab || !pane) return 'missing';
       const f = fab.getBoundingClientRect();
-      const r = sheet.getBoundingClientRect();
+      const r = pane.getBoundingClientRect();
       const hit = f.left < r.right && f.right > r.left && f.top < r.bottom && f.bottom > r.top;
-      return hit ? `fab ${Math.round(f.left)}-${Math.round(f.right)}, sheet ${Math.round(r.left)}-${Math.round(r.right)}` : '';
+      return hit ? `button ${Math.round(f.left)}-${Math.round(f.right)}, details ${Math.round(r.left)}-${Math.round(r.right)}` : '';
     });
-    if (overlap === 'missing') problems.push(`${label}: no create button or no details sheet to compare`);
+    if (overlap === 'missing') problems.push(`${label}: no create button or no details to compare`);
     else if (overlap) problems.push(`${label}: the create button is on the details (${overlap})`);
+    const loose = await page.evaluate(() => {
+      const pane = document.querySelector('.mo-editor-split > section');
+      const close = pane.querySelector('button');
+      const title = pane.querySelector('h2');
+      const name = title.textContent;
+      pane.style.maxBlockSize = '300px';
+      const top = close.getBoundingClientRect().top;
+      for (const e of [pane, ...pane.children]) e.scrollTop = e.scrollHeight;
+      const moved = close.getBoundingClientRect().top !== top;
+      title.textContent = 'IMG_20260114_123456789_HDR_PORTRAIT_COVER_123456789.webp';
+      const wide = title.scrollWidth > title.clientWidth || pane.scrollWidth > pane.clientWidth;
+      title.textContent = name;
+      pane.style.maxBlockSize = '';
+      for (const e of [pane, ...pane.children]) e.scrollTop = 0;
+      const label = getComputedStyle(pane.querySelector('.mo-text-field__label')).backgroundColor;
+      const patched = label !== getComputedStyle(pane).backgroundColor && label;
+      return [
+        moved && 'the title scrolls away',
+        wide && 'a long name runs out of the title',
+        patched && `a field’s label stands on ${patched}`,
+      ];
+    });
+    for (const problem of loose.filter(Boolean)) problems.push(`${label}: ${problem} in the details`);
     await menuOverPanes(page, label);
     const alt = page.getByRole('textbox', { name: /^Alt text/ });
     await alt.pressSequentially('typed ');
@@ -318,10 +347,10 @@ async function checkFilesPane(width) {
     await page.waitForTimeout(500);
     if (!/typed /.test(await alt.inputValue())) problems.push(`${label}: a wider window drops the alt text being typed`);
     if ((await panesOf(page)).marked !== 1) problems.push(`${label}: a wider window again does not show both the list and the chosen file`);
-    await page.locator('[data-side-sheet-close]:visible').click();
+    await page.locator('.mo-editor-split > section').getByRole('button', { name: 'Close' }).click();
     await page.waitForTimeout(300);
     const closed = await panesOf(page);
-    if (!closed.pane || closed.marked || !/^Choose a file/.test(closed.text))
+    if (!closed.pane || closed.marked || !/Choose a file/.test(closed.text))
       problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
     await page.setViewportSize({ width: 700, height: 900 });
     await page.waitForTimeout(500);
@@ -355,24 +384,38 @@ async function checkMessageOverToolbar() {
 }
 
 async function checkLibraryAlt() {
-  const label = 'library alt text';
-  const page = await browser.newPage({ locale: 'en-US' });
+  const label = 'standard alt text';
+  const standard = 'The Andromeda galaxy among thousands of stars';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
-  if (!(await onTestPage(page, label))) return page.close();
-  const card = await page
-    .locator(
-      '.mo-block-cards__card :is(.mo-elevated-card__media, .mo-filled-card__media, .mo-outlined-card__media) img[src$="andromeda.webp"]',
-    )
-    .first()
-    .getAttribute('alt');
-  if (card !== 'The Andromeda galaxy among thousands of stars')
-    problems.push(`${label}: the Cards image has alt "${card}", expected the Library's text for it`);
-  const about = await page.goto(new URL('/about/', site).href).catch(() => null);
-  if (about && about.status() < 400) {
-    const own = await page.locator('img[src$="earth-from-space.webp"]').first().getAttribute('alt');
-    if (own !== 'The Earth seen from space, with clouds over the ocean')
-      problems.push(`${label}: an image with a text of its own has alt "${own}"`);
-  }
+  await openEditor(page, site);
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const choose = async (button) => {
+    await button.click();
+    await picker.getByRole('button', { name: /andromeda\.webp/ }).click();
+    await picker.waitFor({ state: 'detached' });
+  };
+  const copied = async (place, field) => {
+    await field.waitFor();
+    const text = await field.inputValue();
+    if (text !== standard) problems.push(`${label}: an image chosen for ${place} gets the alt text "${text}"`);
+  };
+  await page.evaluate(() => (location.hash = '#new/testimonials'));
+  const form = page.locator('main');
+  await choose(form.getByRole('button', { name: /image/i }).first());
+  await copied('a testimonial', form.getByLabel('Alt text'));
+  await page.evaluate(() => (location.hash = '#new/pages'));
+  await page.locator('dialog[open]').getByRole('button', { name: 'Discard', exact: true }).click();
+  const text = page.locator('main .ProseMirror').first();
+  await text.click();
+  await page.keyboard.type('# Space');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('## Stars');
+  await page.getByRole('button', { name: 'More', exact: true }).first().click();
+  await page.getByText('Section settings', { exact: true }).first().click();
+  const section = page.locator('.mo-editor-side-sheet:not([hidden])');
+  await choose(section.getByRole('button', { name: /image/i }).first());
+  await copied('a section', section.getByLabel('Alt text'));
   await page.close();
 }
 
@@ -484,12 +527,126 @@ async function checkUpload() {
   await page.close();
 }
 
+async function checkBrandImages() {
+  const label = 'logo and favicon';
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const answer = (r, body) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  await page.route(`${site}/api/content/head`, (r) => answer(r, { token: '', uploads: true }));
+  const sent = [];
+  await page.route(`${site}/api/content/upload`, (r) => {
+    sent.push(r.request().postDataBuffer().toString('latin1'));
+    return answer(r, { files: [{ path: 'public/media/2026/12/brand-k3p9x.webp', oid: 'a'.repeat(40), text: '' }] });
+  });
+  await page.evaluate(() => (location.hash = '#company/logo'));
+  await page.reload();
+  const picker = page.locator('dialog[open][aria-label="Select an image"]');
+  const logo = page.locator('[data-logo-preview] img');
+  const change = async (button) => {
+    await page.getByRole('button', { name: button }).click();
+    await picker.locator('[data-media-tile]').first().waitFor();
+  };
+  const upload = async (file) => {
+    const chooser = page.waitForEvent('filechooser');
+    await picker.getByRole('button', { name: 'Upload a new image' }).click();
+    await (await chooser).setFiles(file);
+    await picker.waitFor({ state: 'detached' });
+  };
+  const logoText = () => logo.evaluate((img) => fetch(img.src).then((r) => r.text()));
+  const changed = (was) => page.waitForFunction((src) => document.querySelector('[data-logo-preview] img').src !== src, was);
+  const source = () => logo.evaluate((img) => img.src);
+
+  let was = await source();
+  await change('Change logo');
+  let arrive;
+  const arrived = new Promise((resolve) => (arrive = resolve));
+  await page.route(/\/images\/uploads\//, (r) => arrived.then(() => r.continue()));
+  await picker.locator('[data-media-tile]').first().click();
+  await picker.waitFor({ state: 'detached' });
+  for (const name of ['Change logo', 'Change favicon'])
+    if (await page.getByRole('button', { name }).isEnabled())
+      problems.push(`${label}: "${name}" can be pressed while the chosen image is on its way`);
+  arrive();
+  await changed(was);
+  await page.unroute(/\/images\/uploads\//);
+
+  was = await source();
+  await change('Change logo');
+  const photo = async (format) => {
+    const bytes = await sharp({ create: { width: 20, height: 10, channels: 4, background: '#0c08' } })
+      .withExif({ IFD0: { Artist: 'SECRETMARK' }, IFD3: { GPSLatitude: '55/1 40/1 0/1' } })
+      .toFormat(format)
+      .toBuffer();
+    if (!bytes.includes('SECRETMARK')) problems.push(`${label}: the ${format} test photo has no personal information`);
+    return `<image width="10" href="DATA:image/jpeg;base64,${bytes.toString('base64')}"/>`;
+  };
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>alert(1)</script><path fill="#c00" d="M0 0h10v10z"/>' +
+    `${await photo('jpeg')}${await photo('png')}${await photo('webp')}</svg>`;
+  await upload({ name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) });
+  await changed(was);
+  const text = await logoText();
+  if (!text.includes('<path') || text.includes('script')) problems.push(`${label}: an uploaded SVG became "${text.slice(0, 200)}"`);
+  const inside = [...text.matchAll(/href="data:image\/(\w+);base64,([^"]+)"/g)].map(([, type, data]) => [
+    type,
+    Buffer.from(data, 'base64'),
+  ]);
+  if (inside.map(([type]) => type).join() !== 'jpeg,png,webp')
+    problems.push(`${label}: the photos in an SVG became ${inside.map(([type]) => type)}`);
+  for (const [type, bytes] of inside) {
+    const { width, height, hasAlpha } = await sharp(bytes).metadata();
+    if (width !== 20 || height !== 10 || hasAlpha !== (type !== 'jpeg')) problems.push(`${label}: the ${type} in an SVG looks different`);
+    if (bytes.includes('SECRETMARK')) problems.push(`${label}: the ${type} in an SVG kept personal information`);
+  }
+  if (sent.length) problems.push(`${label}: an SVG was sent to the files`);
+
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 40;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#c00';
+    context.fillRect(10, 10, 20, 20);
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+    return canvas.toDataURL().split(',')[1];
+  });
+  was = await source();
+  await change('Change logo');
+  await upload({ name: 'logo.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  await changed(was);
+  if (sent.length !== 1) problems.push(`${label}: an uploaded PNG was sent to the files ${sent.length} times, not once`);
+  const cornerOf = (image) =>
+    image.evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 40;
+      const context = canvas.getContext('2d');
+      context.drawImage(img, 0, 0, 40, 40);
+      return context.getImageData(1, 1, 1, 1).data[3];
+    });
+  if (await cornerOf(logo)) problems.push(`${label}: a transparent logo from a browser without WebP got a background`);
+
+  const icon = page.locator('main .mo-list__item-leading-image img');
+  const before = await icon.getAttribute('src');
+  await change('Change favicon');
+  await picker.locator('[data-media-tile]').first().click();
+  await page
+    .waitForFunction((src) => document.querySelector('main .mo-list__item-leading-image img')?.getAttribute('src') !== src, before)
+    .catch(() => problems.push(`${label}: the favicon didn't change`));
+  if ((await cornerOf(icon)) !== 255) problems.push(`${label}: the favicon has no background`);
+  await page.close();
+}
+
 export function register(unit) {
   for (const width of [375, 768, 840, 1280]) unit(`checkFilesPane ${width}`, () => checkFilesPane(width));
   unit('checkFilesSelection', () => checkFilesSelection());
   unit('checkFilesDialog', () => checkFilesDialog());
   unit('checkRedirectsSelection', () => checkRedirectsSelection());
   unit('checkUpload', () => checkUpload());
+  unit('checkBrandImages', () => checkBrandImages());
   unit('checkUnlistedPost', () => checkUnlistedPost());
   unit('checkMessageOverToolbar', () => checkMessageOverToolbar());
   unit('checkLibraryAlt', () => checkLibraryAlt());

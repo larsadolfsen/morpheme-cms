@@ -41,7 +41,7 @@ const topImageText: Field[] = [
     toggle: ['On', 'Off'],
     hint: 'Screen readers skip the image.',
   },
-  { name: 'imageAlt', label: 'Alt text', type: 'string', only: { field: 'imageDecorative', is: ['', 'false'] } },
+  { name: 'imageAlt', label: 'Alt text', type: 'string', libraryText: 'image', only: { field: 'imageDecorative', is: ['', 'false'] } },
 ];
 
 const status = (): Field[] => [

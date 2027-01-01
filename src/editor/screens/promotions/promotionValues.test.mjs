@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 
-const fields = ['name', 'description', 'image', 'potentialAction'].map((name) => ({ name, type: name === 'image' ? 'image' : 'string' }));
+const fields = ['name', 'icon', 'description', 'image', 'potentialAction'].map((name) => ({
+  name,
+  type: name === 'image' ? 'image' : 'string',
+}));
 const kindOf = (address) => ({ '/menu/': 'page', '#g2': 'promotion' })[address] ?? 'address';
 const addressOf = (typed) => (typed.startsWith('+') ? `tel:${typed}` : typed);
 const again = (row) => rowOf(row, fields, ownValuesOf(row, fields, kindOf), shownValuesOf(row), addressOf);
@@ -49,6 +52,38 @@ test('a stored promotion comes back unchanged from its form', () => {
     },
   ])
     assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
+});
+
+test('a promotion’s image has its own alt text, or is decorative, and the text can be cleared', () => {
+  const described = [...fields, { name: 'imageAlt', type: 'string', libraryText: 'image' }];
+  const image = { '@id': 'i1', contentUrl: '/a.webp' };
+  const valuesOf = (use) => ownValuesOf({ image: { ...image, ...use } }, described, kindOf);
+  assert.deepEqual(valuesOf({ description: 'A sale' }), { image: '/a.webp', imageAlt: 'A sale' });
+  assert.deepEqual(valuesOf({ decorative: true }), { image: '/a.webp#decorative' });
+  const stored = (own) => rowOf({ image }, described, own, { where: 'all' }, addressOf).image;
+  assert.deepEqual(stored({ image: '/a.webp', imageAlt: 'A sale' }), { contentUrl: '/a.webp', description: 'A sale' });
+  assert.deepEqual(stored({ image: '/a.webp' }), { contentUrl: '/a.webp', description: '' });
+  assert.deepEqual(stored({ image: '/a.webp#decorative' }), { contentUrl: '/a.webp', description: '', decorative: true });
+});
+
+test('an action button is a menu with two actions or more, and a button of its own with one', () => {
+  const action = { '@id': 'a1', name: 'Call', target: 'tel:1', icon: 'call' };
+  const typed = (promotion, count, own) =>
+    rowOf(
+      { '@type': 'WebPageElement', ...promotion },
+      fields,
+      { ...own, potentialAction: ownValuesOf({ potentialAction: Array(count).fill(action) }, fields, kindOf).potentialAction },
+      { where: 'all' },
+      addressOf,
+    );
+  const own = { name: 'Contact us', icon: 'forum' };
+  const menu = typed({ componentType: 'LargeExtendedFab' }, 2, own);
+  assert.deepEqual([menu.componentType, menu.name, menu.icon], ['FabMenu', 'Contact us', 'forum']);
+  const button = typed(menu, 1, {});
+  assert.deepEqual([button.componentType, button.name, button.icon], ['SmallExtendedFab', undefined, undefined]);
+  assert.equal(typed({ componentType: 'LargeExtendedFab' }, 1, {}).componentType, 'LargeExtendedFab');
+  assert.equal(typed({ componentType: 'BasicDialog' }, 2, {}).componentType, 'BasicDialog');
+  assert.equal(typed({ componentType: 'SmallExtendedFab', blockType: 'coupons/offer' }, 2, {}).componentType, 'SmallExtendedFab');
 });
 
 test('a button can lead somewhere else before its new address is typed', () => {

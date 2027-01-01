@@ -3,9 +3,12 @@ import { loadButtons } from '../../buttonsLoad';
 import type { Load } from '../view';
 import type { ActionButtonView } from './view';
 
-const SIZES: Record<string, ActionButtonView['size']> = { MediumExtendedFab: 'medium', LargeExtendedFab: 'large' };
+const SIZES: Record<string, 'medium' | 'large'> = { MediumExtendedFab: 'medium', LargeExtendedFab: 'large' };
 
-export const load: Load<ActionButtonView> = async ({ componentType, potentialAction }) => {
-  const [button] = await loadButtons(buttonsOfActions(potentialAction));
-  return button?.icon ? { ...button, icon: button.icon, size: SIZES[componentType] ?? 'small' } : null;
+export const load: Load<ActionButtonView> = async ({ componentType, name, icon, potentialAction }) => {
+  const actions = (await loadButtons(buttonsOfActions(potentialAction))).flatMap((button) =>
+    button.icon ? { ...button, icon: button.icon } : [],
+  );
+  if (actions.length > 1) return { name, icon, actions };
+  return actions[0] ? { ...actions[0], size: SIZES[componentType] ?? 'small' } : null;
 };

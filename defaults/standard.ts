@@ -1,5 +1,5 @@
 import type { ListedPost, SourceItem, StandardSite } from '../src/standard/site';
-import { libraryAltPart } from '../src/imageAlt.mjs';
+import { resolveAlt } from '../src/imageAlt.mjs';
 import { itemOfEntry } from '../src/standard/rows/rows.mjs';
 import { asRowsOf, isEntryPath, parseDefinition } from '../lib/ownList.mjs';
 import {
@@ -21,7 +21,7 @@ import {
   type Post,
 } from '../site/content';
 import { allPostsCategory, allPostsLink } from '../site/home';
-import { altFor, libraryAlt, responsive } from '../site/images.mjs';
+import { responsive } from '../site/images.mjs';
 import { readingMinutes } from '../site/format';
 import { testimonials, testimonialsPath } from '../site/testimonials';
 import { PREVIEW } from '../site/noindex.mjs';
@@ -33,7 +33,8 @@ const listedPost = (p: Post): ListedPost => ({
   title: p.data.title,
   description: p.data.description,
   image: p.data.image,
-  imageAlt: p.data.image ? altFor(p.data.image, { alt: p.data.imageAlt, decorative: p.data.imageDecorative }).alt || undefined : undefined,
+  imageAlt: resolveAlt({ alt: p.data.imageAlt, decorative: p.data.imageDecorative }).alt || undefined,
+  imageCrop: p.data.imageCrop,
   date: p.data.date.toISOString(),
   minutes: readingMinutes(p.body),
 });
@@ -118,8 +119,6 @@ export const standard: StandardSite = {
       const tag = allPostsCategory(choice);
       return { href: allPostsLink(choice), tag: tag ? categoryName(tag) : undefined };
     },
-    image: (src) => {
-      return { ...responsive(src), ...libraryAltPart(libraryAlt(src)) };
-    },
+    image: responsive,
   },
 };

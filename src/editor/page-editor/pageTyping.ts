@@ -308,8 +308,11 @@ export async function startTyping(
   const moved = () => (selected || picked) && tell();
   doc.addEventListener('scroll', moved, { passive: true });
   doc.addEventListener('load', moved, { capture: true });
+  const sizes = new ResizeObserver(moved);
+  for (const mark of picks) sizes.observe(placeOf(mark)!);
   const onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented || (e.target as Element).closest('input, textarea, dialog')) return;
+    if (e.defaultPrevented || !doc.defaultView!.frameElement!.checkVisibility() || (e.target as Element).closest('input, textarea, dialog'))
+      return;
     if (e.key === 'Escape') pick(null);
     else undoes(e);
   };
@@ -329,6 +332,7 @@ export async function startTyping(
     edit,
     closePicked: () => pick(null),
     destroy: () => {
+      sizes.disconnect();
       document.removeEventListener('keydown', onKey);
       views.forEach((view) => view.destroy());
       void editor.destroy();

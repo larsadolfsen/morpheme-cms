@@ -2,9 +2,14 @@
 // A tag's page on the blog, drawn by the theme (src/themes/<theme>/templates/Category.astro).
 import Category from '@theme/templates/Category.astro';
 import { getCategories, getPosts } from '@morphemecms/cms/site/content';
+import { isBuildableTag } from '@morphemecms/cms/site/buildable.mjs';
 
 export async function getStaticPaths() {
-  return (await getCategories()).map((c) => ({ params: { category: c.slug } }));
+  return (await getCategories()).flatMap(({ slug }) => {
+    if (isBuildableTag(slug)) return { params: { category: slug } };
+    console.warn(`The address /blog/tags/${slug}/ can't be built, so the tag's page is left out.`);
+    return [];
+  });
 }
 
 const [categories, posts] = await Promise.all([getCategories(), getPosts()]);

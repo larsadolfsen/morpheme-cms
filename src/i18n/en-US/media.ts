@@ -106,7 +106,6 @@ export const media = {
   imageSettings: 'Image settings',
   decorative: 'Decorative image',
   decorativeHint: 'Screen readers skip the image.',
-  altUsing: 'Using the image’s text. Type to change it for this use only.',
   caption: 'Caption',
   commit: {
     add: (what: string, name: string) => `Editor: add ${what} "${name}"`,
@@ -126,5 +125,6 @@ export const media = {
     zoom: 'Zoom',
     zoomIn: 'Zoom in',
     zoomOut: 'Zoom out',
+    done: 'Done',
   },
 };

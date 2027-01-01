@@ -59,7 +59,7 @@ export const parts = {
     formColumns:
       'A form on a wide screen: the text at the left, the status and the other fields on cards at the right. On a smaller screen below each other. The heading over the fields is always the same.',
     listDetail:
-      'A list with the details of the chosen item beside it, from an expanded window. The details side is always there, with a short text when nothing is chosen. In a smaller window only the list shows, and the screen opens the details itself.',
+      'A list with the details of the chosen item beside it, equally wide, from an expanded window. The details side is always there, with a short text when nothing is chosen. In a smaller window only the list shows, and the screen opens the details itself.',
     listDetailEmpty: 'Choose an item to see its details',
     widgetGrid:
       'The dashboard’s widgets on outlined cards. A small widget takes one square cell on a phone and is twice as wide from a medium window, and a full widget takes the whole width. While the dashboard is edited, each widget stands in a frame with a drag handle and a menu, and the one under a dragged widget is marked.',
@@ -475,6 +475,7 @@ export const parts = {
         icon: 'With icon, list, and divider',
         container: 'Only the box',
         fullScreen: 'Full screen, a basic dialog from 600 dp',
+        fullScreenBottom: 'Full screen, a basic dialog from 600 dp, buttons at the bottom',
       },
       sheetKinds: {
         modal: 'Modal, a dialog on a computer',
@@ -502,6 +503,7 @@ export const parts = {
       cancel: 'Cancel',
       accept: 'Accept',
       openFullScreen: 'Open the full-screen dialog',
+      openButtonsAtBottom: 'Open it with buttons at the bottom',
       save: 'Save',
       fullScreenHeading: 'New event',
       page: 'The page behind the sheet can still be used.',

@@ -5,6 +5,7 @@ import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
 import { renamedPreview } from '../lib/previewAddress.mjs';
 import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
+import { filledImage } from '@morphemecms/cms/src/imageAlt.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
@@ -20,7 +21,7 @@ import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { referencesIn, selected } from '@morphemecms/cms/lib/storage/storage.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
-import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
+import { once, oncePerPage, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
 import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
 import {
   drawnPromotions,
@@ -285,11 +286,12 @@ const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {
   const [files, rows] = await Promise.all([dataFiles, database].map((source) => source && lookupBy(source, VISITOR)(ids)));
   return promotions.map((promotion) => {
     const id = promotion.image?.['@id'];
-    return id ? { ...promotion, image: rows?.get(id) ?? files?.get(id) ?? promotion.image } : promotion;
+    const record = id && (rows?.get(id) ?? files?.get(id));
+    return record ? { ...promotion, image: filledImage(promotion.image, record) } : promotion;
   });
 };
 
-const linkedIds = () => once('linkedIds', async () => new Set<string>());
+const linkedIds = () => oncePerPage('linkedIds', async () => new Set<string>());
 
 const goneFrom = async (html: string, body = '', ids: string[]) => {
   const missing = ids.filter((id) => id !== 'top' && !html.includes(` id="${id}"`) && !body.includes(`{#${id}`));

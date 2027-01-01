@@ -55,13 +55,6 @@
   :root[data-side-panel] .mo-editor-fab {
     --mo-comp-fab-end-offset: var(--mo-comp-side-panel-width);
   }
-  /* The same for a standard side sheet in the page's own layout (the details in Files), while it reaches (nearly) the window's edge: the button
-     stands beside it, not on it. The column stops growing at 73.5rem, and from there the button has room at its end. */
-  @media (width < 73.5rem) {
-    :root:has(main :where(.mo-sheet__container).mo-is-side:not([hidden])) .mo-editor-fab {
-      --mo-comp-fab-end-offset: calc(var(--mo-comp-side-sheet-width, 22.5rem) + 1rem);
-    }
-  }
   .mo-editor-side-sheet {
     position: fixed;
     inset: 0 0 0 auto;

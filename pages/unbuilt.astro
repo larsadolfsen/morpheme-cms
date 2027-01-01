@@ -1,0 +1,10 @@
+---
+import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
+
+const path = `/${Astro.params.unbuilt}/`;
+const database = lazyGateway(async () => (await import('cloudflare:workers')).env.CONTENT);
+const found = await database.get({ kind: 'visitor' }, { url: path });
+if (!found.ok) throw new Error(found.error.message);
+const to = found.value?.url;
+return to && to !== path ? Astro.redirect(to, 301) : new Response(null, { status: 404 });
+---

@@ -252,7 +252,7 @@
 - [Dialog: Code](components/dialog/code.md): The markup, classes, and tokens of a dialog, and how to use and extend them in an app or a theme
 - [Dialog: Accessibility](components/dialog/accessibility.md): What a dialog's markup and keys do for people who use a screen reader, a keyboard, or larger text
 - [Basic dialog](components/dialog/basic.md): A basic dialog is a small surface in the middle of the screen, over a scrim, with a headline, its content, and its actions
-- [Full-screen dialog](components/dialog/full-screen.md): A full-screen dialog covers the screen for a longer form, with a close button and a confirming action at the top
+- [Full-screen dialog](components/dialog/full-screen.md): A full-screen dialog covers the screen for a longer form, with a close button and a confirming action
 - [Divider](components/divider/overview.md): A divider is a thin line between parts of a list, a navigation rail, or a card
 - [Divider: Data](components/divider/data.md): What a divider stores and reads: its names, values, and fields
 - [Divider: Code](components/divider/code.md): The markup, classes, and tokens of a divider, and how to use and extend them in an app or a theme

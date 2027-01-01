@@ -35,8 +35,8 @@ Every other theme gets an accessibility rating, which shows on its theme page. T
 
 ## Writers
 
-- **Alt text:** an image's alt text is its `description`. The media record holds the default, and each use of the image can have its own, because alt text describes what the image is for where it appears
-- **Decorative images:** an image that only decorates is marked `decorative`, a setting on its media record that each use can change. The site then writes `alt=""`, which screen readers skip
+- **Alt text:** an image's alt text is its `description`. The media record holds the default, which is copied to each new use of the image. You can change it there, because alt text describes what the image is for where it appears
+- **Decorative images:** an image that only decorates is marked `decorative`, a setting on its media record that is copied to each new use. The site then writes `alt=""`, which screen readers skip
 - **Missing alt text:** an image that isn't `decorative` and has no `description` also gets `alt=""`, and the site check reports it. See [Every image is an ImageObject](../develop/media.md#every-image-is-an-imageobject)
 - **Headings:** keep headings in order, so an `h3` comes after an `h2`
 

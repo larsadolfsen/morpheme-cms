@@ -57,7 +57,7 @@ The Cloudflare host app has one setting, `pages`, for how a page reaches a visit
 | `pages` | A page | A change to one page | A change to a global, like the header or the colors |
 | :--- | :--- | :--- | :--- |
 | `'cached'`, the default | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
-| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it | Builds every page, and `update` returns `building` |
+| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it, and `update` returns `building` | Builds every page, and `update` returns `building` |
 
 - **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
 - **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting
@@ -86,7 +86,7 @@ With `pages: 'cached'`, a page is drawn when it's first asked for, so the host a
 
 #### Pages from the database
 
-On a site with a database, these are drawn when they're asked for: the front page, the blog and its tag pages, every page and post, the 404 page, the RSS feed, the search index, the cookie list, and the content sitemap.
+On a site with a database and `pages: 'cached'`, these are drawn when they're asked for: the front page, the blog and its tag pages, every page and post, the 404 page, the RSS feed, the search index, the cookie list, and the content sitemap.
 
 - **Published only:** each reads the published rows. A draft, an unpublished edit, and a private document never show
 - **A content file:** it fills any address that no page or post row holds. A row that isn't published shows nothing at its address, but the front page, the blog page, and the 404 page keep their file
@@ -94,6 +94,39 @@ On a site with a database, these are drawn when they're asked for: the front pag
 - **The text:** a page's `text` is drawn as sanitised Markdown with its blocks
 - **Title and language:** a `WebPage` row drawn at its own address takes the site's name for its title and `inLanguage` for its `lang`. Both come from the `site` row, read through its own live collection
 - **A site's own pages:** a page in the site's `src/pages` is built as HTML. When a visitor opens it, it reads the current [cookie list](../data/cookie-list.md) from `/cookie-list.json`, so its Cookie list block shows the current cookies, and the ones a visitor has declined are removed, without a new build. When it can't be read, the page uses the list from the build
+
+#### Pages built as HTML
+
+With `pages: 'html'`, the build writes the same pages and files as HTML, so a visit runs no code to draw them.
+
+- **Where the content comes from:** the build copies the published content from the site's database once, draws every page from the copy, and then deletes it. A draft is never in the build
+- **Which database:** a build on Cloudflare, or with `morpheme ci-build`, reads the database that the `CONTENT` binding in `wrangler.jsonc` names, by its `database_id` or its name. Any other build reads the database on your computer
+- **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker. When there is none yet, the build draws the pages from the site's files only, and says so in its log. Give the binding its `database_id` when the database has another name
+- **When the database can't be read:** the build stops, and the live site stays as it was. The same happens when `wrangler.jsonc` has no `CONTENT` binding
+- **Access:** the token that builds the site needs to read D1
+- **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when it can't be a file of its own. The other pages are built, and the sitemap lists only those. These can't be built:
+  - an address that doesn't end with `/`
+  - an address over 1,024 bytes, or with a part over 255 bytes
+  - an address with `..`, an empty part, a `%`, `?`, `#`, `\`, a line separator, or a control character
+  - an address with a part that ends with `.html`, or that is the address of a file in `public/`, like `/favicon.svg/`
+  - an address where the site has files of its own: one whose first part is `editor` or `404`, starts with `.` or `_`, or ends with `.xml`, `.json`, or `.txt`
+  - an address with an accent stored apart from its letter, instead of as one character
+  - a tag with a `/`
+- **The cookie list:** the build writes `/cookie-list.json` too, so a change to the list shows after the next build
+- **No page at an address:** the Worker looks the address up in the database, and redirects when a page has moved from it, or answers 404
+
+#### Starting a build
+
+With `pages: 'html'`, `update` starts a build on Cloudflare and returns `building`. A change shows when its build is done. Set this up once:
+
+1. In the Cloudflare dashboard, open the site's Worker, then **Settings** > **Builds** > **Deploy Hooks**
+2. Create a deploy hook, a secret address that starts a build, for the branch your site is built from
+3. Run `npx wrangler secret put DEPLOY_HOOK_URL` and paste the address. Anyone who has it can start a build, so never put it in the code
+
+- **Several changes at once:** a change before a build has begun is in that build. A change during a build gets the next one
+- **What starts a build:** a change that visitors can see. Saving a draft, or archiving a page that was never published, starts none, and `update` then returns `live`
+- **When a build can't start:** the publish still stands, its answer has a warning that says why, and the Worker tries again each minute. The change is stored in the same transaction as the publish, so it's never forgotten
+- **When a build fails:** the live site stays as it was. Each build holds the last change it read, so the Worker can see when that change isn't live. It starts the build again after 30 minutes, and then waits twice as long each time, up to a day, until the change is live
 
 #### The cache
 

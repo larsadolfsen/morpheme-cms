@@ -2,28 +2,13 @@ import { cropStyle, decorativeOf, splitPicture } from '@morphemecms/cms/lib/crop
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import { encodingFormatOf } from '@morphemecms/cms/lib/mediaFile.mjs';
 import { imagesRead } from '@morphemecms/cms/lib/requestOnce.mjs';
-import { recordsIn } from '@morphemecms/cms/src/fileRecords.mjs';
-import { libraryAltOf, resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
+import { resolveAlt } from '@morphemecms/cms/src/imageAlt.mjs';
 import { readImageData } from './imageData.mjs';
 import { config } from './siteConfig.mjs';
 
 const ELEMENT = 'el\u0065ment';
 let data;
-const imageData = () => (data ??= readImageData(config.fileRecords));
-const load = () => imageData().manifest;
-
-let records;
-const libraryRecords = () => (records ??= recordsIn(imageData().files, imageData().folder));
-
-export const libraryAlt = (src) => {
-  const record = imagesRead().get(src?.split('#')[0]);
-  return record ? { alt: record.description, decorative: record.decorative } : libraryAltOf(libraryRecords(), src);
-};
-
-export function altFor(src, use = {}) {
-  const { alt, decorative } = resolveAlt(use, libraryAlt(src));
-  return { alt, decorative };
-}
+const load = () => (data ??= readImageData());
 
 const uploaded = (src) => {
   const record = imagesRead().get(src);
@@ -39,7 +24,11 @@ export function responsive(src) {
 
 export function imageFor(src, { alt, decorative } = {}) {
   const marked = decorativeOf(src);
-  return { src, ...responsive(src), alt: altFor(marked.address, { alt, decorative: decorative || marked.decorative }).alt };
+  return {
+    src: marked.address,
+    ...responsive(marked.address),
+    alt: resolveAlt({ alt, decorative: decorative || marked.decorative }).alt,
+  };
 }
 
 const scaled = (sizes, scale) =>
@@ -67,7 +56,7 @@ export function rehypeResponsiveImages({ sizes, eagerFirst = true }) {
         const { src, format, crop, decorative } = splitPicture(node.properties.src);
         const cut = format ? cropStyle(format, crop) : null;
         node.properties.src = src;
-        const text = altFor(src, { alt: typeof node.properties.alt === 'string' ? node.properties.alt : '', decorative });
+        const text = resolveAlt({ alt: typeof node.properties.alt === 'string' ? node.properties.alt : '', decorative });
         if (text.alt || text.decorative) node.properties.alt = text.alt;
         if (text.decorative) delete node.properties.title;
         const { srcset, width, height } = responsive(src);

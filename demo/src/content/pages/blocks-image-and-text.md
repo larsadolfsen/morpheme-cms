@@ -30,7 +30,11 @@ A new block has one entry, with its image on the left. In a narrow window the im
         "@type": "Thing",
         "name": "Baked every morning",
         "description": "We start at four, so the bread is warm when you come in. The image shows in full, and the text sits beside it without a frame or a background.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     }
   ],
@@ -57,7 +61,11 @@ With a link text, only the link opens the page.
         "disambiguatingDescription": "With a link text",
         "description": "This entry has a page to open, and its link text says so.",
         "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     }
   ],
@@ -84,7 +92,11 @@ Each entry takes a third of the page in a large window. Without a link text, the
         "name": "The whole entry is a link",
         "description": "It opens the page with the same photo.",
         "url": "/blocks/cards/photo/",
-        "image": "/images/uploads/2026/10/earth-from-space.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/earth-from-space.webp",
+          "description": "Clouds over the Earth seen from a spacecraft"
+        }
       }
     },
     {
@@ -95,7 +107,11 @@ Each entry takes a third of the page in a large window. Without a link text, the
         "@type": "Thing",
         "name": "Only an image and text",
         "description": "This entry has no page to open.",
-        "image": "/images/uploads/2026/10/andromeda.webp"
+        "image": {
+          "@type": "ImageObject",
+          "contentUrl": "/images/uploads/2026/10/andromeda.webp",
+          "description": "The Andromeda galaxy among thousands of stars"
+        }
       }
     },
     {

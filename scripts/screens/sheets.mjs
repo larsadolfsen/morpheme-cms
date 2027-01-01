@@ -2,10 +2,10 @@ import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { BUILT_PAGE, browser, has, problems, shots, site } from './support/context.mjs';
 import {
-  MIN_LIST,
   animationsSettled,
   barTools,
   cancelOf,
+  equalPanes,
   panesOf,
   menuOverPanes,
   pressInsert,
@@ -1262,11 +1262,13 @@ async function checkAltSheet(width, height = 800) {
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
   await insert();
+  const standard = await sheet().getByLabel('Alt text').inputValue();
+  if (!standard) problems.push(`${label}: the sheet after a pick doesn't show the image's standard text`);
   await sheet().getByRole('button', { name: 'Skip', exact: true }).click();
   await page.waitForTimeout(600);
   if ((await pics().count()) !== 2) problems.push(`${label}: Skip did not keep the image (${await pics().count()} images)`);
-  else if ((await texts()).filter(Boolean).join('|') !== 'A ringed planet')
-    problems.push(`${label}: Skip gave the image a text of its own (${(await texts()).join('|')})`);
+  else if ((await texts()).join('|') !== `A ringed planet|${standard}`)
+    problems.push(`${label}: Skip did not keep the image's standard text (${(await texts()).join('|')})`);
   await leaveBlock(page);
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
@@ -1300,33 +1302,33 @@ async function checkBlockSettingsPane(width) {
   await row.waitFor({ timeout: 10_000 });
   const before = await panesOf(page);
   if (single !== !before.pane) problems.push(`${label}: before a block is chosen, ${before.pane ? 2 : 1} panes show`);
-  if (!single && !/^Choose a block/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
+  if (!single && !/Choose a block/.test(before.text)) problems.push(`${label}: the empty details side says "${before.text}"`);
   await row.click();
   await page.waitForTimeout(500);
   const got = await page.evaluate(() => {
-    const aside = document.querySelector('aside.mo-sheet__container.mo-is-side:not([hidden])');
-    const box = aside?.getBoundingClientRect();
+    const pane = document.querySelector('.mo-editor-split > section');
+    const box = pane?.getBoundingClientRect();
     const first = [...document.querySelectorAll('main button, main [role=button]')]
       .find((b) => /^Buttons/.test(b.textContent.trim()))
       ?.getBoundingClientRect();
     return {
-      aside: !!aside,
+      pane: !!pane,
       dialogs: document.querySelectorAll('dialog[open]').length,
-      close: !!aside?.querySelector('[data-side-sheet-close]'),
+      close: !!pane?.querySelector('button[aria-label="Close"]'),
       clear: !!box && !!first && first.right <= box.left + 1,
     };
   });
   if (single) {
-    if (got.aside || got.dialogs !== 1) problems.push(`${label}: in a single pane the details are not a sheet over the list`);
+    if (got.pane || got.dialogs !== 1) problems.push(`${label}: in a single pane the details are not a sheet over the list`);
   } else {
-    if (!got.aside) problems.push(`${label}: the block's details are not a standard side sheet (pane)`);
+    if (!got.pane) problems.push(`${label}: the block's details are not beside the list`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over the page while the details are in the pane`);
     if (!got.close) problems.push(`${label}: the pane has no close button`);
     if (!got.clear) problems.push(`${label}: the list is covered by the pane`);
     const both = await panesOf(page);
-    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
+    equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} rows are marked as the chosen block`);
-    if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > aside'))))
+    if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > section'))))
       problems.push(`${label}: choosing a block does not move the focus to its details`);
     await menuOverPanes(page, label);
     await page.setViewportSize({ width: 700, height: 900 });
@@ -1337,11 +1339,11 @@ async function checkBlockSettingsPane(width) {
       .catch(() => problems.push(`${label}: a narrower window does not keep the chosen block's details`));
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(500);
-    await page.locator('.mo-editor-split > aside').focus();
+    await page.locator('.mo-editor-split > section').focus();
     await page.keyboard.press('Escape');
     await page.waitForTimeout(300);
     const closed = await panesOf(page);
-    if (!closed.pane || closed.marked || !/^Choose a block/.test(closed.text))
+    if (!closed.pane || closed.marked || !/Choose a block/.test(closed.text))
       problems.push(`${label}: closing the details does not leave an empty side (${JSON.stringify(closed)})`);
     if (!(await row.evaluate((e) => e === document.activeElement)))
       problems.push(`${label}: after the details closed, the focus did not go back to the row`);
@@ -1766,12 +1768,116 @@ async function checkFullScreenDialog(width, height) {
   await page.close();
 }
 
+async function checkPublishing(width, height) {
+  const label = `${width}px publishing a page`;
+  const phone = width < 600;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const url = '/opening-hours/';
+  const opened = {
+    page: {
+      '@type': 'WebPage',
+      '@id': 'hours',
+      url,
+      name: 'Opening hours',
+      text: 'We open at nine.',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [],
+    status: 'changed',
+    shells: ['/about/'],
+  };
+  const asked = [];
+  await page.route(`${site}/api/content/documents`, (r) => {
+    const { action } = JSON.parse(r.request().postData());
+    asked.push(action);
+    const answer = action === 'redirects' ? { pages: [] } : action === 'publish' ? { ...opened, status: 'published' } : opened;
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+  });
+  await page.evaluate((at) => (location.hash = `#page-editor${at}`), url);
+  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
+  const publish = page.locator('.mo-app-bar').getByRole('button', { name: 'Publish', exact: true });
+  const dialog = page.locator('dialog[open]');
+  const typed = page.locator('iframe').first().contentFrame().locator('[contenteditable="true"]').last();
+  await typed.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Draft only.');
+  await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  const website = page.locator('iframe').last().contentFrame().locator('main');
+  await website.waitFor();
+  for (const key of ['Control+z', 'Control+s']) await page.keyboard.press(key);
+  const canChange = await page.locator('button:enabled:not([role="tab"])').filter({ visible: true }).count();
+  if (canChange || (await website.locator('[contenteditable="true"]').count()) || asked.includes('save'))
+    problems.push(`${label}: the published version can be changed`);
+  if ((await website.innerText()).includes('Draft only.')) problems.push(`${label}: Published shows the draft`);
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(400);
+  const draft = page.getByRole('tab', { name: 'Draft', exact: true });
+  if ((await draft.getAttribute('aria-selected')) === 'true' || !(await draft.evaluate((tab) => tab === document.activeElement)))
+    problems.push(`${label}: an arrow key opens a version that has to load`);
+  if (!(await page.locator('[role="tabpanel"][tabindex="0"]').count())) problems.push(`${label}: the keyboard can't reach Published`);
+  await page.keyboard.press('Enter');
+  if (!(await typed.innerText()).includes('Draft only.')) problems.push(`${label}: the draft lost its text beside Published`);
+  if (phone) {
+    const way = (name) => dialog.first().locator('.mo-button-group').getByRole('button', { name, exact: true });
+    const time = dialog.first().locator('input[id$="-publish-time"]');
+    await publish.click();
+    await way('Schedule').click();
+    await time.fill('09:30');
+    await time.blur();
+    const typed = await time.inputValue();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    if (await dialog.last().getByRole('button', { name: 'Discard', exact: true }).count())
+      await dialog.last().getByRole('button', { name: 'Cancel', exact: true }).click();
+    else {
+      problems.push(`${label}: closing dropped a time without a date without a question`);
+      return page.close();
+    }
+    await way('Publish').click();
+    await dialog.first().locator('.mo-dialog__actions button').last().click();
+    await page.waitForTimeout(400);
+    if (asked.includes('publish')) problems.push(`${label}: a time without a date was dropped without a question`);
+    else {
+      await dialog.last().getByRole('button', { name: 'Cancel', exact: true }).click();
+      if (!typed || (await time.inputValue()) !== typed) problems.push(`${label}: the time typed under Schedule is gone`);
+      await way('Publish').click();
+      await dialog.first().locator('.mo-dialog__actions button').last().click();
+      await dialog.last().getByRole('button', { name: 'Discard', exact: true }).click();
+    }
+  } else {
+    await page.getByRole('button', { name: 'More ways to publish' }).click();
+    const ways = await page.getByRole('menuitem').allInnerTexts();
+    if (ways.map((way) => way.trim()).join() !== 'Schedule,Unpublish') problems.push(`${label}: the menu beside Publish has ${ways}`);
+    await page.keyboard.press('Escape');
+    await publish.click();
+  }
+  await page.waitForTimeout(600);
+  if (asked.filter((action) => action === 'publish').length !== 1) problems.push(`${label}: the page was not published once (${asked})`);
+  if (await dialog.count()) problems.push(`${label}: a dialog is still open after publishing`);
+  if (phone) {
+    await publish.click();
+    const ways = await dialog.first().locator('.mo-button-group button').allInnerTexts();
+    if (ways.map((way) => way.trim()).join() !== 'Publish,Schedule,Unpublish')
+      problems.push(`${label}: with nothing new, the ways are ${ways}`);
+    else if (await dialog.first().locator('.mo-dialog__actions button').last().isEnabled())
+      problems.push(`${label}: nothing new can be published`);
+  }
+  await page.close();
+}
+
 export function register(unit) {
   for (const [width, height] of [
     [375, 740],
     [1280, 900],
   ])
     unit(`checkFullScreenDialog ${width}`, () => checkFullScreenDialog(width, height));
+  for (const [width, height] of [
+    [375, 740],
+    [1280, 900],
+  ])
+    unit(`checkPublishing ${width}`, () => checkPublishing(width, height));
   unit('checkLiveSideSheet 1280', () => checkLiveSideSheet(1280));
   unit('checkPhoneSheet 375', () => checkPhoneSheet(375));
   unit('checkComputerRestore 1280', () => checkComputerRestore(1280));
