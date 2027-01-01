@@ -8,7 +8,7 @@ import type { TabChoice } from '../components/TabChoice';
 import IconButton from '@theme/ui/IconButton';
 import Tooltip from '@theme/ui/Tooltip';
 import { ScreenAppBar } from './ScreenAppBar';
-import type { AppBarScrollBehavior } from '@theme/ui/AppBar';
+import type { AppBarProgress, AppBarScrollBehavior } from '@theme/ui/AppBar';
 import { SearchBarButton } from '@theme/ui/Search';
 import { Tab, TabPanel, Tabs } from '@theme/ui/Tabs';
 import { up } from './nav';
@@ -45,6 +45,7 @@ type Props<T extends string> = {
   wide?: boolean;
   panel?: boolean;
   full?: boolean;
+  progress?: AppBarProgress;
   appBar?: AppBarScrollBehavior;
   children: ReactNode;
 };
@@ -138,6 +139,7 @@ export default function Screen<T extends string>({
   home = false,
   panel = false,
   full = false,
+  progress,
   appBar,
   children,
 }: Props<T>) {
@@ -186,7 +188,7 @@ export default function Screen<T extends string>({
   const crumbs = back && back.href !== '#' && !focus ? [back] : [];
   const searchBar = home && !selection;
   const bar = (
-    <ScreenAppBar scrollBehavior={appBar} progress={publishing ? { label: t.app.buildProgress.label } : undefined}>
+    <ScreenAppBar scrollBehavior={appBar} progress={progress ?? (publishing ? { label: t.app.buildProgress.label } : undefined)}>
       <div className={`mo-editor-screen-bar ${home ? 'mo-editor-screen-bar-home' : 'mo-editor-screen-bar-sub'}`}>
         {menuButtonInTopBar && !back && !focus && (
           <MenuButton
@@ -226,7 +228,7 @@ export default function Screen<T extends string>({
         ) : (
           <>
             {!full && <div className="mo-editor-screen-bar-gap" />}
-            {!selection && <SearchButton />}
+            {!selection && !full && <SearchButton />}
           </>
         )}
         <div className="mo-row mo-row-end mo-keep mo-editor-screen-bar-actions">
@@ -237,7 +239,7 @@ export default function Screen<T extends string>({
             </>
           )}
         </div>
-        {!selection && <NotificationsButton />}
+        {!selection && !full && <NotificationsButton />}
         {!selection && home && <WebsiteLink />}
         {!selection && drawer}
       </div>

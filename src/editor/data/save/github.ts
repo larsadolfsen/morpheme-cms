@@ -120,6 +120,14 @@ export type OpenedPage = {
 
 export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
 
+type SavedPage = Required<Pick<OpenedPage, 'status'>> & { page: Record<string, any> };
+
+export const savePage = (page: Record<string, any>): Promise<SavedPage> =>
+  content('documents', { type: 'WebPage', action: 'save', page, openedAt: page.dateModified ?? null });
+
+export const publishPage = ({ '@id': id, dateModified: openedAt }: Record<string, any>): Promise<SavedPage> =>
+  content('documents', { type: 'WebPage', action: 'publish', id, openedAt });
+
 export const inCookieList = (path: string) => isJsonIn(path, config.cookieList);
 
 const isContent = (path: string) =>
