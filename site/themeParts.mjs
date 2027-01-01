@@ -39,6 +39,7 @@ export const THEME_PARTS = [
   { id: 'SkeletonLoader', group: 'ui', prefixes: ['mo-skeleton'] },
   { id: 'Image', group: 'ui', prefixes: ['mo-image-frame'] },
   { id: 'Snackbar', group: 'ui', prefixes: ['mo-snackbar'] },
+  { id: 'Banner', group: 'ui', prefixes: ['mo-banner'] },
   { id: 'Tooltip', group: 'ui', prefixes: ['mo-tooltip'] },
   { id: 'NavigationBar', group: 'ui', prefixes: ['mo-nav-bar'] },
   { id: 'NavigationRail', group: 'ui', prefixes: ['mo-nav-rail'] },

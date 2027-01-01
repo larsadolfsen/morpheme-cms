@@ -85,6 +85,7 @@ export {
   CircularProgressIndicator as SiteCircularProgressIndicator,
 } from '@theme/ui/ProgressIndicator';
 export { default as SiteSnackbar } from '@theme/ui/Snackbar';
+export { default as SiteBanner } from '@theme/ui/Banner';
 export { default as SiteTooltip } from '@theme/ui/Tooltip';
 export { default as siteRipples } from '@theme/behaviors/ripple/ripple.script';
 export { default as SiteNavigationBar, NavigationBarItem as SiteNavigationBarItem } from '@theme/ui/NavigationBar';

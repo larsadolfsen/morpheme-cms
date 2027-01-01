@@ -1,4 +1,5 @@
 import type { BottomSheetControls } from '@theme/ui/bottomSheetControl';
+import { stackUnder } from '@theme/behaviors/on-scroll/onScroll';
 import { closedPromotions, openItself } from './openItself';
 
 export default function promotions() {
@@ -39,6 +40,20 @@ export default function promotions() {
       openItself(dialog, promotion, Number(openAt ?? 0), () => closed.has(dialog.id) || open(dialog));
   }
 
+  const notification = document.querySelector<HTMLElement>('[data-promotion="top"]');
+  const closeNotification = () => {
+    closed.add(notification!.id);
+    notification!.hidden = true;
+  };
+  if (notification) {
+    stackUnder(notification, ".mo-app-bar:is([data-scroll-behavior='Sticky'], [data-scroll-behavior='HideOnScroll'])");
+    notification.addEventListener('command', (event) => {
+      if ((event as Event & { command: string }).command === '--close') closeNotification();
+    });
+    notification.addEventListener('promotion:done', () => closed.add(notification.id));
+    addEventListener('pageshow', () => (notification.hidden = closed.has(notification.id)));
+  }
+
   if (!('commandForElement' in HTMLButtonElement.prototype))
     document.addEventListener('click', (event) => {
       const button = (event.target as Element).closest('button[commandfor]');
@@ -46,5 +61,6 @@ export default function promotions() {
       const command = button?.getAttribute('command');
       if (dialog && command === 'show-modal') open(dialog);
       if (dialog && command === 'close') dialog.close();
+      if (command === '--close' && button?.getAttribute('commandfor') === notification?.id) closeNotification();
     });
 }

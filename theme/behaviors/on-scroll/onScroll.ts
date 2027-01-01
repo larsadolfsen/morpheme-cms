@@ -28,6 +28,19 @@ function compress(bar: HTMLElement, start: number, saved: number, margin: number
   return animations;
 }
 
+/** Keeps `--mo-comp-app-bar-stack-offset` on an element as tall as the bars before it that match `bars`. */
+export function stackUnder(element: HTMLElement, bars: string) {
+  const stack = () => {
+    let height = 0;
+    for (let other = element.previousElementSibling; other; other = other.previousElementSibling)
+      if (other.matches(bars)) height += (other as HTMLElement).offsetHeight;
+    element.style.setProperty('--mo-comp-app-bar-stack-offset', `${height}px`);
+  };
+  const sizes = new ResizeObserver(stack);
+  for (let other = element.previousElementSibling; other; other = other.previousElementSibling) sizes.observe(other);
+  return { stack, sizes };
+}
+
 export default function trackOnScroll(bar: HTMLElement) {
   let start = 0;
   let width = innerWidth;
@@ -56,14 +69,7 @@ export default function trackOnScroll(bar: HTMLElement) {
     bar.toggleAttribute('data-collapsed', folded);
     bar.style.marginBlockEnd = folded ? `${folding.margin}px` : '';
   };
-  const stack = () => {
-    let height = 0;
-    for (let other = bar.previousElementSibling; other; other = other.previousElementSibling)
-      if (other.matches(".mo-app-bar[data-scroll-behavior='Sticky']")) height += (other as HTMLElement).offsetHeight;
-    bar.style.setProperty('--mo-comp-app-bar-stack-offset', `${height}px`);
-  };
-  const sizes = new ResizeObserver(stack);
-  for (let other = bar.previousElementSibling; other; other = other.previousElementSibling) sizes.observe(other);
+  const { stack, sizes } = stackUnder(bar, ".mo-app-bar[data-scroll-behavior='Sticky']");
   const update = () => {
     stack();
     const { position, top: inset } = getComputedStyle(bar);

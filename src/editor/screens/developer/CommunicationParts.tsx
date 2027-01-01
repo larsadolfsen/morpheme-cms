@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   SiteBadge,
+  SiteBanner,
   SiteButton,
   SiteCircularProgressIndicator,
   SiteCard,
@@ -241,6 +242,20 @@ export default function CommunicationParts() {
             </Example>
             <Example label={eg(7)} flat>
               <SiteSnackbar text={say.preview} links={say.links.map((text) => ({ text, href: '' }))} />
+            </Example>
+          </div>
+        </Preview>
+      </Part>
+      <Part name="Banner" use={say.banner}>
+        <Preview>
+          <div className="mo-stack">
+            <Example label={eg(1)} flat>
+              <SiteBanner text={say.closedText} label={say.notice} closeLabel={say.close} />
+            </Example>
+            <Example label={eg(2)} flat>
+              <SiteBanner text={say.closedText} label={say.notice} closeLabel={say.close}>
+                <SiteButton kind="text">{say.seeHours}</SiteButton>
+              </SiteBanner>
             </Example>
           </div>
         </Preview>

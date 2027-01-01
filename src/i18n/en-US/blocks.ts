@@ -533,6 +533,11 @@ export const blocks = {
     label: 'Bottom sheet',
     hint: 'A sheet that a button opens.',
   },
+  notification: {
+    label: 'Notification',
+    hint: 'A message along the top.',
+    description: 'Text',
+  },
   actionBar: {
     label: 'Action bar',
     hint: 'Buttons along the bottom of the page.',

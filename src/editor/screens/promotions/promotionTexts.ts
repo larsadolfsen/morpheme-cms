@@ -32,6 +32,7 @@ export function promotionBlocks(files: Files) {
 
 export const nameOf = (promotion: Record<string, any>): string =>
   promotion.name ||
+  promotion.description ||
   (promotion.potentialAction ?? []).flatMap((action: { name?: string }) => action.name ?? []).join(', ') ||
   (blockOf(promotion)?.label ?? '');
 

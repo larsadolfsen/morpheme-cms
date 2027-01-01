@@ -11,6 +11,7 @@ if (!existsSync(DIST)) {
 const PAGE = '/blocks/promotions/';
 const APP = { id: 'pn7vt', app: 'event-notes' };
 const SHEET = 'ps6dk';
+const NOTIFICATION = 'pn2bf';
 const COPY = { id: 'pw8rt', text: '1 Harbor Street' };
 const problems = [];
 const { server, site } = await serveBuilt(DIST);
@@ -50,6 +51,25 @@ async function openByButton(page, label, id) {
   return opened;
 }
 
+async function checkNotification(page, label) {
+  const shown = () => page.locator(`#${NOTIFICATION}`).isVisible();
+  const top = () => page.locator(`#${NOTIFICATION}`).evaluate((el) => el.getBoundingClientRect().bottom);
+  await page.goto(`${site}${PAGE}`);
+  if (!(await page.locator(`.mo-header ~ #${NOTIFICATION} ~ main`).count())) problems.push(`${label}: not between the header and the text`);
+  await page.mouse.move(100, 400);
+  await page.mouse.wheel(0, 400);
+  await page.waitForTimeout(1000);
+  if ((await top()) > 0) problems.push(`${label}: still on the screen after scrolling down`);
+  await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(1000);
+  if ((await top()) <= 0) problems.push(`${label}: not back after scrolling up`);
+  await page.locator(`#${NOTIFICATION} button[command="--close"]`).click();
+  if (await shown()) problems.push(`${label}: the close button did not close it`);
+  await page.goto(`${site}${PAGE}`, { waitUntil: 'commit' });
+  await page.locator('main').waitFor();
+  if (await shown()) problems.push(`${label}: closed, but back on the next page`);
+}
+
 async function checkScope(page, label, { id, app }) {
   const found = await page.evaluate(
     ([id, app]) => {
@@ -87,6 +107,7 @@ for (const [width, height] of [
   await at("an app's promotion", async (page, label) => {
     if (await openByButton(page, label, APP.id)) await checkScope(page, label, APP);
   });
+  await at('a notification', checkNotification);
   await at('a bottom sheet', (page, label) => openByButton(page, label, SHEET));
   await at('a button in a promotion', async (page, label) => {
     if (await openByButton(page, label, COPY.id)) await checkCopy(page, label, `dialog#${COPY.id}`, COPY.text);
@@ -103,4 +124,6 @@ if (problems.length) {
   console.error(`check-promotions failed (${problems.length}):\n${problems.map((p) => `  ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log("check-promotions: buttons open the promotions, an app's CSS stays in its promotion, and a copy button says what it did.");
+console.log(
+  "check-promotions: buttons open the promotions, an app's CSS stays in its promotion, a notification stays closed, and a copy button says what it did.",
+);

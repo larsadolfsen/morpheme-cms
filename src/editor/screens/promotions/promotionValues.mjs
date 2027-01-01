@@ -38,6 +38,8 @@ export const ownValuesOf = (promotion, fields, kindOf) =>
       .map((field) => [field.name, formValue(field, promotion[field.name], kindOf)]),
   );
 
+const kindAt = (componentType, i) => (componentType === 'Banner' ? 'text' : i ? 'outlined' : 'filled');
+
 /** @param {Row} promotion @returns {Partial<Shown>} */
 export function shownValuesOf({ isPartOf, filter, openOn, openAt, showOnTarget }) {
   const pages = [isPartOf ?? []].flat().map((part) => part['@id']);
@@ -79,7 +81,7 @@ export function rowOf(promotion, fields, own, shown, addressOf) {
           return [
             name,
             actionsOfButtons(
-              own[name].map((button, i) => ({ ...button, kind: i ? 'outlined' : 'filled', href: targetOf(button, addressOf) })),
+              own[name].map((button, i) => ({ ...button, kind: kindAt(promotion.componentType, i), href: targetOf(button, addressOf) })),
             ),
           ];
         return [name, type === 'image' ? { contentUrl: own[name] } : own[name]];
