@@ -89,11 +89,11 @@
     bottom: anchor(--mo-action-bar top, env(safe-area-inset-bottom));
     max-width: calc(100% - 2 * var(--mo-ref-space-200));
   }
-  body:has([data-place='corner']) .mo-snackbar__stack {
+  body:has([data-place='corner']:not([hidden])) .mo-snackbar__stack {
     bottom: calc(anchor(--mo-action-button top) + var(--mo-ref-space-200));
   }
   @supports not (bottom: anchor(top)) {
-    body:has([data-place='corner']) .mo-snackbar__stack {
+    body:has([data-place='corner']:not([hidden])) .mo-snackbar__stack {
       bottom: calc(var(--mo-comp-fab-large-size, 6rem) + var(--mo-ref-space-800) + var(--mo-ref-space-500) + env(safe-area-inset-bottom));
     }
     body:has(.mo-action-bar) [data-place='corner'] {

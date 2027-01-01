@@ -2,7 +2,7 @@ import { actionsOfButtons, buttonsOfActions } from '../../../../lib/itemList.mjs
 import { buttonKindAt } from '../../../../lib/promotions.mjs';
 
 /** @typedef {Record<string, any>} Row */
-/** @typedef {{ where: string, pages: string[], tags: string[], openOn: string, delay: string, scroll: string, showOnTarget: boolean }} Shown when and where a promotion is shown, as its form holds it */
+/** @typedef {{ where: string, pages: string[], tags: string[], openOn: string, delay: string, scroll: string, showOnTarget: boolean, reopens: boolean, reopenLabel: string }} Shown when and where a promotion is shown, as its form holds it */
 
 const EVERY_PAGE = 'site';
 const AT = { time: 'delay', scroll: 'scroll' };
@@ -40,7 +40,7 @@ export const ownValuesOf = (promotion, fields, kindOf) =>
   );
 
 /** @param {Row} promotion @returns {Partial<Shown>} */
-export function shownValuesOf({ isPartOf, filter, openOn, openAt, showOnTarget }) {
+export function shownValuesOf({ isPartOf, filter, openOn, openAt, showOnTarget, reopenLabel }) {
   const pages = [isPartOf ?? []].flat().map((part) => part['@id']);
   return {
     ...(pages.includes(EVERY_PAGE) ? { where: 'all' } : pages.length ? { where: 'some', pages } : {}),
@@ -48,6 +48,7 @@ export function shownValuesOf({ isPartOf, filter, openOn, openAt, showOnTarget }
     ...(openOn ? { openOn } : {}),
     ...(openAt === undefined ? {} : { [AT[openOn]]: String(openAt) }),
     ...(showOnTarget ? { showOnTarget } : {}),
+    ...(reopenLabel ? { reopens: true, reopenLabel } : {}),
   };
 }
 
@@ -69,7 +70,7 @@ const placeOf = ({ where, pages, tags }, match = 'any') => {
  * @returns {Row}
  */
 export function rowOf(promotion, fields, own, shown, addressOf) {
-  const { isPartOf, filter, openOn: _openOn, openAt: _openAt, showOnTarget: _showOnTarget, ...rest } = promotion;
+  const { isPartOf, filter, openOn: _openOn, openAt: _openAt, showOnTarget: _showOnTarget, reopenLabel: _reopenLabel, ...rest } = promotion;
   const alsoOn = isPartOf && filter && shown.where === shownValuesOf(promotion).where ? { isPartOf } : {};
   const kept = Object.fromEntries(Object.entries(rest).filter(([name]) => !fields.some((field) => field.name === name)));
   const content = Object.fromEntries(
@@ -96,5 +97,6 @@ export function rowOf(promotion, fields, own, shown, addressOf) {
     ...(shown.openOn ? { openOn: shown.openOn } : {}),
     ...(AT[shown.openOn] ? { openAt: Number(shown[AT[shown.openOn]]) } : {}),
     ...(shown.showOnTarget ? { showOnTarget: true } : {}),
+    ...(shown.reopenLabel ? { reopenLabel: shown.reopenLabel } : {}),
   };
 }

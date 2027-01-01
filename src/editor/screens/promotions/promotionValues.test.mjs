@@ -19,7 +19,14 @@ test('a stored promotion comes back unchanged from its form', () => {
   const keywords = { match: 'any', rules: [{ field: 'keywords', comparison: 'contains', value: 'food' }] };
   for (const row of [
     { ...popup, isPartOf: { '@id': 'site' }, openOn: 'time', openAt: 0, potentialAction: actions },
-    { ...popup, isPartOf: [{ '@id': 'p1' }, { '@id': 'p2' }], openOn: 'scroll', openAt: 60, showOnTarget: true },
+    {
+      ...popup,
+      isPartOf: [{ '@id': 'p1' }, { '@id': 'p2' }],
+      openOn: 'scroll',
+      openAt: 60,
+      showOnTarget: true,
+      reopenLabel: 'Get 10% off',
+    },
     { ...popup, filter: keywords, openOn: 'exit', image: { '@id': 'i1', contentUrl: '/images/a.webp' } },
     { ...popup, isPartOf: [{ '@id': 'p1' }], filter: keywords, openOn: 'exit' },
     { ...popup, openOn: 'button', image: { '@id': 'gone' } },

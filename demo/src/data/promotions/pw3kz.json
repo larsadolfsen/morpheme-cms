@@ -11,6 +11,7 @@
       ],
       "openOn": "scroll",
       "openAt": 60,
+      "reopenLabel": "Get 10% off",
       "name": "10% off your first order",
       "description": "Sign up and save on your first order.",
       "image": {
@@ -29,7 +30,11 @@
           "target": "#pw8rt",
           "componentType": "OutlinedButton"
         }
-      ]
+      ],
+      "publication": {
+        "@type": "PublicationEvent",
+        "startDate": "2026-12-30T00:00:00.000Z"
+      }
     },
     {
       "@type": "ImageObject",

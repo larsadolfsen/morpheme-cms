@@ -75,10 +75,15 @@ export function conflictTexts(entry: PromotionEntry, { promotions, pages }: Prom
     const shown = shared.slice(0, namesShown).map((page) => page.name);
     const rest = shared.length - shown.length;
     const on = joined(rest ? [...shown, say.morePages(rest)] : shown);
+    const reopened = placeOf(entry.promotion) !== placeOf(other.promotion) && [entry, other].find(({ promotion }) => promotion.reopenLabel);
     return {
       id: `${other.promotion['@id']} ${shows} ${live}`,
       title: say.samePlace(name),
-      text: `${live ? say.sharedLive(on) : say.shared(on)} ${say.shows[shows](name)}`,
+      text: [
+        ...(reopened ? [say.reopening(nameOf(reopened.promotion))] : []),
+        live ? say.sharedLive(on) : say.shared(on),
+        say.shows[shows](name),
+      ].join(' '),
     };
   });
 }
