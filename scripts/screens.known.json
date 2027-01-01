@@ -134,7 +134,6 @@
     "src/MediaPanel.tsx: mo-editor-media-panel",
     "src/MediaPanel.tsx: mo-editor-media-panel-actions",
     "src/MediaPanel.tsx: mo-editor-media-panel-preview",
-    "src/MediaProviderPicker.tsx: mo-editor-image-results",
     "src/PreviewScreen.tsx: has a style of its own",
     "src/PreviewScreen.tsx: has a style of its own",
     "src/PreviewScreen.tsx: mo-editor-preview-bar",

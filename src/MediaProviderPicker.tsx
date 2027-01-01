@@ -5,6 +5,7 @@ import { SearchBar } from './editor/components/SearchBar';
 import Button from '@theme/ui/Button';
 import TextField from '@theme/ui/TextField';
 import { SiteImageTile } from './themeUi';
+import { ratioOf } from './editor/screens/files/Thumb';
 import { t } from './i18n';
 import {
   ProviderError,
@@ -30,7 +31,7 @@ export default function MediaProviderPicker({
   const [key, setKey] = useState('');
   const [keyProblem, setKeyProblem] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [items, setItems] = useState<MediaItem[]>([]);
+  const [results, setResults] = useState<MediaItem[][]>([]);
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -52,7 +53,7 @@ export default function MediaProviderPicker({
         searchProvider(provider, query.trim(), 1)
           .then((r) => {
             if (stale) return;
-            setItems(r.items);
+            setResults(r.items.length ? [r.items] : []);
             setPages(r.totalPages);
             setPage(1);
           })
@@ -75,7 +76,10 @@ export default function MediaProviderPicker({
     setLoading(true);
     try {
       const r = await searchProvider(provider, query.trim(), page + 1);
-      setItems((all) => [...all, ...r.items.filter((i) => !all.some((a) => a.id === i.id))]);
+      setResults((all) => {
+        const added = r.items.filter((i) => !all.flat().some((a) => a.id === i.id));
+        return added.length ? [...all, added] : all;
+      });
       setPage(page + 1);
       setPages(r.totalPages);
     } catch {
@@ -130,27 +134,29 @@ export default function MediaProviderPicker({
           {null}
         </Notice>
       ) : null}
-      {items.length ? (
-        <ul className="mo-editor-image-results">
-          {items.map((item) => (
-            <li key={item.id}>
-              <SiteImageTile
-                label={item.alt || text.credit(item.credit.name, provider.label)}
-                ratio={1}
-                disabled={busy}
-                onClick={() => onPick(item)}
-              >
-                <img src={providerImage(provider, item.thumb)} alt="" loading="lazy" className="mo-cover" />
-              </SiteImageTile>
-            </li>
-          ))}
-        </ul>
+      {results.length ? (
+        results.map((items, n) => (
+          <ul key={n} className="mo-staggered-grid">
+            {items.map((item) => (
+              <li key={item.id}>
+                <SiteImageTile
+                  label={item.alt || text.credit(item.credit.name, provider.label)}
+                  ratio={ratioOf(item)}
+                  disabled={busy}
+                  onClick={() => onPick(item)}
+                >
+                  <img src={providerImage(provider, item.thumb)} alt="" loading="lazy" className="mo-cover" />
+                </SiteImageTile>
+              </li>
+            ))}
+          </ul>
+        ))
       ) : loading ? (
         <EmptyNote busy>{text.loading}</EmptyNote>
       ) : (
         <EmptyNote>{text.none}</EmptyNote>
       )}
-      {items.length && (pages === null || page < pages) ? (
+      {results.length && (pages === null || page < pages) ? (
         <Button kind="outlined" busy={loading} onClick={() => void more()}>
           {text.more}
         </Button>
