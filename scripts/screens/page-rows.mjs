@@ -816,7 +816,7 @@ async function checkFabAboveFooter(width) {
       const parts = [...document.querySelectorAll('footer.mo-footer a, footer.mo-footer span')].map((e) => e.getBoundingClientRect());
       return {
         shown: c.visibility === 'visible' && Number(c.opacity) > 0.99 && (c.scale === 'none' || c.scale === '1'),
-        hidden: c.visibility === 'hidden',
+        hidden: Number(c.opacity) === 0 && c.pointerEvents === 'none',
         fab,
         row,
         overlap: parts.some((r) => r.width && r.left < fab.right && r.right > fab.left && r.top < fab.bottom && r.bottom > fab.top),

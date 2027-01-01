@@ -1,0 +1,22 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pf4bm",
+      "componentType": "SmallExtendedFab",
+      "isPartOf": [
+        {
+          "@id": "lphrz"
+        }
+      ],
+      "potentialAction": [
+        {
+          "@id": "pa9mv",
+          "name": "Book a meeting",
+          "target": "/contact/",
+          "icon": "calendar_today"
+        }
+      ]
+    }
+  ]
+}

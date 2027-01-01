@@ -33,6 +33,13 @@ test('a stored promotion comes back unchanged from its form', () => {
       description: 'We are closed on Friday.',
       potentialAction: [{ '@id': 'a6', name: 'Opening hours', target: '#g2', componentType: 'TextButton' }],
     },
+    {
+      '@type': 'WebPageElement',
+      '@id': 'g4',
+      componentType: 'LargeExtendedFab',
+      isPartOf: { '@id': 'site' },
+      potentialAction: [{ '@id': 'a7', name: 'Book a meeting', target: '/menu/', icon: 'calendar_today' }],
+    },
   ])
     assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
 });
