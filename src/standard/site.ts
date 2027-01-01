@@ -95,6 +95,6 @@ export type StandardSite = {
     choose(choice: PostChoice, count: number): Promise<{ posts: ListedPost[]; random: boolean }>;
     list(categories: string[]): Promise<ListedPost[]>;
     all(choice: PostChoice): { href: string; tag?: string };
-    image(src: string): { srcset?: string; width?: number; height?: number; alt?: string };
+    image(src: string): { srcset?: string; width?: number; height?: number };
   };
 };

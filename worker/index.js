@@ -25,7 +25,7 @@ import {
   appTasks,
   appUploads,
   deleteOldFailures,
-  retryPurges,
+  retryDeploy,
   runPageTasks,
   runTasks,
   saveFailure,
@@ -253,7 +253,9 @@ export default {
           waitForBuilds(env),
           watchUpdate(env),
           postRelease(env),
-          ready.then(() => retryPurges(env)).catch((e) => console.error(`Cache clearings could not be retried: ${e.message}`)),
+          ready
+            .then(() => retryDeploy(env))
+            .catch((e) => console.error(`What a change left to do on the host could not be retried: ${e.message}`)),
           ...Object.entries(installed)
             .filter(([id, app]) => app.task && idOf(id))
             .map(([id, app]) =>

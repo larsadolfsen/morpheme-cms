@@ -299,6 +299,10 @@
       grid-row: 4;
       margin-top: 1.5rem;
     }
+    .mo-dialog.mo-is-full-screen .mo-dialog__actions {
+      grid-column: 1 / -1;
+      grid-row: 4;
+    }
   }
   @media (width < 37.5rem) {
     :where(dialog).mo-is-modal:has(> .mo-dialog.mo-is-full-screen, > [data-mo-app] > .mo-dialog.mo-is-full-screen) {
@@ -366,6 +370,16 @@
       padding: 1.5rem; /* "Top/left/right padding 24dp" (specs) */
       overflow-y: auto;
       scroll-timeline: --mo-dialog-scroll block;
+    }
+    .mo-dialog.mo-is-full-screen .mo-dialog__actions {
+      align-items: center;
+      box-sizing: content-box;
+      min-height: var(--mo-comp-full-screen-dialog-action-bar-container-height);
+      margin: 0;
+      padding-inline: var(--mo-ref-space-300);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      background: var(--mo-comp-full-screen-dialog-action-bar-container-color);
+      box-shadow: var(--mo-comp-full-screen-dialog-action-bar-container-elevation);
     }
     /* On scroll the header is in a surface container at the second elevation (the tokens' on-scroll values). */
     @supports (animation-timeline: scroll()) {

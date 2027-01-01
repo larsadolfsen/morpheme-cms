@@ -32,7 +32,8 @@ An `OutlinedCard` block with 2 entries, as JSON in the `data` column of its row:
         "name": "Pro",
         "description": "Everything in Basic, plus a custom domain.",
         "image": {
-          "@id": "m3q7z"
+          "@id": "m3q7z",
+          "description": "The start page of the Pro plan"
         },
         "offers": {
           "price": 19,

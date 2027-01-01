@@ -101,7 +101,7 @@ The behavior is a hook, a store, and the pure rules they read. A component never
 
 1. Import the hook: `import { useSelection } from '@theme/behaviors/selectable/useSelection'`
 2. Call it once per list, with the keys in display order
-3. Spread `selection.row(key)` on the list item. The [list](../../components/list/overview.md) draws the checkbox, the selected state, and the long press from it
+3. Spread `selection.row(key)` on the list item. The [list](../../components/list/overview.md) draws the checkbox, the selected state, and the long press from it. A [card](../../components/card/code.md#let-people-select-cards) takes its `selection` from it
 4. Show how many parts are selected while `selection.selecting` is `true`, with a way to clear them
 5. Read `selection.keys` in the action. Call `selection.removed()` after the action removes the parts
 6. Draw the selected state with the component's tokens, never in the behavior
@@ -140,7 +140,7 @@ A block sets them on its own class, like any other token.
 
 ## What's missing
 
-- Which components besides the list attach it, like the card and the media tile
+- Which components besides the list and the card attach it, like the media tile
 - A setting that lets a block turn selecting on or off
 - One name for a part's key: the list uses a string, and a page uses a place
 

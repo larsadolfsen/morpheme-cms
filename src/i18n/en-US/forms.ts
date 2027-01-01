@@ -72,8 +72,10 @@ export const forms = {
   writeAddress: 'Write the URL with letters or digits.',
   versions: {
     publish: 'Publish',
+    publishText: 'Your latest changes go on the website.',
+    isLatest: 'The website already shows your latest changes.',
+    publishWay: 'Ways to publish',
     publishMenu: 'More ways to publish',
-    statusMenu: 'Status',
     switchLabel: 'Version to edit',
     noticeLiveTitle: 'You are editing the published version',
     noticeLive: 'What you save here goes on the website at once. A draft is waiting and stays as it is.',
@@ -84,6 +86,8 @@ export const forms = {
     overwriteText: (post: boolean) =>
       `The ${post ? 'post' : 'page'} on the website was changed after these changes were saved. Publishing replaces it with these changes.`,
     live: 'Published',
+    tabs: 'Version',
+    liveShown: 'The website shows this version',
     scheduled: 'Scheduled',
     draft: 'Draft',
     switchTitle: 'Switch version?',

@@ -71,7 +71,8 @@ An outlined card block with two entries, as JSON in the `data` column of its row
         "name": "Fast",
         "description": "Pages are served from the edge.",
         "image": {
-          "@id": "m1fa"
+          "@id": "m1fa",
+          "description": "A runner crossing a finish line"
         },
         "url": "/speed/"
       }
@@ -176,13 +177,13 @@ A Media block of two images, as JSON in the `data` column of its row:
       "@type": "ListItem",
       "@id": "g7q3",
       "position": 1,
-      "item": { "@type": "ImageObject", "@id": "m2k4", "caption": "The harbor at dawn", "keywords": ["harbor"] }
+      "item": { "@type": "ImageObject", "@id": "m2k4", "description": "Fishing boats in the old harbor", "caption": "The harbor at dawn", "keywords": ["harbor"] }
     },
     {
       "@type": "ListItem",
       "@id": "g7q5",
       "position": 2,
-      "item": { "@type": "ImageObject", "@id": "m2k8", "caption": "The market square", "keywords": ["market"] }
+      "item": { "@type": "ImageObject", "@id": "m2k8", "description": "Stalls on the market square", "caption": "The market square", "keywords": ["market"] }
     }
   ]
 }

@@ -4,7 +4,9 @@ import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { scriptHashes } from '../lib/csp.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
+import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
+import { LAST_CHANGE } from '../lib/storage/storage.mjs';
 import { binOf } from './bin.mjs';
 import { seedSql } from './database-seed.mjs';
 import { startServer, startWorker } from './draw-pages.mjs';
@@ -191,6 +193,9 @@ export async function checkHtmlBuild(site, directory) {
   const sql = await seedSql(documents, seed);
   mkdirSync(join(site, '.morpheme'), { recursive: true });
   cpSync(join(seed, 'seed.sqlite'), join(site, '.morpheme', 'site.sqlite'));
+  const database = sqliteConnection(join(site, '.morpheme', 'site.sqlite'));
+  const [{ id: change }] = await database.run(LAST_CHANGE);
+  database.close?.();
   const build = [binOf('astro', 'astro', site), 'build'];
   execFileSync(process.execPath, build, { cwd: site, stdio: 'inherit' });
 
@@ -219,6 +224,11 @@ export async function checkHtmlBuild(site, directory) {
   for (const path of readdirSync(dist, { recursive: true, encoding: 'utf8' }))
     if (/\.(html|json|xml)$/.test(path) && /Draft page|draft-in-database/.test(built(path)))
       problems.push(`a draft is in the build's ${path}`);
+
+  const server = join(site, 'dist-server');
+  const code = readdirSync(server, { recursive: true, encoding: 'utf8' }).filter((path) => /\.m?js$/.test(path));
+  if (!code.some((path) => readFileSync(join(server, path), 'utf8').includes(change)))
+    problems.push('the Worker does not know which change it was built with');
 
   const copy = join(site, '.morpheme', 'build.sqlite');
   if (existsSync(copy)) problems.push('the copy of the content is still there after the build');

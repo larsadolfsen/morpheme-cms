@@ -16,6 +16,9 @@ export type SeoInput = {
   keyword?: string;
   noindex?: boolean;
   canonical?: string;
+  image?: string;
+  imageAlt?: string;
+  imageDecorative?: boolean;
   relations?: { pages?: { value: string }[]; fixed?: { value: string }[]; blog?: { value: string }[] };
 };
 
@@ -33,6 +36,9 @@ export function seoInputOf(values: Record<string, unknown>, body: string, post: 
     keyword: text('keyword'),
     noindex: values.noindex === true,
     canonical: text('canonical'),
+    image: text('image'),
+    imageAlt: text('imageAlt'),
+    imageDecorative: values.imageDecorative === true,
     relations,
   };
 }
@@ -181,7 +187,7 @@ export function seoRating(input: SeoInput): SeoCheck[] {
     const inText = hasWord(firstParagraph(input.body), keyword);
     checks.push({ ok: inText, text: r.keywordInText(keyword, inText), fix: inText ? undefined : r.fixKeywordInText });
   }
-  const shown = images(input.body);
+  const shown = images(input.body, input);
   if (shown.length) {
     const without = shown.filter((image) => !altUseOk(image)).length;
     checks.push(without ? { ok: false, text: r.noAlt(without), fix: r.fixAlt } : { ok: true, text: r.allAlt });

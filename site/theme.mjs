@@ -507,8 +507,7 @@ export function themePlugin() {
       if (id === '\0' + THEME_COVERAGE) return coverageModule(activeTheme());
       if (id === '\0' + SITE_FACTS) return `export default ${JSON.stringify(reduceFacts(detectFacts(process.cwd())))};`;
       if (id === '\0' + IMAGE_DATA) {
-        const [{ readImageData }, { config }] = await Promise.all([import('./imageData.mjs'), import('./siteConfig.mjs')]);
-        return `export default ${JSON.stringify(readImageData(config.fileRecords))};`;
+        return `export default ${JSON.stringify((await import('./imageData.mjs')).readImageData())};`;
       }
       if (id === '\0' + VIDEO_DATA) {
         const data = (await import('../lib/videoFiles.mjs')).readVideoData();

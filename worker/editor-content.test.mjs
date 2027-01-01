@@ -14,10 +14,11 @@ import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { entriesWithRows, headerRows } from '../lib/storage/pageBody.mjs';
-import { wholeImage } from '../src/imageAlt.mjs';
+import { filledImage, wholeImage } from '../src/imageAlt.mjs';
 import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
+import { promotionList } from '../lib/storage/promotionList.mjs';
 import { withFallback } from '../lib/storage/providers.mjs';
 import { idsIn, openStorage } from '../lib/storage/storage.mjs';
 import { importDocuments } from '../lib/storage/transfer.mjs';
@@ -1036,7 +1037,7 @@ describe('/api/content', () => {
         await list.publish({ id: 'p9', openedAt: saved.page.dateModified });
         const live = (await gateway.get({ kind: 'visitor' }, { id: 'p9' })).value;
         const record = (await holder.get({ kind: 'visitor' }, { id: live.image['@id'] })).value;
-        const { contentUrl, description, decorative } = { ...record, ...live.image };
+        const { contentUrl, description, decorative } = filledImage(live.image, record);
         assert.deepEqual(saved.rows.find((row) => row['@id'] === saved.page.image['@id'])?.contentUrl, contentUrl);
         return [live.datePublished, contentUrl, description || undefined, decorative];
       };
@@ -1072,13 +1073,40 @@ describe('/api/content', () => {
       assert.ok(!files.store.get('src/content/blog/news.md')?.includes('imageAlt'));
       if (where.database) {
         const [, address, alt] = await change(() => ({ image: { contentUrl: LIBRARY.contentUrl } }));
-        assert.deepEqual([address, alt], [LIBRARY.contentUrl, 'A row']);
-        await change(use({ description: 'A row', decorative: false }));
-        const { page } = await list.open({ url: '/news/' });
-        if (!where.inFile) assert.deepEqual(Object.keys(page.image), ['@id']);
+        assert.deepEqual([address, alt], [LIBRARY.contentUrl, undefined]);
+        assert.equal((await change(use({ description: 'A row', decorative: false })))[2], 'A row');
       }
       assert.ok(!files.store.get('src/content/blog/other.md').includes('For this post'));
     }
+  });
+
+  test('a promotion gets the alt text of the image chosen for it, and keeps it when the image’s own text changes', async () => {
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    const gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
+    const photo = { '@type': 'ImageObject', '@id': 'photo', contentUrl: '/media/a.png', description: 'A row' };
+    const line = { '@type': 'ImageObject', '@id': 'line', contentUrl: '/media/b.png', description: 'A line', decorative: true };
+    await gateway.save(
+      writer,
+      [photo, line].map((document) => ({ document, openedAt: null })),
+    );
+    const { save } = promotionList(gateway, { writer });
+    const saved = async (promotion, openedAt = null) => {
+      const { id, promotions } = await save({ promotion, openedAt });
+      return promotions.find((each) => each.promotion['@id'] === id).promotion;
+    };
+    const made = await saved({ componentType: 'StandardBottomSheet', name: 'Sale', image: { contentUrl: photo.contentUrl } });
+    assert.equal(made.image.description, 'A row');
+    const { dateModified } = (await gateway.get(writer, { id: 'photo' })).value;
+    await gateway.save(writer, [{ document: { ...photo, description: 'Changed' }, openedAt: dateModified }]);
+    const renamed = await saved({ ...made, name: 'Big sale' }, made.dateModified);
+    assert.deepEqual([renamed.name, renamed.image.description], ['Big sale', 'A row']);
+    const image = (description) => ({ contentUrl: photo.contentUrl, description });
+    const described = await saved({ ...renamed, image: image('The sale') }, renamed.dateModified);
+    const cleared = await saved({ ...described, image: image('') }, described.dateModified);
+    assert.deepEqual([described.image.description, cleared.image.description], ['The sale', undefined]);
+    const other = await saved({ ...cleared, image: { contentUrl: line.contentUrl } }, cleared.dateModified);
+    assert.deepEqual([other.image.description, other.image.decorative], [undefined, true]);
   });
 
   test('on GitHub, two posts with the same image each keep their own alt text', async () => {
@@ -1090,8 +1118,8 @@ describe('/api/content', () => {
     const provider = githubProvider(files);
     const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
     const shown = async (name) => {
-      const { page, rows } = await list.open({ url: `/${name}/` });
-      const { description, decorative } = { ...rows.find((row) => row['@id'] === page.image['@id']), ...page.image };
+      const { page } = await list.open({ url: `/${name}/` });
+      const { description, decorative } = page.image;
       return { page, alt: [description || undefined, decorative || undefined] };
     };
     assert.deepEqual((await shown('first')).alt, ['Mine', undefined]);
@@ -1163,8 +1191,8 @@ describe('/api/content', () => {
     }
   });
 
-  test('in a database, a post follows its image’s alt text again after an undo of a saved change', async () => {
-    for (const library of ['Library', undefined]) {
+  test('in a database, an undo of a saved change brings back a post’s own alt text, or that it has none', async () => {
+    for (const own of [{ description: 'Own' }, {}]) {
       const storage = openStorage(sqliteConnection(':memory:'));
       await storage.setup();
       const gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
@@ -1172,10 +1200,10 @@ describe('/api/content', () => {
         '@type': 'ImageObject',
         '@id': 'u9abc',
         contentUrl: '/media/a.png',
-        description: library,
+        description: 'Library',
         creativeWorkStatus: 'Draft',
       };
-      const post = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', image: { '@id': 'u9abc' } };
+      const post = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', image: { '@id': 'u9abc', ...own } };
       await gateway.save(
         writer,
         [record, post].map((document) => ({ document, openedAt: null })),
@@ -1192,7 +1220,7 @@ describe('/api/content', () => {
           page: { ...changed.page, image: wholeImage(page.image, record) },
           openedAt: changed.page.dateModified,
         });
-        assert.deepEqual(undone.page.image, { '@id': 'u9abc' });
+        assert.deepEqual(undone.page.image, { '@id': 'u9abc', ...own });
       }
     }
   });
@@ -1640,7 +1668,7 @@ describe('/api/content', () => {
     assert.match(live(), /New prices/);
     const last = db.prepare('SELECT operation, agent FROM publications ORDER BY rowid DESC LIMIT 1').get();
     assert.deepEqual({ ...last }, { operation: 'publish', agent: 'editor' }, 'the one who set the time');
-    assert.equal(db.prepare('SELECT count(*) AS left FROM tasks').get().left, 0);
+    assert.equal(db.prepare("SELECT count(*) AS left FROM tasks WHERE owner = 'cms:pages'").get().left, 0);
   });
 
   test('a page that is unpublished at a set time sends its visitors to the page chosen with it', async () => {

@@ -12,7 +12,6 @@ import { withRows } from '../rows/rows.mjs';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import { leadingOf, listSettings, type ListRow, type ListRowProps, type ListView } from '../list/view';
 import { shownAt } from '../../images';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 
 export type FoldRow = {
@@ -56,7 +55,7 @@ const isKind = (leading: unknown) => leading === 'avatar' || leading === 'square
 export const expandOf = (
   props: Record<string, any>,
   showMore: string = listShared.values.showMore as string,
-  imageOf: (src: string) => { src: string; alt?: string } = (src) => ({ src }),
+  imageOf: (src: string) => { src: string } = (src) => ({ src }),
   htmlOf: (text: string) => string = paragraphs,
 ): ExpandView => {
   const items = ((props.items ?? []) as ListRowProps[]).map((r) => ({ ...r, leading: props.leading })) as ListRow[];
@@ -82,10 +81,7 @@ export const viewOf: ViewOf<ExpandView> = (props, data) => {
   const view = expandOf(
     withRows(props, editorRows(props, data)),
     sharedIn(data.site, 'list', listShared.values).showMore,
-    (src) => ({
-      src: shownAt(src),
-      ...libraryAltPart(data.libraryAlt?.(src)),
-    }),
+    (src) => ({ src: shownAt(src) }),
     markdownNow,
   );
   return {

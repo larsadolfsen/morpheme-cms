@@ -17,6 +17,7 @@ A [Media](blocks/media/overview.md) block with 1 image, as JSON in the `data` co
       "item": {
         "@type": "ImageObject",
         "@id": "m3q7z",
+        "description": "Fishing boats in the old harbor",
         "caption": "A morning at the old harbor."
       }
     }
@@ -43,18 +44,18 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | `contentUrl`, the address of the file, saved without the [personal information](../gateway/media.md#personal-information-in-a-file) in it | `@id`, which record it uses |
 | `width` and `height` in pixels, read from the file on upload | `crop`, only in Media blocks and on the featured image |
 | `encoding`, the smaller sizes of the image, each with its `contentUrl`, `width` and `height` | `focalPoint`, only in Media blocks |
-| `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
+| `description`, the default alt text, and `decorative` | `description` and `decorative`, copied from the record when you choose the image |
 | | `caption`, the text shown under the image, when this use has one |
 
 An image use with its own crop, as JSON in the `item` that shows it:
 
 ```json
-{ "image": { "@id": "m3q7z", "crop": [0.1, 0.05, 0.8, 0.75], "focalPoint": [0.5, 0.2] } }
+{ "image": { "@id": "m3q7z", "description": "A slice of vegan lasagne", "crop": [0.1, 0.05, 0.8, 0.75], "focalPoint": [0.5, 0.2] } }
 ```
 
 - **Each use:** you can crop and describe the same image differently in each place you use it, because alt text describes what an image is for where it appears
-- **Media library:** changing the file or the default alt text changes every use that doesn't have its own
-- **Reading:** the live loader and the [published JSON-LD](../data/schema-org-differences.md#published-data) give the full `ImageObject`, filled in from the record and the use
+- **Media library:** changing the file changes every use. The default alt text is copied to each new use, so changing it never changes a use you already have
+- **Reading:** the live loader and the [published JSON-LD](../data/schema-org-differences.md#published-data) give the full `ImageObject`, filled in from the record. Its `description` and `decorative` are always the use's own
 
 The `description` is the alt text. Whether an image is decorative is a separate setting, `decorative`:
 
@@ -64,7 +65,7 @@ The `description` is the alt text. Whether an image is decorative is a separate 
 | Not set | Has text | `alt="A slice of vegan lasagne"` |
 | Not set | Missing or empty | `alt=""`, and the site check reports it |
 
-Like the alt text, `decorative` has a default in the media record, which a use can change.
+Like the alt text, `decorative` has a default in the media record, which is copied to each new use.
 
 `width` and `height` give the browser the image's shape before it loads, so the page doesn't jump. The site works out the sizes it serves from the block's [`columnSpan`](../foundations/layout/grids-spacing/grids.md#column-span) and [`breakpoints`](../foundations/layout/breakpoints/overview.md#block-breakpoints), and writes them as the image's `srcset` and `sizes`. Which of them a block uses isn't stored, so they follow when the block changes. `sizes` can only read the window, not a pane, so in a pane narrower than the window the browser may pick a larger image than the block needs.
 

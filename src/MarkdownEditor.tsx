@@ -64,7 +64,8 @@ import { ariaShortcut, shortcutText } from './editor/shell/shortcuts';
 import { editsInPanel, liveSheet } from './editor/shell/sheetPlacement.mjs';
 import { mapRange, stepOf } from './liveSheet.mjs';
 import { shownAt } from './images';
-import { cropStyle, joinPicture, splitPicture } from '../lib/crop.mjs';
+import { cropStyle, decorated, joinPicture, splitPicture } from '../lib/crop.mjs';
+import { copiedAlt } from './imageAlt.mjs';
 import { describe, htmlBlock, type BlockData, type BlockProps } from './blocks';
 import { FromLine, RowsFromList } from './InlineList';
 import { columnSpanOf } from './standard/columnSpan';
@@ -116,6 +117,8 @@ import { AddBlockIcon, BodyA1Icon, BodyA2Icon, BodyA3Icon, TextLargeIcon, TextMe
 import '@milkdown/kit/prose/view/style/prosemirror.css';
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { svgHtml } from '../lib/svg.mjs';
+
+type PickImage = () => Promise<{ src: string; alt: string; decorative: boolean } | null>;
 
 export type MarkdownHandle = {
   markdown: () => string | null;
@@ -1141,7 +1144,7 @@ function imageCard(
   view: EditorView,
   getPos: () => number | undefined,
   sheet: () => BlockAsk | undefined,
-  pick: () => (() => Promise<string | null>) | undefined,
+  pick: () => PickImage | undefined,
 ) {
   const dom = document.createElement('span');
   dom.className = 'mo-site-block mo-site-picture';
@@ -1566,7 +1569,7 @@ function blockCard(
   getPos: () => number | undefined,
   asker: () => BlockAsk | undefined,
   cards: Set<() => void>,
-  pick: () => (() => Promise<string | null>) | undefined,
+  pick: () => PickImage | undefined,
 ) {
   let node = first;
   const ask = asker();
@@ -2332,7 +2335,7 @@ function blockCard(
                   action: async () => {
                     const chosen = await pick()?.();
                     if (!chosen) return;
-                    putRow(i, { image: chosen, alt: '' });
+                    putRow(i, { image: decorated(chosen.src, chosen.decorative), alt: chosen.alt });
                     reopen('alt');
                   },
                 }
@@ -2350,7 +2353,7 @@ function blockCard(
                         crop: own.format === ratioNow ? own.crop : null,
                         ratios: [ratioNow],
                       });
-                      if (next) putRow(i, { image: joinPicture(own.src, next.format, next.crop) });
+                      if (next) putRow(i, { image: joinPicture(own.src, next.format, next.crop, own.decorative) });
                     },
                   },
                 ]
@@ -2499,8 +2502,14 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     const view = ready && editor.current?.action((ctx) => ctx.get(editorViewCtx));
     if (view && copyKey) sheeted.current?.offer((index) => sheetTarget(view, index));
   }, [ready, copyKey]);
-  const picking = useRef(addImage);
-  picking.current = addImage;
+  const pickImage: PickImage | undefined =
+    addImage &&
+    (async () => {
+      const src = await addImage();
+      return src ? { src, ...copiedAlt(sheeted.current?.data.libraryAlt?.(src)) } : null;
+    });
+  const picking = useRef(pickImage);
+  picking.current = pickImage;
   const looked = useRef(looks);
   looked.current = looks;
   const [active, setActive] = useState<string[]>([]);
@@ -2875,11 +2884,12 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
   }
 
   async function image() {
-    const src = await holdWhile(addImage!());
-    if (!src) return;
+    const chosen = await holdWhile(pickImage!());
+    if (!chosen) return;
     const sheet = blocks ?? sheetProp;
     if (sheet && liveSheet('fields', atLeastNow('medium'))) {
-      run(insertImageCommand, { src, alt: '' });
+      const src = imageSrc(chosen);
+      run(insertImageCommand, { src, alt: chosen.alt });
       const view = editor.current?.action((ctx) => ctx.get(editorViewCtx));
       if (!view) return;
       let at = -1;
@@ -2887,14 +2897,11 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
       view.state.doc.descendants((n, pos) => {
         if (n.type.name === 'image' && n.attrs.src === src && (at < 0 || Math.abs(pos - cursor) < Math.abs(at - cursor))) at = pos;
       });
-      if (at >= 0) void sheet.edit(IMAGE, { src, alt: '' }, false, () => liveImage(view, at), 'alt');
+      if (at >= 0) void sheet.edit(IMAGE, chosen, false, () => liveImage(view, at), 'alt');
       return;
     }
-    const own = (await holdWhile(sheet?.alt({ src, alt: '', decorative: false }, 'new') ?? Promise.resolve(null))) ?? {
-      alt: '',
-      decorative: false,
-    };
-    run(insertImageCommand, { src: imageSrc({ src, decorative: own.decorative }), alt: own.alt.trim() });
+    const own = (await holdWhile(sheet?.alt(chosen, 'new') ?? Promise.resolve(null))) ?? chosen;
+    run(insertImageCommand, { src: imageSrc({ ...own, src: chosen.src }), alt: own.alt.trim() });
     const view = editor.current?.action((ctx) => ctx.get(editorViewCtx));
     if (!view) return;
     const caret = view.state.selection.from;

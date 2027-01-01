@@ -3,21 +3,25 @@ import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
+import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
 import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { timeOfMoment } from '../../../lib/notice.mjs';
+import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
+import { draftPath, pageOf } from '../../../lib/versions.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
-import { choose } from '../../ask';
 import { t } from '../../i18n';
 import { altInUse, libraryAltOf, resolveAlt, wholeImage } from '../../imageAlt.mjs';
 import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, postDateOf, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
-import { ScheduleDialog } from '../../ScheduleDialog';
+import { ScheduleDialog, type PublishWay } from '../../ScheduleDialog';
 import { SiteButton, SiteIconButton, SiteSplitButton, SiteToolbar } from '../../themeUi';
 import { EmptyNote } from '../../ui';
-import { timesText, zoneName } from '../../when';
+import { zoneName } from '../../when';
 import type { Group } from '../blocks/fields/PagePicker';
 import { PageFrame } from '../components/PageFrame';
 import { TextToolbar } from '../components/TextToolbar';
+import { capital, kindAndName } from '../data/save/deploy';
 import {
   ConflictError,
   openPage,
@@ -27,6 +31,7 @@ import {
   scheduleVersion,
   unpublishVersion,
   type OpenedPage,
+  type RepoFile,
   type SavedPage,
 } from '../data/save/github';
 import { collectionsFor } from '../data/settings/site';
@@ -38,23 +43,36 @@ import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
 import { PostTopPopover } from './PostTopPopover';
+import { PublishedPage } from './PublishedPage';
+import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
 
-const STATUS = {
-  published: say.live,
-  changed: say.waitingLine,
-  scheduled: say.scheduled,
-  draft: say.draft,
+const newest = (times: (Date | undefined)[]) => times.filter((time) => !!time).sort((a, b) => b.getTime() - a.getTime())[0];
+const isFile = ({ dateModified }: Record<string, any>) => timeOfMoment(dateModified) === null;
+const savedTimeOf = ({ page, rows = [] }: OpenedPage) => {
+  const times = [page!, ...rows.filter(isHeldRow)].map((row) => timeOfMoment(row.dateModified));
+  return newest(times.map((time) => (time === null ? undefined : new Date(time))));
+};
+const pathOf = (page: Record<string, any>, files: RepoFile[]) => {
+  const id = page['@id'];
+  const file = files.find(
+    ({ path, text }) => isPageFilePath(path) && text.includes(id) && readFields(splitFrontmatter(text).yaml).id === id,
+  );
+  return file ? (pageOf(file.path, [])?.path ?? file.path) : livePathOf(page);
+};
+const savedTime = async (opened: OpenedPage, env: Env) => {
+  const known = savedTimeOf(opened);
+  if (known) return known;
+  const path = pathOf(opened.page!, env.files);
+  return newest(Object.values(await env.savedAt([path, draftPath(path)])));
 };
 
 const onResize = (changed: () => void) => {
   addEventListener('resize', changed);
   return () => removeEventListener('resize', changed);
 };
-
-type MenuOf = 'save' | 'publish' | 'status';
 
 type Work = { is: 'ready'; close?: boolean } | { is: 'saving' } | { is: 'failed'; text: string; again?: () => void };
 
@@ -74,9 +92,8 @@ function standardAt(url: string, env: Env) {
   return standardPages.find((p) => paths[p.key] === url);
 }
 
-async function redirectGroups(page: Record<string, any>): Promise<Group[] | undefined> {
-  const pages = await redirectsFor(page);
-  if (!pages) return undefined;
+async function redirectGroups(page: Record<string, any>): Promise<Group[]> {
+  const pages = (await redirectsFor(page)) ?? [];
   const ofType = (type: string) => pages.filter((each) => each['@type'] === type).map((each) => ({ value: each['@id'], label: each.name }));
   return [
     { title: t.forms.pages, options: ofType('WebPage') },
@@ -84,9 +101,12 @@ async function redirectGroups(page: Record<string, any>): Promise<Group[] | unde
   ].filter((group) => group.options.length);
 }
 
+const addressesOf = ({ shells = [] }: OpenedPage, env: Env) => shells.map((url) => standardAt(url, env)?.at ?? url);
+
+const websiteHtml = async (opened: OpenedPage, env: Env) => documentHtml(await siteShell(addressesOf(opened, env), 'body'));
+
 async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: Env) {
-  const addresses = (opened.shells ?? []).map((url) => standardAt(url, env)?.at ?? url);
-  if (opened.status === 'published') return documentHtml(await siteShell(addresses, 'body'));
+  if (opened.status === 'published') return websiteHtml(opened, env);
   const byId = rowsById(opened);
   const { image, imageAlt, imageDecorative, imageCrop: crop } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
@@ -94,7 +114,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
   const post = page['@type'] === 'BlogPosting';
   const date = page.datePublished ?? (opened.status === 'changed' ? undefined : new Date().toISOString());
   return pageDocument({
-    shell: addresses,
+    shell: addressesOf(opened, env),
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
     post,
@@ -108,16 +128,22 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
 export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useFocusWhile(true);
   const [opened, setOpened] = useState<OpenedPage | null>(null);
+  const [savedAt, setSavedAt] = useState<Date>();
+  const showSaved = (at?: Date) => setSavedAt((known) => newest([known, at]));
   const [drawing, setDrawing] = useState({ html: '', times: 0, byId: new Map<string, Record<string, any>>() });
   const [problem, setProblem] = useState('');
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [typing, setTyping] = useState<Typing | null>(null);
   const [typed, setTyped] = useState<Typed | null>(null);
   const [work, setWork] = useState<Work>({ is: 'ready' });
-  const [menu, setMenu] = useState<{ of: MenuOf; at: HTMLElement } | null>(null);
-  const [scheduling, setScheduling] = useState<{ groups?: Group[] } | null>(null);
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  const toggleMenu = (e: MouseEvent<HTMLElement>) => setMenu(menu ? null : e.currentTarget);
+  const publishMenu = useId();
+  const [publishing, setPublishing] = useState<{ ways: PublishWay[]; groups?: Group[] } | null>(null);
+  const [view, setView] = useState<'draft' | 'live'>('draft');
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
+  useEffect(() => setMenu(null), [wide]);
   const nowTyped = useRef(typed);
   const keepTyped = (now: Typed) => {
     nowTyped.current = now;
@@ -130,6 +156,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
     setOpened(found);
+    savedTime(found, env).then(showSaved, () => {});
     setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
@@ -155,7 +182,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const here = src === drawn ? undefined : await inline(src);
       if (shown !== top) return;
       drawn = src;
-      drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt, cropOf(top.image!.crop));
+      drawPostImage(doc, here, resolveAlt(altInUse(top.image!)).alt, cropOf(top.image!.crop));
     };
     let left = false;
     let started: Typing | undefined;
@@ -180,9 +207,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const closed = useRef(false);
-  const publishMenu = useId();
-  const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, close = false) => {
+  const collection = collectionsFor(env.files).find((c) => c.id === list)!;
+  const named = kindAndName(collection.singular, typed?.name || page?.name);
+  const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
     const now = nowTyped.current;
     if (saving || !page || !now) return false;
     const edits = editsOf(now);
@@ -194,6 +221,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
         current = { ...saved.page, ...edits };
         setOpened({ ...opened, ...saved, page: current });
+        showSaved(savedTimeOf(saved) ?? new Date());
         changed.current = true;
       };
       if (isDirty(now)) {
@@ -205,22 +233,22 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
       setWork({ is: 'ready', close });
+      if (done) env.notify({ text: capital(done) });
       return true;
     } catch (e) {
       const conflict = e instanceof ConflictError;
       const error = conflict ? e.message : t.common.notSaved((e as Error).message);
-      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(next, close) });
+      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(next, done, close) });
       env.notify({ text: error, error: true, kind: 'failed' });
       return false;
     }
   };
-  useEffect(() => {
-    closed.current = false;
-    return () => {
-      closed.current = true;
+  useEffect(
+    () => () => {
       if (changed.current) env.reload();
-    };
-  }, []);
+    },
+    [],
+  );
   const latest = useRef(change);
   latest.current = change;
   useUnsavedGuard(dirty, () => change());
@@ -236,7 +264,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         field.blur();
         field.focus();
       }
-      if (!e.repeat && !document.querySelector('dialog:modal')) void latest.current();
+      if (!e.repeat && frame?.checkVisibility() && !document.querySelector('dialog:modal')) void latest.current();
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
@@ -248,51 +276,40 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
   }, [frame]);
 
+  const hasBoth = opened?.status === 'changed';
+  const reading = hasBoth && view === 'live';
+  useEffect(() => {
+    if (!hasBoth) setView('draft');
+  }, [hasBoth]);
   const live = opened?.status === 'published' || opened?.status === 'changed';
   const isStandard = () => !!standardAt(live ? opened!.shells![0] : page!.url, env);
-  const busy = !typed || saving;
-  const menuProps = (of: MenuOf, label: string) => ({ anchor: menu?.of === of ? menu.at : null, label, onClose: () => setMenu(null) });
-  const toggleMenu = (of: MenuOf) => (e: MouseEvent<HTMLElement>) => setMenu(menu?.of === of ? null : { of, at: e.currentTarget });
-  const withGroups = (use: (groups?: Group[]) => void) =>
+  const busy = !typed || saving || reading;
+  const canSave = dirty && !saving && !reading;
+  const publishes = dirty || opened?.status !== 'published';
+  const laterWays: PublishWay[] = live ? ['schedule', 'unpublish'] : ['schedule'];
+  const publish = () => void change(publishPage, say.published(named));
+  const askPublish = (ways: PublishWay[]) => {
+    setPublishing({ ways });
+    if (isFile(page!)) return;
     redirectGroups(page!).then(
-      (groups) => closed.current || use(groups),
+      (groups) => setPublishing((asked) => asked && { ...asked, groups }),
       (e: Error) => env.notify({ text: e.message, error: true, kind: 'failed' }),
     );
-  const askTimes = () => void withGroups((groups) => setScheduling({ groups }));
-  const askUnpublish = () =>
-    withGroups(async (groups) => {
-      const answer = await choose({
-        title: say.unpublishTitle(post),
-        text: say.unpublishText(post),
-        choices: [{ value: 'unpublish', label: say.unpublish }],
-        input: groups && { label: say.redirectTo, value: opened?.times?.redirect ?? '', hint: say.redirectHint, pages: groups },
-      });
-      if (answer) void latest.current((saved) => unpublishVersion(saved, answer.text || undefined));
-    });
-  const makeDraft = () => {
-    if (!live) return void change((saved) => scheduleVersion(saved, { publishTime: null }));
-    if (isStandard()) return env.notify({ text: say.standardPage, error: true });
-    void askUnpublish();
   };
-
-  const state = opened?.status && [STATUS[opened.status], ...timesText(opened.times ?? {})].join(' · ');
-  const line = saving ? t.app.busy.saving : work.is === 'failed' ? work.text : dirty ? t.app.notSavedYet : state;
-  const again = work.is === 'failed' && work.again;
+  const line = saving
+    ? t.app.busy.saving
+    : reading
+      ? say.liveShown
+      : work.is === 'failed'
+        ? work.text
+        : dirty
+          ? t.app.notSavedYet
+          : opened && <SavedAgo at={savedAt} />;
+  const again = !reading && work.is === 'failed' && work.again;
   const status = line && (
     <span className="mo-row">
-      <SiteButton
-        kind="text"
-        size="xsmall"
-        className="mo-truncate"
-        trailingIcon="keyboard_arrow_down"
-        aria-haspopup="menu"
-        aria-expanded={menu?.of === 'status'}
-        disabled={busy}
-        onClick={toggleMenu('status')}
-      >
-        <span className="mo-truncate">{line}</span>
-      </SiteButton>
-      {wide && again && (
+      <span className="mo-truncate">{line}</span>
+      {again && (
         <SiteButton kind="text" size="xsmall" onClick={again}>
           {t.cms.tryAgain}
         </SiteButton>
@@ -305,12 +322,26 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       appBar="Static"
       title={typed?.name || page?.name || url}
       status={status}
+      tabs={
+        hasBoth
+          ? {
+              label: say.tabs,
+              value: view,
+              options: [
+                { value: 'draft', label: say.draft },
+                { value: 'live', label: say.live },
+              ],
+              slow: true,
+              onChange: setView,
+            }
+          : undefined
+      }
       progress={saving ? { label: t.app.busy.saving } : undefined}
-      back={{ href: back, label: collectionsFor(env.files).find((c) => c.id === list)!.label, guard: leaveTo }}
+      back={{ href: back, label: collection.label, guard: leaveTo }}
       actions={
         <>
           {wide ? (
-            <SiteButton kind="text" disabled={!dirty || saving} onClick={() => void change()}>
+            <SiteButton kind="text" disabled={!canSave} onClick={() => void change()}>
               {t.common.save}
             </SiteButton>
           ) : (
@@ -319,46 +350,50 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 icon="save"
                 label={t.common.save}
                 aria-haspopup="menu"
-                aria-expanded={menu?.of === 'save'}
-                disabled={!dirty || saving}
-                onClick={toggleMenu('save')}
+                aria-expanded={!!menu}
+                disabled={!canSave}
+                onClick={toggleMenu}
               />
-              <Menu {...menuProps('save', t.common.save)}>
+              <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
                 <MenuItem onClick={() => void change()}>{t.common.save}</MenuItem>
-                <MenuItem onClick={() => void change(undefined, true)}>{t.common.saveAndClose}</MenuItem>
+                <MenuItem onClick={() => void change(undefined, undefined, true)}>{t.common.saveAndClose}</MenuItem>
               </Menu>
             </>
           )}
-          <SiteSplitButton
-            label={say.publish}
-            menuLabel={say.publishMenu}
-            menuId={publishMenu}
-            open={menu?.of === 'publish'}
-            disabled={busy || (!dirty && opened?.status === 'published')}
-            menuDisabled={busy}
-            onMenu={toggleMenu('publish')}
-            onClick={() => void change(publishPage)}
-          />
-          <Menu id={publishMenu} {...menuProps('publish', say.publishMenu)}>
-            <MenuItem onClick={askTimes}>{say.schedule}</MenuItem>
-          </Menu>
-          <Menu {...menuProps('status', say.statusMenu)}>
-            {!wide && again && <MenuItem onClick={again}>{t.cms.tryAgain}</MenuItem>}
-            <MenuItem selected={opened?.status === 'draft'} onClick={opened?.status === 'draft' ? undefined : makeDraft}>
-              {say.draft}
-            </MenuItem>
-            <MenuItem selected={opened?.status === 'scheduled'} onClick={askTimes}>
-              {say.scheduled}
-            </MenuItem>
-            <MenuItem selected={live} onClick={live ? undefined : () => void change(publishPage)}>
-              {say.live}
-            </MenuItem>
-          </Menu>
+          {wide ? (
+            <>
+              <SiteSplitButton
+                label={say.publish}
+                menuLabel={say.publishMenu}
+                menuId={publishMenu}
+                open={!!menu}
+                disabled={busy || !publishes}
+                menuDisabled={busy}
+                onMenu={toggleMenu}
+                onClick={publish}
+              />
+              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={() => setMenu(null)}>
+                {laterWays.map((way) => (
+                  <MenuItem key={way} onClick={() => askPublish([way])}>
+                    {say[way]}
+                  </MenuItem>
+                ))}
+              </Menu>
+            </>
+          ) : (
+            <SiteIconButton
+              icon="publish"
+              label={say.publish}
+              kind="filled"
+              disabled={busy}
+              onClick={() => askPublish(['publish', ...laterWays])}
+            />
+          )}
         </>
       }
     >
       {drawing.times ? (
-        <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} onReady={setFrame}>
+        <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} hidden={reading} onReady={setFrame}>
           {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
           {typing && typed?.picked && (
             <PostTopPopover
@@ -376,27 +411,39 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       ) : (
         <EmptyNote busy={!problem}>{problem || t.app.loading}</EmptyNote>
       )}
+      {reading && <PublishedPage load={() => websiteHtml(opened!, env)} width={width} title={page!.name} />}
       <SiteToolbar
         label={t.common.pageTools}
         kind="docked"
         primary={<SiteIconButton icon="add" label={t.blocks.insert} kind="filled" shape="square" disabled />}
       >
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
-        <SiteIconButton icon="undo" label={t.text.undo} disabled={!typed?.canUndo} onClick={typing?.undo} />
-        <SiteIconButton icon="redo" label={t.text.redo} disabled={!typed?.canRedo} onClick={typing?.redo} />
+        <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
+        <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
         <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
       </SiteToolbar>
       {picker}
-      {scheduling && (
+      {publishing && (
         <ScheduleDialog
           times={opened!.times ?? {}}
           live={live}
-          text={(scheduling.groups ? say.scheduleText : say.scheduleFileText)(post, zoneName)}
+          text={(isFile(page!) ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
           standard={isStandard()}
-          publishOnly={!scheduling.groups}
-          groups={scheduling.groups}
-          onSave={(times: ChangedTimes) => void change((saved) => scheduleVersion(saved, times))}
-          onClose={() => setScheduling(null)}
+          publishOnly={isFile(page!)}
+          groups={publishing.groups}
+          now={{
+            ways: publishing.ways,
+            isLatest: !publishes,
+            unpublishText: say.unpublishText(post),
+            onPublish: publish,
+            onUnpublish: (redirect) => void change((saved) => unpublishVersion(saved, redirect || undefined), say.unpublished(named)),
+          }}
+          onSave={(times: ChangedTimes) => {
+            const { publishTime, unpublishTime } = { ...opened!.times, ...times };
+            const done = publishTime || unpublishTime ? say.savedTimes(named) : say.scheduledCancelled(named);
+            void change((saved) => scheduleVersion(saved, times), done);
+          }}
+          onClose={() => setPublishing(null)}
         />
       )}
     </Screen>

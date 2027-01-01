@@ -360,6 +360,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     <Screen
       title={detail && src ? fileName(src) : selection.selecting ? t.library.selectedCount(selection.count) : t.common.parts.media}
       wide
+      panel
       back={detail ? { href: '#files', label: t.common.parts.media } : { href: '#', label: siteName }}
       selection={
         !detail && selection.selecting ? (

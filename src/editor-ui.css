@@ -665,31 +665,18 @@
 
   .mo-editor-split {
     @media (width >= 52.5rem) {
-      display: flex;
-      align-items: flex-start;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
       gap: var(--mo-ref-space-300);
+      & > * {
+        container-type: inline-size;
+      }
     }
   }
-  .mo-editor-split > .mo-fill {
-    @media (width >= 52.5rem) {
-      container-type: inline-size;
-    }
+  .mo-editor-split > section:focus {
+    outline: none;
   }
-  .mo-editor-split[data-page] > .mo-editor-selection-pane {
-    position: static;
-    inline-size: auto;
-    max-block-size: none;
-    overflow: visible;
-    border: 0;
-  }
-  .mo-editor-split[data-page] > .mo-editor-selection-pane > .mo-sheet__header {
-    display: none;
-  }
-  .mo-editor-split[data-page] > .mo-editor-selection-pane > .mo-sheet__content {
-    overflow: visible;
-    padding: 0;
-  }
-  /* The screen (Screen.tsx's columns), the side sheet beside it and the section list. */
   .mo-editor-screen-layout {
     --mo-comp-stack-gap: var(--mo-ref-space-300);
     row-gap: var(--mo-comp-editor-rhythm-300);
@@ -735,8 +722,21 @@
   .mo-editor-selection-pane {
     position: sticky;
     top: 2rem;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
     max-block-size: calc(100dvh - 3rem);
-    align-self: flex-start;
+    overflow: hidden;
+    border-radius: var(--mo-sys-shape-corner-large);
+    background: var(--mo-sys-color-surface-container-low);
+    --mo-comp-text-field-label-surface: var(--mo-sys-color-surface-container-low);
+  }
+  .mo-editor-selection-pane > .mo-row {
+    padding: var(--mo-ref-space-300) var(--mo-ref-space-300) 0;
+    overflow-wrap: anywhere;
+  }
+  .mo-editor-selection-pane > :last-child {
+    overflow-y: auto;
+    padding: var(--mo-ref-space-300);
   }
   /* The detached side sheet of "on this page" (SectionPane in ui.tsx): it stands one margin (16, M3's detached side sheet) in from the window's
      end edge and from its top, with the sheet's corner, and scrolls inside only when it is taller than the window. */
