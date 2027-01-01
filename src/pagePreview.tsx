@@ -28,7 +28,7 @@ import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import { replace } from './editor/shell/nav';
 import { t } from './i18n';
 import { cropFill, type Crop } from '../lib/crop.mjs';
-import { frameHtml, frameOf } from '../lib/imageLoading.mjs';
+import { FRAME, frameHtml, frameOf } from '../lib/imageLoading.mjs';
 
 export type PageDraft = {
   shell: string | string[];
@@ -199,19 +199,18 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
 /** A drawn post's featured image, and the frame it shows in. */
 export function postImageOf(doc: Document) {
   const img = doc.querySelector<HTMLImageElement>('[data-editor="image"] img');
-  const picture = img?.closest<HTMLElement>('.mo-image-frame');
+  const picture = img?.closest<HTMLElement>(`.${FRAME}`);
   return img && picture ? { img, picture } : null;
 }
 
-/** Shows `crop` of a drawn image, or its middle part without one. The last argument has the image's size. */
+/** Shows `crop` of a drawn image, now and when the image has loaded, or its middle part without one. The last argument has the image's size. */
 export function drawCrop(img: HTMLImageElement, crop?: Crop, { naturalWidth, naturalHeight } = img) {
-  const picture = img.closest<HTMLElement>('.mo-image-frame')!;
+  const picture = img.closest<HTMLElement>(`.${FRAME}`)!;
+  img.onload = () => drawCrop(img, crop);
   picture.style.containerType = crop ? 'size' : '';
   img.removeAttribute('style');
-  if (!crop) return;
+  if (!crop || !naturalWidth) return;
   Object.assign(img.style, cropFill(crop, naturalWidth / naturalHeight));
-  const sizes = `${Math.ceil(100 / crop[2])}vw`;
-  if (img.srcset && img.sizes !== sizes) img.sizes = sizes;
 }
 
 /** Shows another alt text and crop on a drawn post's featured image, and another image when there is a `src`. */
@@ -219,8 +218,7 @@ export function drawPostImage(doc: Document, src: string | undefined, alt: strin
   const { img, picture } = postImageOf(doc) ?? {};
   if (!img || !picture) return;
   img.alt = alt;
-  img.onload = () => drawCrop(img, crop);
-  if (img.naturalWidth || !crop) drawCrop(img, crop);
+  drawCrop(img, crop);
   if (src === undefined) return;
   img.parentElement!.querySelectorAll('source').forEach((source) => source.remove());
   picture.style.removeProperty('aspect-ratio');

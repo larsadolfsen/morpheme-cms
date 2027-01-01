@@ -272,14 +272,15 @@ function Form({
   const changed = collection.fields.filter((f) => !same(asSaved[f.name], was[f.name]));
   const dirty = bodyChanged || changed.length > 0;
   const migrated = !isNew && readFields(parts.yaml).status === 'unlisted' ? (collection.id === 'blog' ? 'unlisted' : 'noindex') : '';
-  const writtenOf = (saved: Record<string, unknown>) =>
-    (isNew
-      ? collection.fields.filter((f) => !same(saved[f.name], []) && f.type !== 'readonly')
-      : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
-    ).filter((f) => f.name !== 'path');
-
   const newImage = changed.some((f) => f.name === 'image');
-  const cropGone = newImage ? { imageCrop: '' } : {};
+  const writtenOf = (saved: Record<string, unknown>) => {
+    const fields = (
+      isNew
+        ? collection.fields.filter((f) => !same(saved[f.name], []) && f.type !== 'readonly')
+        : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
+    ).filter((f) => f.name !== 'path');
+    return { ...Object.fromEntries(fields.map((f) => [f.name, saved[f.name]])), ...(newImage ? { imageCrop: '' } : {}) };
+  };
 
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
   const notify = env.notify;
@@ -381,11 +382,9 @@ function Form({
     const given = isNew ? { ...values, title: target.title } : values;
     if (problemAt(collection.fields, given)) return null;
     const saved = inForm(collection.fields, given, offered);
-    const written = writtenOf(saved);
     const own = isNew && !post && target.byHand && typedAddress !== `/${target.name}/` ? { path: typedAddress } : {};
     const yaml = writeFields(isNew ? '' : parts.yaml, {
-      ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])),
-      ...cropGone,
+      ...writtenOf(saved),
       ...own,
     });
     const markdown = bodyChanged ? text.current?.markdown() : null;
@@ -686,11 +685,9 @@ function Form({
     }
 
     const saved = inForm(collection.fields, values, offered);
-    const written = writtenOf(saved);
     const own = !post && ((moved && !renaming) || (isNew && address !== `/${name}/`)) ? { path: address } : {};
     const yaml = writeFields(isNew ? '' : parts.yaml, {
-      ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])),
-      ...cropGone,
+      ...writtenOf(saved),
       ...own,
     });
     const markdown = bodyChanged ? text.current?.markdown() : null;

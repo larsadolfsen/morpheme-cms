@@ -11,7 +11,7 @@ const MAX_ZOOM = 4;
 const ZOOM_STEP = 1.25;
 
 type Touch = { x: number; y: number };
-type Gesture = { from: Crop; at: Touch; apart: number };
+type Gesture = { from: Crop; at: Touch; apart: number; frame: DOMRect };
 
 /** The picture's shape on a phone, where its crop is made. */
 function compactRatio(frame: HTMLIFrameElement, picture: HTMLElement) {
@@ -39,11 +39,10 @@ export function CropToolbar({
   const ratio = useRef(1);
   const now = useRef({ crop, onCrop });
   now.current = { crop, onCrop };
-  const whole = (img: HTMLImageElement) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight);
-  const shown = (img: HTMLImageElement) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight, now.current.crop);
-  const keep = (from: Crop | undefined, to: Crop) => `${from}` !== `${to}` && now.current.onCrop(to);
+  const partOf = (img: HTMLImageElement, part?: Crop) => cropIn(ratio.current, img.naturalWidth / img.naturalHeight, part);
+  const keep = (img: HTMLImageElement, to: Crop) => `${partOf(img, now.current.crop)}` !== `${to}` && now.current.onCrop(to);
   const widthIn = (img: HTMLImageElement, width: number) => {
-    const [, , most] = whole(img);
+    const [, , most] = partOf(img);
     return Math.min(most, Math.max(most / MAX_ZOOM, width));
   };
 
@@ -55,17 +54,18 @@ export function CropToolbar({
     picture.style.cursor = 'grab';
     picture.style.touchAction = 'none';
     img.draggable = false;
+    img.removeAttribute('srcset');
     picture.scrollIntoView({ block: 'center' });
 
     const touches = new Map<number, Touch>();
-    let gesture: Gesture | null = null;
+    let gesture: Gesture;
     let next: Crop | null = null;
     const middle = () => {
       const [a, b = a] = [...touches.values()];
       return { at: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, apart: Math.hypot(a.x - b.x, a.y - b.y) };
     };
     const restart = () => {
-      gesture = touches.size ? { from: next ?? shown(img), ...middle() } : null;
+      gesture = { from: next ?? partOf(img, now.current.crop), ...middle(), frame: picture.getBoundingClientRect() };
     };
     const down = (e: PointerEvent) => {
       if (e.button !== 0 || !img.naturalWidth) return;
@@ -75,12 +75,11 @@ export function CropToolbar({
       restart();
     };
     const move = (e: PointerEvent) => {
-      if (!gesture || !touches.has(e.pointerId)) return;
+      if (!touches.has(e.pointerId)) return;
       touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      const { from, at, apart } = gesture;
+      const { from, at, apart, frame: box } = gesture;
       const to = middle();
       const width = apart && to.apart ? widthIn(img, (from[2] * apart) / to.apart) : from[2];
-      const box = picture.getBoundingClientRect();
       next = movedCrop(
         from,
         ((at.x - to.at.x) / box.width) * width,
@@ -91,19 +90,18 @@ export function CropToolbar({
     };
     const up = (e: PointerEvent) => {
       if (!touches.delete(e.pointerId)) return;
-      restart();
-      if (gesture) return;
+      if (touches.size) return restart();
       picture.style.cursor = 'grab';
-      if (next) keep(now.current.crop, next);
+      if (next) keep(img, next);
       next = null;
     };
-    picture.addEventListener('pointerdown', down);
-    picture.addEventListener('pointermove', move);
-    picture.addEventListener('lostpointercapture', up);
+    const listening = new AbortController();
+    const { signal } = listening;
+    picture.addEventListener('pointerdown', down, { signal });
+    picture.addEventListener('pointermove', move, { signal });
+    picture.addEventListener('lostpointercapture', up, { signal });
     return () => {
-      picture.removeEventListener('pointerdown', down);
-      picture.removeEventListener('pointermove', move);
-      picture.removeEventListener('lostpointercapture', up);
+      listening.abort();
       picture.style.aspectRatio = aspectRatio;
       picture.style.cursor = '';
       picture.style.touchAction = '';
@@ -115,8 +113,8 @@ export function CropToolbar({
   const zoom = (by: number) => {
     const { img } = postImageOf(frame.contentDocument!)!;
     if (!img.naturalWidth) return;
-    const from = shown(img);
-    keep(from, movedCrop(from, 0, 0, widthIn(img, from[2] / by)));
+    const from = partOf(img, now.current.crop);
+    keep(img, movedCrop(from, 0, 0, widthIn(img, from[2] / by)));
   };
   return (
     <PageToolbar place={place} frame={frame} label={t.media.crop.title}>

@@ -88,7 +88,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
   const addresses = (opened.shells ?? []).map((url) => standardAt(url, env)?.at ?? url);
   if (opened.status === 'published') return documentHtml(await siteShell(addresses, 'body'));
   const byId = rowsById(opened);
-  const { image, imageAlt, imageDecorative } = frontOf(page, byId, { slug: '' });
+  const { image, imageAlt, imageDecorative, imageCrop: crop } = frontOf(page, byId, { slug: '' });
   const body = bodyOf(page, byId);
   const h1 = pageH1(body);
   const post = page['@type'] === 'BlogPosting';
@@ -99,7 +99,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
     headingHtml: h1.html,
     post,
     date: post ? date : undefined,
-    image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true } : null,
+    image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true, crop } : null,
     body,
     data: blockData(page, env),
   });
@@ -157,7 +157,6 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       drawn = src;
       drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt, cropOf(top.image!.crop));
     };
-    if (post) void showTop(page);
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
