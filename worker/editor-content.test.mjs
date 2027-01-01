@@ -807,6 +807,52 @@ describe('/api/content', () => {
     assert.equal(files.commits.length, 0);
   });
 
+  test('a page is saved and published, in the database and on GitHub, with each block the editor does not know', async () => {
+    const { gateway, ask } = await site();
+    const text = 'Hello\n\n::block{#b1}\n\n<div data-block="a/thing" data-props="{}"></div>';
+    const block = { '@type': 'ItemList', '@id': 'b1', componentType: 'FromALaterVersion', itemListElement: [] };
+    const stored = (await gateway.get(writer, { url: '/about/' })).value;
+    await gateway.save(writer, [
+      { document: { ...stored, text }, openedAt: stored.dateModified },
+      { document: block, openedAt: null },
+    ]);
+    const NEWS_BLOCK = ':::block{#b2abc}\n{"@type":"ItemList","componentType":"Accordion","itemListElement":[]}\n:::';
+    const files = repository({
+      'src/content/pages/news.md': `---\ntitle: News\npath: /news/\n---\n\nHello\n\n<div data-block="posts"></div>\n\n${NEWS_BLOCK}\n\n<div data-block="a/thing" data-props="{}"></div>\n`,
+    });
+    const onGitHub = (route, body) =>
+      handleContent(
+        new Request(`https://site.test/api/content/${route}`, { method: 'POST', body: JSON.stringify(body) }),
+        {},
+        {},
+        { mayEdit: async () => ({ push: true }), gateway: null, repository: files },
+      );
+    for (const [url, asking] of [
+      ['/about/', ask],
+      ['/news/', onGitHub],
+    ]) {
+      const act = (action, input) => asking('documents', { type: 'WebPage', action, ...input });
+      const { page } = await (await act('open', { url })).json();
+      const change = { page: { ...page, text: page.text.replace('Hello', 'Hello there') }, openedAt: page.dateModified };
+      const saved = await (await act('save', change)).json();
+      assert.deepEqual([saved.page.text, saved.status], [change.page.text, 'changed']);
+      assert.equal((await act('save', change)).status, 409, 'saved by someone else since it was opened');
+      assert.equal(
+        (await act('publish', { id: page['@id'], openedAt: page.dateModified })).status,
+        409,
+        'the version to publish is the one that was saved',
+      );
+      const last = { page: { ...saved.page, name: 'New name' }, openedAt: saved.page.dateModified };
+      const { page: renamed } = await (await act('save', last)).json();
+      const published = await (await act('publish', { id: renamed['@id'], openedAt: renamed.dateModified })).json();
+      assert.deepEqual([published.page.name, published.page.text, published.status], ['New name', change.page.text, 'published']);
+      assert.equal((await act('save', { page: { ...block, '@type': 'Person' }, openedAt: null })).status, 422);
+    }
+    assert.equal((await gateway.get(writer, { id: 'b1' })).value.componentType, 'FromALaterVersion');
+    const news = files.store.get('src/content/pages/news.md');
+    assert.ok(news.includes(`Hello there\n\n<div data-block="posts"></div>\n\n${NEWS_BLOCK}\n\n:::block`), news);
+  });
+
   test('a save sets up an empty database before it writes, and keeps what is there', async () => {
     const env = { CONTENT: d1() };
     const { db } = env.CONTENT;

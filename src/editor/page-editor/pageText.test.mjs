@@ -1,0 +1,174 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { JSDOM } from 'jsdom';
+
+const { window } = new JSDOM('<!doctype html><html><body></body></html>', { pretendToBeVisual: true });
+Object.assign(globalThis, { window });
+for (const key of [
+  'document',
+  'Node',
+  'Element',
+  'HTMLElement',
+  'MutationObserver',
+  'getComputedStyle',
+  'requestAnimationFrame',
+  'DOMParser',
+  'Event',
+  'CustomEvent',
+])
+  globalThis[key] = window[key];
+for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) globalThis[key] = window[key].bind(window);
+
+const { EditorState } = await import('@milkdown/kit/prose/state');
+const { eyebrowHtml } = await import('../../../lib/eyebrow.mjs');
+const { markdownNow } = await import('../../../lib/markdown.ts');
+const { pageText, textEditor } = await import('./pageText.mjs');
+const editor = await textEditor().create();
+
+const open = (page, places = ['heading', 'text']) => editor.action((ctx) => pageText(page, new Set(places), ctx, markdownNow));
+const docsOf = ({ regions }) => Object.fromEntries(regions.map(({ mark, doc }) => [mark, doc]));
+
+/** The documents after `typed` is put in place of `old`, in the place that has it. */
+function typing(opened, old, typed) {
+  const docs = docsOf(opened);
+  for (const { mark, doc, allows } of opened.regions) {
+    doc.descendants((node, pos) => {
+      const at = node.isText ? node.text.indexOf(old) : -1;
+      if (at < 0) return;
+      const state = EditorState.create({ doc });
+      const next = state.apply(state.tr.insertText(typed, pos + at, pos + at + old.length)).doc;
+      assert.ok(allows(next));
+      docs[mark] = next;
+    });
+  }
+  assert.notDeepEqual(docs, docsOf(opened), `"${old}" is not in the page`);
+  return opened.page(docs);
+}
+
+const TEXT = `<div data-section="primary"></div>
+
+# About *us*
+
+Some  text with "quotes" -- and a [link](/x/) here
+on two lines
+* one
+* two
+
+::block{#b1}
+
+<div data-section="surface"></div>
+
+## Hours ##
+
+<div data-align="center"></div>
+
+Open  daily
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+![A cat](/cat.jpg)
+
+<div data-block="a/thing" data-props="{}"></div>
+
+Text with <kbd>Ctrl</kbd> and [a reference][1]
+
+[1]: /one/
+
+Right above
+::block{#b2}
+
+## Last
+`;
+
+test('what no one typed in is saved exactly as it was, with each block, image, table and piece of HTML', () => {
+  const page = { name: 'About us', text: TEXT };
+  const opened = open(page);
+  assert.deepEqual(opened.page(docsOf(opened)), page);
+  for (const [old, typed, source, saved] of [
+    ['one', 'first', '* one\n* two', '-   first\n-   two'],
+    ['Open', 'We open', 'Open  daily', 'We open  daily'],
+    ['Hours', 'Opening hours', '## Hours ##', '## Opening hours'],
+    ['Last', 'The end', '## Last', '## The end'],
+    ['Right', 'Just', 'Right above\n', 'Just above\n\n'],
+  ])
+    assert.equal(typing(opened, old, typed).text, TEXT.replace(source, saved).replace('lines\n-   first', 'lines\n\n-   first'), typed);
+});
+
+test('the blank lines around an image in the middle stay as they were', () => {
+  const page = { name: 'About', text: 'Hello\n\n<div data-align="center"></div>\n\n![A](/a.png)\n\n\nBye' };
+  assert.equal(open(page).page(docsOf(open(page))).text, page.text);
+});
+
+test('what stands above the H1 stays above it', () => {
+  for (const above of ['![A cat](/cat.jpg)\n\n', `<div data-section="primary"></div>\n\n${eyebrowHtml('Since 1990')}\n\n`, 'Above\n\n']) {
+    const text = `${above}# About\n\nHello\n\n${above}## More\n\nText\n`;
+    assert.equal(typing(open({ name: 'About', text }), 'Hello', 'Hi').text, text.replace('Hello', 'Hi'));
+    assert.equal(typing(open({ name: 'About', text }), 'About', 'Us').text, text.replace('About', 'Us'));
+  }
+});
+
+test('an edit changes only what was typed in, next to what the editor keeps as it is', () => {
+  for (const [text, old, typed, saved] of [
+    ['<div data-section="surface"></div>\n\n## First<br>Second\n\nHello', 'Hello', 'Hi'],
+    ['<div data-section="surface"></div>\n\n## A\n\nHello\n\n## B ![i](/i.png)\n\nText', 'Hello', 'Hi'],
+    ['<div data-section="surface"></div>\n\n## A\n\nHello\n\n<div data-section="gone"></div>\n\n## B\n\nText', 'Hello', 'Hi'],
+    ['Hello\n\nSee [docs][1] here\n::block{#b1}\n\n[1]: /one/', 'Hello', 'Hi'],
+    ['- a\n- b\n\n* c\n* d', 'c', 'e', '- a\n- b\n\n*   e\n*   d'],
+    ['* a\n* b\n\n- c\n- d', 'a', 'e', '*   e\n*   b\n\n- c\n- d'],
+    ['1. a\n\n1) b', 'b', 'e', '1. a\n\n1)  e'],
+  ])
+    assert.equal(typing(open({ name: 'About', text }), old, typed).text, saved ?? text.replace(old, typed));
+  const { regions } = open({ name: 'About', text: 'See [docs][1] here\n::block{#b1}\n\n[1]: /one/' });
+  assert.equal(regions.at(-1).doc.firstChild.attrs.source, 'See [docs][1] here');
+});
+
+test('a change that loses a block or a section is not allowed', () => {
+  const { regions } = open({ name: 'About us', text: TEXT });
+  const { doc, allows } = regions.find(({ mark }) => mark === 'text');
+  const state = EditorState.create({ doc });
+  assert.ok(allows(doc));
+  const blocks = [];
+  doc.descendants((node) => void (node.attrs.source && blocks.push(node.attrs.source.split('\n')[0])));
+  assert.deepEqual(blocks, [
+    '::block{#b1}',
+    '<div data-section="surface"></div>',
+    '| a | b |',
+    '![A cat](/cat.jpg)',
+    '<div data-block="a/thing" data-props="{}"></div>',
+    'Text with <kbd>Ctrl</kbd> and [a reference][1]',
+    '[1]: /one/',
+    '::block{#b2}',
+  ]);
+  doc.forEach((node, pos) => {
+    const without = state.tr.delete(pos, pos + node.nodeSize).doc;
+    assert.equal(allows(without), !node.attrs.source, node.type.name);
+  });
+});
+
+test('the title is the H1 while they are the same, and the page name without an H1', () => {
+  const linked = typing(open({ name: 'About', text: '# About\n\nHello' }), 'About', 'Who we are');
+  assert.deepEqual([linked.name, linked.text], ['Who we are', '# Who we are\n\nHello']);
+  const own = typing(open({ name: 'Contact', text: '# About\n\nHello' }), 'About', 'Who we are');
+  assert.deepEqual([own.name, own.text], ['Contact', '# Who we are\n\nHello']);
+  const named = typing(open({ name: 'About', text: 'Hello' }), 'About', 'Who we are');
+  assert.deepEqual([named.name, named.text], ['Who we are', 'Hello']);
+  const emptied = typing(open({ name: 'About', text: '# About\n\nHello' }), 'About', '');
+  assert.deepEqual([emptied.name, emptied.text], ['About', '# About\n\nHello']);
+});
+
+test('each text in the demo is saved exactly as it was', async () => {
+  for (const folder of ['pages', 'blog'])
+    for (const name of await readdir(`demo/src/content/${folder}`)) {
+      if (!name.endsWith('.md')) continue;
+      const text = (await readFile(`demo/src/content/${folder}/${name}`, 'utf8')).replace(/^---\n[^]*?\n---\n/, '');
+      const opened = open({ name, text });
+      assert.equal(opened.page(docsOf(opened)).text, text, name);
+      assert.ok(
+        opened.regions.every(({ doc, allows }) => allows(doc)),
+        name,
+      );
+    }
+});
