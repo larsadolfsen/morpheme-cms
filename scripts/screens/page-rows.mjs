@@ -744,7 +744,13 @@ async function checkEmptyHint() {
             problems.push(`${name}: the Main heading's Section settings offer a background image`);
           if (!(await sheet.getByText('Width', { exact: true }).count()))
             problems.push(`${name}: the Main heading's Section settings have no Width`);
-          await page.getByText('Primary container', { exact: true }).first().click();
+          await sheet.getByRole('button', { name: 'Section color' }).click();
+          const line = await page
+            .locator('dialog[open] .mo-is-bottom > .mo-sheet__header > .mo-sheet__actions')
+            .last()
+            .evaluate((e) => getComputedStyle(e).borderTopWidth);
+          if (line !== '0px') problems.push(`${name}: the sheet of colors takes the side sheet's look (a ${line} line over its close button)`);
+          await page.getByRole('button', { name: 'Primary container', exact: true }).click();
           await saveOrClose(page);
           await page.waitForSelector('.ProseMirror [data-section-color="primary-container"]', { timeout: 10_000 });
           await page.waitForTimeout(300);

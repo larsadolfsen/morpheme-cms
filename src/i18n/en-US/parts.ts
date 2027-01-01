@@ -44,7 +44,7 @@ export const parts = {
     colorTiles:
       'A few colors side by side, each on a tile with its name, its color code, an Edit icon button that opens the color sheet, and on the first a lock, for example, the generator’s 3 base colors.',
     themeColors:
-      'One of the theme’s colors, for example, for a card or a section. The field shows the color with its name, and opens the colors as tiles. The name on each tile is in the text color that goes with it, and the selected one has a check mark.',
+      'One of the theme’s colors, for example, for a card or a section. The field shows the color with its name, and opens the colors as cards. The name on each card is in the text color that goes with it, and the selected one has a check mark.',
     colorWheel: 'A color wheel with the colors as dots: the big one is dragged, the others follow, and a locked one shows a lock.',
     choiceRow:
       'One of several choices on a screen of its own, each in a row with what it gives, for example, a few of an icon pack’s icons, the selected one in the primary color with a check mark.',

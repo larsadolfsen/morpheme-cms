@@ -1,8 +1,15 @@
+import type { CSSProperties } from 'react';
+import Card from '@theme/ui/Card';
 import { COLOR_PAIRS } from '../../../../lib/color-pairs.mjs';
 import { t } from '../../../i18n';
-import { Icon as MaterialIcon } from '../../../icon';
+import type { Field } from '../../../schema';
 
-export type ThemeColorOption = { value: string; label: string };
+export type ThemeColorChoice = {
+  value: string;
+  options: { value: string; label: string }[];
+  defaultColor: NonNullable<Field['defaultColor']>;
+  onChange: (value: string) => void;
+};
 
 const groupOf = (color: string) => {
   if (!color) return 'none';
@@ -13,46 +20,37 @@ const groupOf = (color: string) => {
 
 const GROUPS = ['none', 'strong', 'soft', 'neutral', 'fixed'] as const;
 
-export function ThemeColors({
-  label,
-  value,
-  options,
-  defaultColor,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: ThemeColorOption[];
-  defaultColor: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div role="group" aria-label={label} className="mo-editor-rhythm-250">
-      {GROUPS.map((group) => (
-        <div key={group}>
-          {group !== 'none' && <h3 className="mo-editor-swatches-title">{t.common.themeColors[group]}</h3>}
-          <div className="mo-editor-theme-colors">
-            {options
-              .filter((o) => groupOf(o.value) === group)
-              .map((o) => {
-                const color = o.value || defaultColor;
-                return (
-                  <button
-                    key={o.value}
-                    type="button"
-                    aria-pressed={o.value === value}
-                    className="mo-typescale-label-medium mo-editor-theme-color"
-                    style={{ backgroundColor: `var(--mo-sys-color-${color})`, color: `var(--mo-sys-color-${COLOR_PAIRS[color].on})` }}
-                    onClick={() => onChange(o.value)}
-                  >
-                    {o.label}
-                    {o.value === value && <MaterialIcon name="check" size={20} aria-hidden className="mo-editor-theme-color-check" />}
-                  </button>
-                );
-              })}
-          </div>
+const LAYOUT = {
+  '--mo-comp-stack-gap': 'var(--mo-ref-space-100)',
+  '--mo-comp-grid-gap': 'var(--mo-ref-space-100)',
+  '--mo-comp-grid-columns': 3,
+} as CSSProperties;
+
+export function ThemeColors({ value, options, defaultColor, onChange }: ThemeColorChoice) {
+  return GROUPS.map((group) => {
+    const colors = options.filter((o) => groupOf(o.value) === group);
+    if (!colors.length) return null;
+    return (
+      <section key={group} className="mo-stack" style={LAYOUT}>
+        {group !== 'none' && <h3 className="mo-typescale-label-large mo-editor-muted-text">{t.common.themeColors[group]}</h3>}
+        <div className="mo-grid">
+          {colors.map((o) => (
+            <Card
+              key={o.value}
+              as="button"
+              selected={o.value === value}
+              aria-pressed={o.value === value}
+              style={{
+                backgroundColor: `var(${o.value ? `--mo-sys-color-${o.value}` : defaultColor.container})`,
+                color: `var(${o.value ? `--mo-sys-color-${COLOR_PAIRS[o.value].on}` : defaultColor.content})`,
+              }}
+              onClick={() => onChange(o.value)}
+            >
+              <div className="mo-typescale-label-medium">{o.label}</div>
+            </Card>
+          ))}
         </div>
-      ))}
-    </div>
-  );
+      </section>
+    );
+  });
 }

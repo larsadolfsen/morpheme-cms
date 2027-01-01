@@ -5,7 +5,7 @@ import { BottomSheet } from '../BottomSheet';
 import { SheetTitle } from '../SheetTitle';
 import { SheetBody } from '../SheetBody';
 import { swatchEdge } from './color';
-import { ThemeColors, type ThemeColorOption } from './ThemeColors';
+import { ThemeColors, type ThemeColorChoice } from './ThemeColors';
 
 export function ThemeColorField({
   id,
@@ -17,16 +17,10 @@ export function ThemeColorField({
   label,
   hint,
   problem,
-}: InField & {
-  id?: string;
-  title: string;
-  value: string;
-  options: ThemeColorOption[];
-  defaultColor: string;
-  onChange: (value: string) => void;
-}) {
+}: InField & ThemeColorChoice & { id?: string; title: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
+  const chosen = options.find((o) => o.value === value) ?? options[0];
   return (
     <>
       <SiteTextFieldButton
@@ -42,17 +36,16 @@ export function ThemeColorField({
       >
         <span
           className={`mo-keep mo-editor-swatch ${swatchEdge}`}
-          style={{ background: `var(--mo-sys-color-${value || defaultColor})` }}
+          style={{ background: `var(${chosen.value ? `--mo-sys-color-${chosen.value}` : defaultColor.container})` }}
           aria-hidden="true"
         />
-        <span className="mo-fill mo-truncate">{options.find((o) => o.value === value)?.label}</span>
+        <span className="mo-fill mo-truncate">{chosen.label}</span>
       </SiteTextFieldButton>
       <BottomSheet ref={dialog} aria-label={title} onClick={(e) => e.target === dialog.current && close()}>
         <SheetTitle title={title} onClose={close} />
         <SheetBody>
           <ThemeColors
-            label={title}
-            value={value}
+            value={chosen.value}
             options={options}
             defaultColor={defaultColor}
             onChange={(color) => {

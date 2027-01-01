@@ -764,7 +764,7 @@ export default function Parts({ env }: { env: Env }) {
             />
           </Part>
 
-          <Part name="ThemeColorField, ThemeColors" use={use.themeColors}>
+          <Part name="ThemeColorField" use={use.themeColors}>
             <ThemeColorField
               title={containerColorField.label}
               value={themeColor}
