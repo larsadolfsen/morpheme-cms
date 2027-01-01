@@ -3,6 +3,7 @@ import { config } from '@site/config';
 import { apps, appTexts, appWorkers, moved, oldAddresses as map, standard } from '@site/worker';
 import { activeOf, readAppsFile } from '../lib/appsFile.mjs';
 import { api } from '../lib/gateway/api.mjs';
+import { callsOf, networkOf } from '../lib/gateway/visitors.mjs';
 import { handleOAuth } from './oauth.js';
 import { handleMcpOAuth } from './mcp-oauth.js';
 import { handleMcp } from './mcp.js';
@@ -52,6 +53,7 @@ import { postRelease } from './release-post.js';
 const STAGING = /\.workers\.dev$/i;
 const EACH_MINUTE = '* * * * *';
 const APP_TIMEOUT_MS = 30_000;
+const VISITOR_CALLS_PER_MINUTE = 120;
 
 const appsState = readAppsFile(JSON.stringify(apps));
 const active = activeOf(appsState);
@@ -87,21 +89,23 @@ const contextOf = (app, env, ctx, request) => ({
   notify: (message) => notifyAll(env, { ...message, type: `${app}/${message.type}` }, appTexts[app]),
 });
 
-async function runApp(app, env, ctx, work) {
+async function inTime(work) {
   let timer;
   const late = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error(`The app took more than ${APP_TIMEOUT_MS} ms.`)), APP_TIMEOUT_MS);
   });
   try {
-    return await Promise.race([api.runAs(app, grantOf(env, ctx, app), work), late]);
+    return await Promise.race([work(), late]);
   } finally {
     clearTimeout(timer);
   }
 }
 
+const runApp = (app, env, ctx, work, visitor) => api.runAs(app, { ...grantOf(env, ctx, app), visitor }, work);
+
 async function runTask(id, env, ctx, task) {
   try {
-    await runApp(id, env, ctx, () => installed[id].task(task, contextOf(id, env, ctx)));
+    await inTime(() => runApp(id, env, ctx, () => installed[id].task(task, contextOf(id, env, ctx))));
   } catch (error) {
     ctx.waitUntil(saveFailure(env, idOf(id), { contract: 'app', operation: 'task', result: 'failed' }));
     throw error;
@@ -115,10 +119,21 @@ function withoutSignIn(request) {
   return new Request(request, { headers });
 }
 
+function overLimit() {
+  const answer = json({ error: 'rate limit' }, 429);
+  answer.headers.set('retry-after', String(60 - (Math.floor(Date.now() / 1000) % 60)));
+  return answer;
+}
+
 async function fetchApp(id, request, env, ctx) {
+  const context = contextOf(id, env, ctx, request);
+  const address = request.headers.get('cf-connecting-ip');
   try {
-    const context = contextOf(id, env, ctx, request);
-    const response = await runApp(id, env, ctx, () => installed[id].fetch(withoutSignIn(request), context));
+    const response = await inTime(async () => {
+      const visitor = address && !(await context.mayEdit()) ? networkOf(address) : undefined;
+      if (visitor && callsOf(id, visitor) > VISITOR_CALLS_PER_MINUTE) return overLimit();
+      return runApp(id, env, ctx, () => installed[id].fetch(withoutSignIn(request), context), visitor);
+    });
     if (!(response instanceof Response)) throw new TypeError('fetch returned no Response.');
     const answer = new Response(response.body, response);
     answer.headers.delete('set-cookie');
@@ -287,7 +302,7 @@ export default {
         ...Object.entries(installed).map(
           ([id, app]) =>
             app.scheduled &&
-            runApp(id, env, ctx, () => app.scheduled(contextOf(id, env, ctx))).catch((error) =>
+            inTime(() => runApp(id, env, ctx, () => app.scheduled(contextOf(id, env, ctx)))).catch((error) =>
               appFailed(env, ctx, id, 'scheduled', error),
             ),
         ),
