@@ -166,7 +166,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 
 ## Let people select cards
 
-A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for a screen with its own code, like an app's page in the editor. A [block](../../develop/blocks.md) has no script, so it can't use it, and the [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it.
+A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for a component with its own code, like [one your app adds](../../apps/components.md#components-from-an-app). A [block](../../develop/blocks.md) has no script, so it never handles the selection itself, and the [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it.
 
 The card takes a `selection`, and draws the checkbox in its top start corner:
 
