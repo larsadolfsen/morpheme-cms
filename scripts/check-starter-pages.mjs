@@ -3,10 +3,10 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync
 import { dirname, join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { scriptHashes } from '../lib/csp.mjs';
-import { LAST_CHANGE } from '../lib/deploy/cloudflareBuilds.mjs';
 import { PAGE_MAX_AGE, PAGES_TAG } from '../lib/storage/cacheTags.mjs';
 import { sqliteConnection } from '../lib/storage/connection.mjs';
 import { openSiteStorage } from '../lib/storage/site.mjs';
+import { LAST_CHANGE } from '../lib/storage/storage.mjs';
 import { binOf } from './bin.mjs';
 import { seedSql } from './database-seed.mjs';
 import { startServer, startWorker } from './draw-pages.mjs';
