@@ -9,6 +9,8 @@ export const blocks = {
     app: (id: string) => `This block needs the app “${id}”. The page keeps it, but doesn’t show it to visitors.`,
     kind: 'The editor doesn’t know this block. The page keeps it, but doesn’t show it to visitors.',
   },
+  notDrawn: 'Something in this block is wrong, so it can’t be shown.',
+  nothingToShow: 'There’s nothing to show in this block yet.',
   notSaved: (why: string) => `The block can't be saved yet. ${why}`,
   restoreTitle: 'Restore your unsaved changes?',
   restoreText: (block: string) => `Your changes to ${block} weren’t saved.`,
