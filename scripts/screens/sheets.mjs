@@ -1868,7 +1868,65 @@ async function checkPublishing(width, height) {
   await page.close();
 }
 
+async function checkEditorPageBlocks(width) {
+  const label = `${width}px blocks in the page editor`;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const photos = ['saturn', 'earth-from-space', 'andromeda'].map((name, i) => ({
+    '@type': 'ListItem',
+    '@id': name,
+    position: i + 1,
+    item: { '@type': 'ImageObject', contentUrl: `/images/uploads/2026/10/${name}.webp`, description: name, keywords: [name] },
+  }));
+  const opened = {
+    page: {
+      '@type': 'WebPage',
+      '@id': 'photos',
+      url: '/photos/',
+      name: 'Photos',
+      text: 'Our photos.\n\n::block{#browse}\n\n::block{#shapes}\n\n::block{#cards}',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [
+      { '@type': 'ItemList', '@id': 'browse', componentType: 'MultiBrowseCarousel', itemListElement: photos },
+      { '@type': 'ItemList', '@id': 'shapes', componentType: 'UncontainedMultiAspectRatioCarousel', itemListElement: photos },
+      { '@type': 'ItemList', '@id': 'cards', componentType: 'FilledCard', filterBy: 'keywords', itemListElement: photos },
+    ],
+    status: 'changed',
+    shells: ['/blocks/carousel/'],
+  };
+  await page.route(`${site}/api/content/documents`, (r) =>
+    r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(JSON.parse(r.request().postData()).action === 'redirects' ? { pages: [] } : opened),
+    }),
+  );
+  await page.evaluate(() => (location.hash = '#page-editor/photos/'));
+  const frame = page.frameLocator('iframe');
+  await frame.locator('[contenteditable="true"] [data-carousel]').first().waitFor();
+  await page.waitForTimeout(400);
+  const shape = frame.locator('.mo-is-multi-aspect [data-carousel-item]').first();
+  await shape.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(400);
+  const own = await shape.boundingBox();
+  if (!(own.width > own.height * 1.2))
+    problems.push(`${label}: a wide photo is ${own.width} by ${own.height} px in a multi-aspect carousel`);
+  const mask = await frame.locator('[data-carousel-mask]').first().boundingBox();
+  if (!(mask?.width > 40)) problems.push(`${label}: the first photo of a carousel is ${mask?.width} px wide`);
+  if (!(await frame.locator('[data-carousel-show-all]').first().isVisible()))
+    problems.push(`${label}: Show all is missing under the carousel`);
+  if (!(await frame.locator('[data-filter-chips]').isVisible())) problems.push(`${label}: the filter above the cards is missing`);
+  await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  const website = page.locator('iframe').last().contentFrame();
+  await website.locator('[data-carousel-show-all]').first().waitFor();
+  const published = await website.locator('[data-carousel-mask]').first().boundingBox();
+  if (!(published?.width > 40)) problems.push(`${label}: under Published, the first photo of a carousel is ${published?.width} px wide`);
+  await page.close();
+}
+
 export function register(unit) {
+  for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],

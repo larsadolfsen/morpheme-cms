@@ -33,9 +33,11 @@ export function PageFrame({
   const measure = (frame: HTMLIFrameElement) => {
     if (onReady) return onReady(frame);
     const doc = frame.contentDocument;
-    if (doc) doc.documentElement.inert = true;
-    const el = part && doc?.querySelector(part);
-    if (!doc || !el) return;
+    if (!doc) return;
+    doc.documentElement.inert = true;
+    if (!part) return void import('./startBlocks').then(({ startBlocks }) => startBlocks(doc.body));
+    const el = doc.querySelector(part);
+    if (!el) return;
     doc.documentElement.style.overflow = 'hidden';
     const r = el.getBoundingClientRect();
     setCut({ top: r.top, height: r.height });
