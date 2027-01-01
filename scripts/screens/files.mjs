@@ -414,6 +414,23 @@ async function checkUpload() {
   await pick();
   await page.getByText('Couldn’t upload: The storage is full').first().waitFor();
   if ((await text.innerText()) !== before) problems.push(`${label}: a failed upload changed the text`);
+  for (const width of [390, 700, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await page.locator('dialog[open][aria-label="Select an image"]').boundingBox();
+    const fits =
+      box &&
+      (width < 600
+        ? box.x === 0 && box.y === 0 && box.width === width && box.height === 900
+        : box.width <= 560 && Math.abs(2 * box.x + box.width - width) <= 1 && Math.abs(2 * box.y + box.height - 900) <= 1);
+    if (!fits)
+      problems.push(
+        `${label}: at ${width}px the image picker is ${JSON.stringify(box)}, not ${width < 600 ? 'full screen' : 'a dialog in the middle'}`,
+      );
+  }
+  await page.mouse.click(5, 450);
+  await page.waitForTimeout(400);
+  if (!(await page.locator('dialog[open][aria-label="Select an image"]').count()))
+    problems.push(`${label}: a click outside the image picker closed it`);
   full = false;
   await pick();
   await text.locator('img[src^="blob:"]').first().waitFor();
