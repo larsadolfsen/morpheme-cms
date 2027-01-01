@@ -1050,6 +1050,16 @@ describe('/api/content', () => {
     assert.match(await shown(), /row-u9abc\.png.*From the database.*file\.png.*From the file/s);
   });
 
+  test('a page is saved as a page only', async () => {
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    const gateway = gatewayStorage(storage);
+    const [list] = (await gateway.save(writer, [{ document: { '@type': 'ItemList', '@id': 'l9', name: 'Prices' }, openedAt: null }])).value;
+    const page = { '@type': 'WebPage', '@id': 'l9', url: '/l9/', name: 'Prices', text: 'Hi' };
+    await assert.rejects(pageList(gateway, { writer }).save({ page, openedAt: list.dateModified }), /not a page or a post/);
+    assert.deepEqual((await gateway.get(writer, { id: 'l9' })).value, list);
+  });
+
   test('a post is saved with another image, its own alt text and another date, wherever the post and the image are kept', async () => {
     const LIBRARY = { '@type': 'ImageObject', '@id': 'u9abc', contentUrl: '/media/2026/12/row-u9abc.png', description: 'A row' };
     const post = '---\nid: p9\ntitle: News\ndate: "2026-12-01"\nimage: /images/old.png\nimageAlt: Old\n---\n\nHello\n';
