@@ -2,7 +2,6 @@ import { join } from 'node:path';
 import { openEditor } from '../built-site.mjs';
 import { BUILT_PAGE, browser, has, problems, shots, site } from './support/context.mjs';
 import {
-  MIN_LIST,
   animationsSettled,
   barTools,
   cancelOf,
@@ -1325,7 +1324,6 @@ async function checkBlockSettingsPane(width) {
     if (!got.close) problems.push(`${label}: the pane has no close button`);
     if (!got.clear) problems.push(`${label}: the list is covered by the pane`);
     const both = await panesOf(page);
-    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
     equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} rows are marked as the chosen block`);
     if (!(await page.evaluate(() => document.activeElement?.matches('.mo-editor-split > section'))))

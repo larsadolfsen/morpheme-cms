@@ -666,21 +666,17 @@
   .mo-editor-split {
     @media (width >= 52.5rem) {
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: var(--mo-ref-space-300);
-    }
-  }
-  .mo-editor-split > .mo-fill {
-    @media (width >= 52.5rem) {
-      container-type: inline-size;
+      & > * {
+        container-type: inline-size;
+      }
     }
   }
   .mo-editor-split > section:focus {
     outline: none;
   }
-  /* The screen (Screen.tsx's columns), the side sheet beside it and the section list. */
   .mo-editor-screen-layout {
     --mo-comp-stack-gap: var(--mo-ref-space-300);
     row-gap: var(--mo-comp-editor-rhythm-300);

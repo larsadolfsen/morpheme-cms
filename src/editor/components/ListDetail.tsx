@@ -53,16 +53,11 @@ export function ListDetail({
   }, [chosen]);
   return (
     <div className="mo-editor-split" onKeyDown={closeOnEscape}>
-      <div hidden={page} className="mo-fill" onFocus={remember} onClickCapture={remember}>
+      <div hidden={page} onFocus={remember} onClickCapture={remember}>
         {list}
       </div>
       {(twoPanes || page) && (
-        <section
-          ref={pane}
-          tabIndex={-1}
-          aria-labelledby={page ? undefined : id}
-          className={page ? undefined : 'mo-fill mo-editor-selection-pane'}
-        >
+        <section ref={pane} tabIndex={-1} aria-labelledby={page ? undefined : id} className={page ? undefined : 'mo-editor-selection-pane'}>
           {!page && (
             <div className="mo-row">
               <h2 id={id} className="mo-fill mo-typescale-title-large">

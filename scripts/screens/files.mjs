@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { openEditor } from '../built-site.mjs';
 import { UNLISTED_POST, browser, has, problems, site } from './support/context.mjs';
-import { MIN_LIST, equalPanes, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
+import { equalPanes, onTestPage, panesOf, menuOverPanes } from './support/shared.mjs';
 
 async function checkUnlistedPost() {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, locale: 'en-US' });
@@ -280,13 +280,13 @@ async function checkFilesPane(width) {
   await page.waitForTimeout(900);
   const got = await page.evaluate(() => ({
     hash: location.hash,
-    pane: !!document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + section'),
     dialogs: document.querySelectorAll('dialog[open]').length,
     tiles: [...document.querySelectorAll('main [data-media-tile]')].filter((t) => t.getBoundingClientRect().width > 0).length,
   }));
+  const both = await panesOf(page);
   if (single) {
-    if (!got.hash.startsWith('#files/') || got.pane)
-      problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify(got)})`);
+    if (!got.hash.startsWith('#files/') || both.pane)
+      problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify({ ...got, pane: both.pane })})`);
     const ring = await page.evaluate(() => {
       const details = document.querySelector('.mo-editor-split > section');
       details.focus({ focusVisible: true, preventScroll: true });
@@ -295,11 +295,9 @@ async function checkFilesPane(width) {
     if (ring !== 'none') problems.push(`${label}: the whole details page has a focus ring (${ring})`);
   } else {
     if (got.hash !== '#files') problems.push(`${label}: the address changed to ${got.hash} (the details are beside the grid)`);
-    if (!got.pane) problems.push(`${label}: the file's details are not beside the grid`);
+    if (!both.pane) problems.push(`${label}: the file's details are not beside the grid`);
     if (got.dialogs) problems.push(`${label}: a dialog is open over Files`);
     if (!got.tiles) problems.push(`${label}: the grid is not in view beside the details`);
-    const both = await panesOf(page);
-    if (both.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${both.list} px beside the details`);
     equalPanes(both, label);
     if (both.marked !== 1) problems.push(`${label}: ${both.marked} tiles are marked as the chosen file`);
     const overlap = await page.evaluate(() => {

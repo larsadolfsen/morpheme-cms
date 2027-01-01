@@ -527,9 +527,10 @@ export async function chooseKind(page, name) {
     await radio.click();
 }
 
-export const MIN_LIST = 240;
+const MIN_LIST = 240;
 
 export function equalPanes(panes, label) {
+  if (panes.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${panes.list} px beside the details`);
   if (Math.abs(panes.list - panes.detail) > 1)
     problems.push(`${label}: the list is ${panes.list} px wide and the details ${panes.detail} px`);
   if (panes.spacer !== 24) problems.push(`${label}: ${panes.spacer} px between the list and the details`);
@@ -551,7 +552,7 @@ export async function menuOverPanes(page, label) {
 
 export const panesOf = (page) =>
   page.evaluate(() => {
-    const pane = document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + section');
+    const pane = document.querySelector('.mo-editor-split > :first-child:not([hidden]) + section');
     const list = document.querySelector('.mo-editor-split > :first-child');
     const at = (e) => e?.getBoundingClientRect();
     return {
