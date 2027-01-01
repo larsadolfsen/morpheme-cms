@@ -342,8 +342,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const busy = !typed || saving || reading;
   const template = asStandardTemplate(collection.template, standardPage());
   const kept = [...off, ...(template?.locked ?? [])];
-  const offered = siteBlocks.filter(({ type }) => hasStoredForm(type) && !kept.includes(type));
-  const [blockAsk, blockDialog] = useBlockDialog(offered, { ...data, pickImages }, template, { allFields: true, back: typed?.name || page?.name });
+  const offered = siteBlocks.filter(({ type, inline }) => hasStoredForm(type) && !inline?.grid && !kept.includes(type));
+  const [blockAsk, blockDialog] = useBlockDialog(offered, { ...data, pickImages }, template, {
+    allFields: true,
+    back: typed?.name || page?.name,
+  });
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
     const block = answer && newBlockOf(answer.type, answer.props, () => crypto.randomUUID());

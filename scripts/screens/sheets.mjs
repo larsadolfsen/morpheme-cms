@@ -1964,6 +1964,8 @@ async function checkEditorPageBlocks(width) {
   await form.getByRole('textbox', { name: /^Hint text/ }).fill('Search the photos');
   await form.getByRole('button', { name: 'Insert', exact: true }).click();
   await expectBlocks(4, 'Insert');
+  const shown = await page.locator('iframe').first().contentFrame().locator('.mo-search').last().boundingBox();
+  if (!(shown?.y > 0 && shown.y < 400)) problems.push(`${label}: an inserted block is ${shown?.y} px from the top of an 800 px screen`);
   const inserted = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');
   await page.keyboard.press('ControlOrMeta+s');
   const { page: withSearch, rows: added } = (await inserted).postDataJSON();

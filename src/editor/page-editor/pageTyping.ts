@@ -363,11 +363,11 @@ export async function startTyping(
     }
     tell();
   };
-  const show = (ids: string[]) => {
-    const block = text.blocks(docs()).find(({ id }) => ids.includes(id!));
-    if (!block) return;
-    const dom = viewOf(block.mark).nodeDOM(block.to - 1) as HTMLElement;
-    (dom.style.display === 'contents' ? dom.firstElementChild : dom)?.scrollIntoView({ block: 'nearest' });
+  const show = (ids: string[], block: ScrollLogicalPosition = 'nearest') => {
+    const first = text.blocks(docs()).find(({ id }) => ids.includes(id!));
+    if (!first) return;
+    const dom = viewOf(first.mark).nodeDOM(first.to - 1) as HTMLElement;
+    (dom.style.display === 'contents' ? dom.firstElementChild : dom)?.scrollIntoView({ block });
   };
   const make = (plan: Change, ids: string[]) => {
     const marks = [...plan.cuts.map(({ mark }) => mark), ...(plan.into ? [plan.into] : [])];
@@ -414,6 +414,7 @@ export async function startTyping(
     const caret = active && { mark: regions[views.indexOf(active)].mark, pos: active.state.selection.head };
     const plan = text.insert(docs(), id, ids(), caret ?? undefined);
     make(plan, [id]);
+    show([id], 'start');
     select([id]);
     const all = onPage();
     announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === id) + 1, all.length));
