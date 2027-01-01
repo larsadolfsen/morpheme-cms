@@ -8,11 +8,14 @@ export default function PostMeta({
   tags,
   className,
   as: Tag = 'p',
+  editable,
 }: {
   post: PostView;
   tags?: { label: string; href: string }[];
   className?: string;
   as?: 'p' | 'span';
+  /** Whether the editor changes the post's date here. */
+  editable?: boolean;
 }) {
   const inOverline = Tag === 'span';
   return (
@@ -21,7 +24,7 @@ export default function PostMeta({
         .filter(Boolean)
         .join(' ')}
     >
-      <time dateTime={post.date} className={inOverline ? 'mo-keep' : undefined}>
+      <time dateTime={post.date} className={inOverline ? 'mo-keep' : undefined} data-editor={editable ? 'date' : undefined}>
         {post.dateText}
       </time>
       <span aria-hidden="true" className={inOverline ? 'mo-keep' : undefined}>

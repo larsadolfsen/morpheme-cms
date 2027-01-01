@@ -14,6 +14,7 @@ import { repository } from '../lib/storage/fixtures/repository.mjs';
 import { githubProvider } from '../lib/storage/githubProvider.mjs';
 import { mediaBucket } from '../lib/storage/mediaBucket.mjs';
 import { entriesWithRows, headerRows } from '../lib/storage/pageBody.mjs';
+import { wholeImage } from '../src/imageAlt.mjs';
 import { mainMenuId } from '../site/header.mjs';
 import { oidOf } from '../lib/storage/pageFiles.mjs';
 import { pageList } from '../lib/storage/pageList.mjs';
@@ -1004,6 +1005,186 @@ describe('/api/content', () => {
     assert.deepEqual(await visitorsGet(picture), before, 'the website still shows the picture where the block came from');
     await publishAbout();
     assert.match(await shown(), /row-u9abc\.png.*From the database.*file\.png.*From the file/s);
+  });
+
+  test('a post is saved with another image, its own alt text and another date, wherever the post and the image are kept', async () => {
+    const LIBRARY = { '@type': 'ImageObject', '@id': 'u9abc', contentUrl: '/media/2026/12/row-u9abc.png', description: 'A row' };
+    const post = '---\nid: p9\ntitle: News\ndate: "2026-12-01"\nimage: /images/old.png\nimageAlt: Old\n---\n\nHello\n';
+    const other = '---\nid: p8\ntitle: Other\ndate: "2026-12-01"\nimage: /images/file.png\n---\n\nHi\n';
+    const made = async ({ database, inFile }) => {
+      const files = repository({ 'src/content/blog/other.md': other, ...(inFile ? { 'src/content/blog/news.md': post } : {}) });
+      const storage = database ? openStorage(sqliteConnection(':memory:')) : undefined;
+      await storage?.setup();
+      const router = database ? withFallback(storage, githubProvider(files)) : githubProvider(files);
+      const gateway = { ...gatewayStorage(router), schedule: gatewaySchedule(router) };
+      if (database) await gateway.save(writer, [{ document: { ...LIBRARY, creativeWorkStatus: 'Draft' }, openedAt: null }]);
+      const document = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', datePublished: '2026-12-01' };
+      if (!inFile) await gateway.save(writer, [{ document, openedAt: null }]);
+      const holder = inFile ? gateway : gatewayStorage(storage);
+      return { gateway, files, holder, list: pageList(gateway, { writer }) };
+    };
+    for (const where of [
+      { database: true, inFile: false },
+      { database: true, inFile: true },
+      { database: false, inFile: true },
+    ]) {
+      const { gateway, files, holder, list } = await made(where);
+      const change = async (fields) => {
+        const { page } = await list.open({ url: '/news/' });
+        await list.save({ page: { ...page, ...fields(page) }, openedAt: page.dateModified });
+        const saved = await list.open({ url: '/news/' });
+        await list.publish({ id: 'p9', openedAt: saved.page.dateModified });
+        const live = (await gateway.get({ kind: 'visitor' }, { id: 'p9' })).value;
+        const record = (await holder.get({ kind: 'visitor' }, { id: live.image['@id'] })).value;
+        const { contentUrl, description, decorative } = { ...record, ...live.image };
+        assert.deepEqual(saved.rows.find((row) => row['@id'] === saved.page.image['@id'])?.contentUrl, contentUrl);
+        return [live.datePublished, contentUrl, description || undefined, decorative];
+      };
+      const own = { contentUrl: '/images/file.png', description: 'For this post' };
+      assert.deepEqual(await change(() => ({ image: own, datePublished: '2026-12-24' })), [
+        '2026-12-24',
+        '/images/file.png',
+        'For this post',
+        undefined,
+      ]);
+      const use = (fields) => (page) => ({ image: { ...page.image, ...fields } });
+      assert.equal((await change(use({ description: 'Another text' })))[2], 'Another text');
+      assert.equal((await change(use({ description: '' })))[2], undefined);
+      assert.equal((await change(use({ decorative: true })))[3], true);
+      assert.ok(!(await change(use({ decorative: false })))[3]);
+      const fresh = { contentUrl: '/images/new.png', description: 'New here', decorative: false };
+      assert.deepEqual((await change(() => ({ image: fresh }))).slice(1), ['/images/new.png', 'New here', undefined]);
+      assert.deepEqual((await change(() => ({ image: { contentUrl: '/images/library.png' } }))).slice(1), [
+        '/images/library.png',
+        undefined,
+        undefined,
+      ]);
+      assert.ok(!files.store.get('src/content/blog/news.md')?.includes('imageAlt'));
+      if (where.database) {
+        const [, address, alt] = await change(() => ({ image: { contentUrl: LIBRARY.contentUrl } }));
+        assert.deepEqual([address, alt], [LIBRARY.contentUrl, 'A row']);
+        await change(use({ description: 'A row', decorative: false }));
+        const { page } = await list.open({ url: '/news/' });
+        if (!where.inFile) assert.deepEqual(Object.keys(page.image), ['@id']);
+      }
+      assert.ok(!files.store.get('src/content/blog/other.md').includes('For this post'));
+    }
+  });
+
+  test('on GitHub, two posts with the same image each keep their own alt text', async () => {
+    const post = (id, alt) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\n${alt}---\n\nHello\n`;
+    const files = repository({
+      'src/content/blog/first.md': post('first', 'imageAlt: Mine\n'),
+      'src/content/blog/last.md': post('last', 'imageAlt: Theirs\n'),
+    });
+    const provider = githubProvider(files);
+    const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+    const shown = async (name) => {
+      const { page, rows } = await list.open({ url: `/${name}/` });
+      const { description, decorative } = { ...rows.find((row) => row['@id'] === page.image['@id']), ...page.image };
+      return { page, alt: [description || undefined, decorative || undefined] };
+    };
+    assert.deepEqual((await shown('first')).alt, ['Mine', undefined]);
+    for (const [description, decorative] of [
+      ['Theirs', false],
+      ['', false],
+      ['', true],
+      ['', false],
+      ['Mine', false],
+    ]) {
+      const { page } = await shown('first');
+      await list.save({ page: { ...page, image: { ...page.image, description, decorative } }, openedAt: page.dateModified });
+      const expected = [description || undefined, decorative || undefined];
+      assert.deepEqual((await shown('first')).alt, expected);
+      const [, alt] = files.store.get('src/drafts/blog/first.md')?.match(/^imageAlt: (.*)$/m) ?? [];
+      if (files.store.has('src/drafts/blog/first.md')) assert.equal(alt, expected[0]);
+    }
+    assert.deepEqual((await shown('last')).alt, ['Theirs', undefined]);
+  });
+
+  test('on GitHub, a post keeps its own alt text when another post with its image was saved meanwhile', async () => {
+    const post = (id) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n`;
+    const files = repository({ 'src/content/blog/first.md': post('first'), 'src/content/blog/last.md': post('last') });
+    const provider = githubProvider(files);
+    const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+    const [first, last] = await Promise.all(['first', 'last'].map((name) => list.open({ url: `/${name}/` })));
+    const image = { ...last.page.image, description: 'Theirs', decorative: false };
+    await list.save({ page: { ...last.page, image }, openedAt: last.page.dateModified });
+    await list.save({ page: { ...first.page, name: 'New' }, openedAt: first.page.dateModified });
+    assert.match(files.store.get('src/drafts/blog/first.md'), /^imageAlt: Mine$/m);
+    assert.match(files.store.get('src/drafts/blog/last.md'), /^imageAlt: Theirs$/m);
+  });
+
+  test('on GitHub, a post keeps its own alt text when an app saves only its name after another post with its image was saved', async () => {
+    const post = (id) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n`;
+    const files = repository({ 'src/content/blog/first.md': post('first'), 'src/content/blog/last.md': post('last') });
+    const provider = githubProvider(files);
+    const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+    const { value: first } = await gateway.get(writer, { id: 'first' });
+    const list = pageList(gateway, { writer });
+    const { page } = await list.open({ url: '/last/' });
+    await list.save({ page: { ...page, image: { ...page.image, description: 'Theirs', decorative: false } }, openedAt: page.dateModified });
+    const app = { kind: 'app', id: 'p', permissions: [{ contract: 'storage', type: 'BlogPosting', operations: ['get', 'list', 'save'] }] };
+    const { ok } = await gateway.save(app, [{ document: { ...first, name: 'New' }, openedAt: first.dateModified }]);
+    assert.equal(ok, true);
+    assert.match(files.store.get('src/drafts/blog/first.md'), /^imageAlt: Mine$/m);
+  });
+
+  test('on GitHub, an undo after a save brings back a post’s image and its alt text', async () => {
+    const source = '---\nid: first\ntitle: First\ndate: "2026-12-01"\nimage: /images/a.png\nimageAlt: Mine\n---\n\nHello\n';
+    const alt = { description: 'Mine', decorative: false };
+    for (const change of [
+      { description: 'Other' },
+      { decorative: true },
+      { '@id': undefined, contentUrl: '/images/b.png', description: 'B' },
+    ]) {
+      const files = repository({ 'src/content/blog/first.md': source });
+      const provider = githubProvider(files);
+      const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+      const { page, rows } = await list.open({ url: '/first/' });
+      const changed = await list.save({ page: { ...page, image: { ...page.image, ...alt, ...change } }, openedAt: page.dateModified });
+      const image = wholeImage(
+        page.image,
+        rows.find((row) => row['@id'] === page.image['@id']),
+      );
+      await list.save({ page: { ...changed.page, image }, openedAt: changed.page.dateModified });
+      const saved = files.store.get('src/drafts/blog/first.md') ?? files.store.get('src/content/blog/first.md');
+      assert.deepEqual(saved.match(/^image.*$/gm), ['image: /images/a.png', 'imageAlt: Mine']);
+    }
+  });
+
+  test('in a database, a post follows its image’s alt text again after an undo of a saved change', async () => {
+    for (const library of ['Library', undefined]) {
+      const storage = openStorage(sqliteConnection(':memory:'));
+      await storage.setup();
+      const gateway = { ...gatewayStorage(storage), schedule: gatewaySchedule(storage) };
+      const record = {
+        '@type': 'ImageObject',
+        '@id': 'u9abc',
+        contentUrl: '/media/a.png',
+        description: library,
+        creativeWorkStatus: 'Draft',
+      };
+      const post = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', image: { '@id': 'u9abc' } };
+      await gateway.save(
+        writer,
+        [record, post].map((document) => ({ document, openedAt: null })),
+      );
+      const list = pageList(gateway, { writer });
+      const { page } = await list.open({ url: '/news/' });
+      for (const change of [{ description: 'Other' }, { description: 'Other', decorative: true }]) {
+        const changed = await list.save({
+          page: { ...page, image: { ...page.image, ...change } },
+          openedAt: (await list.open({ url: '/news/' })).page.dateModified,
+        });
+        assert.equal(changed.page.image.description, 'Other');
+        const undone = await list.save({
+          page: { ...changed.page, image: wholeImage(page.image, record) },
+          openedAt: changed.page.dateModified,
+        });
+        assert.deepEqual(undone.page.image, { '@id': 'u9abc' });
+      }
+    }
   });
 
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
