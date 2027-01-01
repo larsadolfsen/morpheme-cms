@@ -41,7 +41,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | In the media record | In each use |
 | :--- | :--- |
 | `contentUrl`, the address of the file, saved without the [personal information](../gateway/media.md#personal-information-in-a-file) in it | `@id`, which record it uses |
-| `width` and `height` in pixels, read from the file on upload | `focalPoint`, only in Media blocks and on the featured image |
+| `width` and `height` in pixels, read from the file on upload | `crop` and `focalPoint`, only in Media blocks and on the featured image |
 | `encoding`, the smaller sizes of the image, each with its `contentUrl`, `width` and `height` | |
 | `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
 | | `caption`, the text shown under the image, when this use has one |
@@ -49,7 +49,7 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 An image use with its own crop, as JSON in the `item` that shows it:
 
 ```json
-{ "image": { "@id": "m3q7z", "focalPoint": [0.5, 0.2] } }
+{ "image": { "@id": "m3q7z", "crop": [0.1, 0.05, 0.8, 0.75], "focalPoint": [0.5, 0.2] } }
 ```
 
 - **Each use:** you can crop and describe the same image differently in each place you use it, because alt text describes what an image is for where it appears
@@ -70,11 +70,18 @@ Like the alt text, `decorative` has a default in the media record, which a use c
 
 While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](../gateway/media.md#media-providers) never has to produce one.
 
-When a Media block or a layout shows an image in a fixed shape, the site crops it around the use's `focalPoint`:
+When a Media block or a layout shows an image in a fixed shape, the use's `crop` and `focalPoint` decide which part shows:
 
-- **Value:** a position from the left and from the top, each between 0 and 1
-- **Setting it:** in the editor, the writer clicks the point on the image
-- **Without one:** the site crops around the center
+| | `crop` | `focalPoint` |
+| :--- | :--- | :--- |
+| **Holds** | The part of the image that shows | The point that matters most, like a face |
+| **Value** | The part's left edge, top edge, width, and height, each between 0 and 1 of the whole image | A position from the left and from the top, each between 0 and 1 |
+| **Setting it** | In the editor, the writer drags the image in its frame, and zooms | In the editor, the writer clicks the point on the image |
+| **Without one** | The largest part that fits the shape | The center of the crop, or of the image when it has no crop |
+
+- **One crop:** the writer crops at [compact](../foundations/layout/breakpoints/overview.md), in the shape the image has there. The same crop holds at every larger breakpoint, so it's never in `breakpoints`
+- **Another shape:** when the shape changes, like at a larger breakpoint or when the writer picks another one, the new part is large enough to hold the crop, or as large as the image allows. The focal point is as close to its center as the edges of the image allow
+- **Always filled:** the part never goes outside the image, so a frame has no empty edges
 - **Small images:** avatars and list thumbnails are always cropped around the center
 
 ### Every video is a VideoObject
@@ -144,7 +151,7 @@ An entry has at most one media: an `image` or a `video` in its `item`, or an `ic
 
 ## Read more
 
-- [Data model](../data/overview.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](../data/schema-org-differences.md#deviations-from-schemaorg), like `decorative`, `focalPoint`, and `shareImage`
+- [Data model](../data/overview.md), for entries, references, rows, and the [fields Morpheme adds to schema.org](../data/schema-org-differences.md#deviations-from-schemaorg), like `decorative`, `crop`, `focalPoint`, and `shareImage`
 - [Grids](../foundations/layout/grids-spacing/grids.md#column-span) and [Breakpoints](../foundations/layout/breakpoints/overview.md#block-breakpoints), for `columnSpan` and `breakpoints`
 - [Data model](../data/page-text-and-blocks.md#where-each-part-shows), for where each component shows an entry's image or video
 - [Accessibility](../foundations/accessibility.md), for alt text and what the site check reports

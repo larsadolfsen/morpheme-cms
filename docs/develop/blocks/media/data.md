@@ -24,7 +24,7 @@ The `type` column of the block's row is `ItemList`. See [Rows](../../../data/doc
 
 ## Entries
 
-Each entry is a `ListItem` whose `item` is a media record: an `ImageObject` for an image, a `VideoObject` for a video, and the record the media library keeps for any other file. An image has its `description` as the alt text and `caption` as the line under it, and a use can set `decorative` or a `focalPoint`. A video on YouTube or Vimeo has an `embedUrl`. See [Media](../../media.md).
+Each entry is a `ListItem` whose `item` is a media record: an `ImageObject` for an image, a `VideoObject` for a video, and the record the media library keeps for any other file. An image has its `description` as the alt text and `caption` as the line under it, and a use can set `decorative`, a `crop`, or a `focalPoint`. A video on YouTube or Vimeo has an `embedUrl`. See [Media](../../media.md).
 
 ## Example
 
@@ -96,7 +96,7 @@ Every file tagged `team`, as JSON in the `data` column of its row. A dynamic blo
 
 - Each media record: for an image `contentUrl`, `description`, `caption`, and `creditText`, and for a video `contentUrl` or `embedUrl`, `thumbnailUrl`, and `name`
 - `site:media`, with a `filter` on `keywords`, or one media record by its `@id`
-- The use's own `decorative` and `focalPoint`, when the use needs different ones
+- The use's own `decorative`, `crop`, and `focalPoint`, when the use needs different ones
 
 ## Read more
 
