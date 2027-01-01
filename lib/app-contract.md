@@ -147,6 +147,8 @@ A theme or an app also imports its own parts and data: `@theme/ui/…`, `@theme/
 - `@morphemecms/cms/src/inline`
 - `@morphemecms/cms/src/standard/actionbar/view`
 - `@morphemecms/cms/src/standard/actionbar/load`
+- `@morphemecms/cms/src/standard/actionbutton/view`
+- `@morphemecms/cms/src/standard/actionbutton/load`
 - `@morphemecms/cms/src/standard/bottomsheet/view`
 - `@morphemecms/cms/src/standard/bottomsheet/load`
 - `@morphemecms/cms/src/standard/buttons/view`

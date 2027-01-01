@@ -4,15 +4,26 @@ import Block from '@morphemecms/cms/src/standard/Block.astro';
 import { HIDE_CLOSED_SCRIPT } from './openItself';
 import Promotion from './Promotion.astro';
 
-const [top, drawn] = await Promise.all([Astro.slots.render('top'), Astro.slots.render('default'), livePromotions()]);
-const { html, promotions } = await withPromotions(Astro.url, [top, drawn]);
-const parts = html.map((part, i) => ({ part, held: promotions.filter(({ place }) => (place === 'top') === (i === 0)) }));
+const [header, drawn, footer] = await Promise.all([
+  Astro.slots.render('header'),
+  Astro.slots.render('default'),
+  Astro.slots.render('footer'),
+  livePromotions(),
+]);
+const { html, promotions } = await withPromotions(Astro.url, [header, drawn, footer]);
+const inOrder = [
+  promotions.filter(({ place }) => place === 'top'),
+  promotions.filter(({ place }) => place !== 'top').toSorted((a, b) => Number(a.place === 'corner') - Number(b.place === 'corner')),
+  [],
+];
+const backToTop = promotions.some(({ promotion }) => promotion.potentialAction?.some(({ target }) => target === '#top'));
 ---
 
-{parts.map(({ part, held }, i) => (
+{backToTop && <span id="top"></span>}
+{html.map((part, i) => (
   <>
     <Fragment set:html={part} />
-    {held.map(({ block, ...promotion }) => (
+    {inOrder[i].map(({ block, ...promotion }) => (
       <Promotion {...promotion}>
         <Block type={block} props={promotion.promotion} />
       </Promotion>
