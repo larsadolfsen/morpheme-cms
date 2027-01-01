@@ -1974,7 +1974,7 @@ async function checkEditorPageBlocks(width) {
     problems.push(`${label}: a save sends ${JSON.stringify(added)} for an inserted block, in the text ${withSearch.text}`);
   await undo.click();
   await page.getByRole('tab', { name: 'Published', exact: true }).click();
-  const website = page.locator('iframe').last().contentFrame();
+  const website = page.locator('iframe').nth(1).contentFrame();
   await website.locator('[data-carousel-show-all]').first().waitFor();
   const published = await website.locator('[data-carousel-mask]').first().boundingBox();
   if (!(published?.width > 40)) problems.push(`${label}: under Published, the first photo of a carousel is ${published?.width} px wide`);
