@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkDevServer, checkStarterPages } from './check-starter-pages.mjs';
+import { checkDevServer, checkHtmlBuild, checkStarterPages } from './check-starter-pages.mjs';
 import { ownRepoEnv } from './git-env.mjs';
 
 const pkgDir = fileURLToPath(new URL('../', import.meta.url));
@@ -60,6 +60,7 @@ execFileSync(join(site, 'node_modules', '.bin', 'wrangler'), ['deploy', '--dry-r
 });
 const browser = process.argv.includes('--screens') || process.argv.includes('--smoke');
 await Promise.all([checkStarterPages(site, dir), checkDevServer(site, browser)]);
+await checkHtmlBuild(site, dir);
 run(site, 'git', ['checkout', '-q', '.']);
 run(site, 'git', ['clean', '-dfq']);
 const playwright = createRequire(join(pkgDir, 'package.json'))('playwright/package.json').version;
