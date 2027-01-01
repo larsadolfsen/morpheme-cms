@@ -80,9 +80,9 @@ function standardAt(url: string, env: Env) {
   return standardPages.find((p) => paths[p.key] === url);
 }
 
-async function redirectGroups(page: Record<string, any>): Promise<Group[] | undefined> {
+async function redirectGroups(page: Record<string, any>): Promise<Group[] | null> {
   const pages = await redirectsFor(page);
-  if (!pages) return undefined;
+  if (!pages) return null;
   const ofType = (type: string) => pages.filter((each) => each['@type'] === type).map((each) => ({ value: each['@id'], label: each.name }));
   return [
     { title: t.forms.pages, options: ofType('WebPage') },
@@ -123,7 +123,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const [typed, setTyped] = useState<Typed | null>(null);
   const [work, setWork] = useState<Work>({ is: 'ready' });
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  const [publishing, setPublishing] = useState<{ groups?: Group[] } | null>(null);
+  const [publishing, setPublishing] = useState<{ groups?: Group[] | null } | null>(null);
   const width = useSyncExternalStore(onResize, () => innerWidth);
   const wide = useAtLeast('medium');
   useEffect(() => setMenu(null), [wide]);
@@ -226,11 +226,12 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       return false;
     }
   };
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (changed.current) env.reload();
-    };
-  }, []);
+    },
+    [],
+  );
   const latest = useRef(change);
   latest.current = change;
   useUnsavedGuard(dirty, () => change());
@@ -373,10 +374,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <ScheduleDialog
           times={opened!.times ?? {}}
           live={live}
-          text={(publishing.groups ? say.scheduleText : say.scheduleFileText)(post, zoneName)}
+          text={(publishing.groups === null ? say.scheduleFileText : say.scheduleText)(post, zoneName)}
           standard={isStandard()}
-          publishOnly={!publishing.groups}
-          groups={publishing.groups}
+          publishOnly={publishing.groups === null}
+          groups={publishing.groups ?? undefined}
           ways={ways}
           unpublishText={say.unpublishText(post)}
           onPublish={() => void change(publishPage, false, say.published(named))}
