@@ -605,7 +605,7 @@ export function Editor() {
             ) : (
               <Screen
                 title={loadingTitle ?? siteName}
-                panel={route === 'files'}
+                panel={route === 'files' || route === 'block-settings'}
                 {...(route === '' ? { wide: true, status: <StartStatus builtAt={builtAt} />, home: true } : null)}
               >
                 {error ? (

@@ -61,7 +61,7 @@ export function ListDetail({
           ref={pane}
           tabIndex={-1}
           aria-labelledby={page ? undefined : id}
-          className={page ? undefined : 'mo-fill mo-stack mo-editor-selection-pane'}
+          className={page ? undefined : 'mo-fill mo-editor-selection-pane'}
         >
           {!page && (
             <div className="mo-row">

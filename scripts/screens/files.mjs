@@ -286,6 +286,12 @@ async function checkFilesPane(width) {
   if (single) {
     if (!got.hash.startsWith('#files/') || got.pane)
       problems.push(`${label}: in a single pane the details are not a subpage of Files (${JSON.stringify(got)})`);
+    const ring = await page.evaluate(() => {
+      const details = document.querySelector('.mo-editor-split > section');
+      details.focus({ focusVisible: true, preventScroll: true });
+      return getComputedStyle(details).outlineStyle;
+    });
+    if (ring !== 'none') problems.push(`${label}: the whole details page has a focus ring (${ring})`);
   } else {
     if (got.hash !== '#files') problems.push(`${label}: the address changed to ${got.hash} (the details are beside the grid)`);
     if (!got.pane) problems.push(`${label}: the file's details are not beside the grid`);
@@ -306,6 +312,29 @@ async function checkFilesPane(width) {
     });
     if (overlap === 'missing') problems.push(`${label}: no create button or no details to compare`);
     else if (overlap) problems.push(`${label}: the create button is on the details (${overlap})`);
+    const loose = await page.evaluate(() => {
+      const pane = document.querySelector('.mo-editor-split > section');
+      const close = pane.querySelector('button');
+      const title = pane.querySelector('h2');
+      const name = title.textContent;
+      pane.style.maxBlockSize = '300px';
+      const top = close.getBoundingClientRect().top;
+      for (const e of [pane, ...pane.children]) e.scrollTop = e.scrollHeight;
+      const moved = close.getBoundingClientRect().top !== top;
+      title.textContent = 'IMG_20260114_123456789_HDR_PORTRAIT_COVER_123456789.webp';
+      const wide = title.scrollWidth > title.clientWidth || pane.scrollWidth > pane.clientWidth;
+      title.textContent = name;
+      pane.style.maxBlockSize = '';
+      for (const e of [pane, ...pane.children]) e.scrollTop = 0;
+      const label = getComputedStyle(pane.querySelector('.mo-text-field__label')).backgroundColor;
+      const patched = label !== getComputedStyle(pane).backgroundColor && label;
+      return [
+        moved && 'the title scrolls away',
+        wide && 'a long name runs out of the title',
+        patched && `a field’s label stands on ${patched}`,
+      ];
+    });
+    for (const problem of loose.filter(Boolean)) problems.push(`${label}: ${problem} in the details`);
     await menuOverPanes(page, label);
     const alt = page.getByRole('textbox', { name: /^Alt text/ });
     await alt.pressSequentially('typed ');
