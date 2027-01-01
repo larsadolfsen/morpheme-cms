@@ -23,7 +23,7 @@ for (const key of ['addEventListener', 'removeEventListener', 'dispatchEvent']) 
 const { EditorState } = await import('@milkdown/kit/prose/state');
 const { eyebrowHtml } = await import('../../../lib/eyebrow.mjs');
 const { markdownNow } = await import('../../../lib/markdown.ts');
-const { pageText, textEditor, unitsOf } = await import('./pageText.mjs');
+const { makeMove, pageText, textEditor, unitsOf } = await import('./pageText.mjs');
 const { mergeEdits } = await import('./mergeEdits.mjs');
 const editor = await textEditor().create();
 
@@ -40,7 +40,7 @@ function typing(opened, old, typed) {
       if (at < 0) return;
       const state = EditorState.create({ doc });
       const next = state.apply(state.tr.insertText(typed, pos + at, pos + at + old.length)).doc;
-      assert.ok(allows(next));
+      assert.ok(allows(next, doc));
       docs[mark] = next;
     });
   }
@@ -105,7 +105,13 @@ test('the blank lines around an image in the middle stay as they were', () => {
 });
 
 test('what stands above the H1 stays above it', () => {
-  for (const above of ['![A cat](/cat.jpg)\n\n', `<div data-section="primary"></div>\n\n${eyebrowHtml('Since 1990')}\n\n`, 'Above\n\n']) {
+  const label = eyebrowHtml('Since 1990');
+  for (const above of [
+    '![A cat](/cat.jpg)\n\n',
+    `${label}\n\nAbove\n\n${label}\n\n`,
+    `<div data-section="primary"></div>\n\n${eyebrowHtml('Since 1990')}\n\n`,
+    'Above\n\n',
+  ]) {
     const text = `${above}# About\n\nHello\n\n${above}## More\n\nText\n`;
     assert.equal(typing(open({ name: 'About', text }), 'Hello', 'Hi').text, text.replace('Hello', 'Hi'));
     assert.equal(typing(open({ name: 'About', text }), 'About', 'Us').text, text.replace('About', 'Us'));
@@ -137,7 +143,7 @@ test('a line for no block is text, which a person can change and delete', () => 
   );
   const from = doc.child(0).nodeSize;
   const without = EditorState.create({ doc }).tr.delete(from, from + doc.child(1).nodeSize).doc;
-  assert.ok(allows(without));
+  assert.ok(allows(without, doc));
   assert.equal(opened.page({ text: without }).text, text.replace('::block{#gone}\n\n', ''));
 });
 
@@ -145,7 +151,7 @@ test('a change that loses a block or a section is not allowed', () => {
   const { regions } = open({ name: 'About us', text: TEXT });
   const { doc, allows } = regions.find(({ mark }) => mark === 'text');
   const state = EditorState.create({ doc });
-  assert.ok(allows(doc));
+  assert.ok(allows(doc, doc));
   const blocks = [];
   doc.descendants((node) => void (node.attrs.source && blocks.push(node.attrs.source.split('\n')[0])));
   assert.deepEqual(blocks, [
@@ -160,7 +166,7 @@ test('a change that loses a block or a section is not allowed', () => {
   ]);
   doc.forEach((node, pos) => {
     const without = state.tr.delete(pos, pos + node.nodeSize).doc;
-    assert.equal(allows(without), !node.attrs.source, node.type.name);
+    assert.equal(allows(without, doc), !node.attrs.source, node.type.name);
   });
 });
 
@@ -185,7 +191,7 @@ test('each text in the demo is saved exactly as it was', async () => {
       const opened = open({ name, text });
       assert.equal(opened.page(docsOf(opened)).text, text, name);
       assert.ok(
-        opened.regions.every(({ doc, allows }) => allows(doc)),
+        opened.regions.every(({ doc, allows }) => allows(doc, doc)),
         name,
       );
     }
@@ -196,4 +202,109 @@ test('two people can change a page where an aligned list follows another list', 
   const versions = { before: { text }, mine: { text: text.replace('a', 'A') }, theirs: { text: text.replace(/b$/, 'B') } };
   const merged = await mergeEdits(versions, (each) => unitsOf(each, () => true), assert.fail);
   assert.deepEqual(merged?.text?.match(/^A|one|two|B$/g), ['A', 'one', 'two', 'B']);
+});
+
+/** The page after its blocks `ids` moved one place up (-1) or down (1), or why they can't move. */
+function moving(text, ids, by, places) {
+  const opened = open({ name: 'About', text }, places);
+  const docs = docsOf(opened);
+  const move = opened.move(docs, ids, by);
+  if (!move.ok) return move.why;
+  const changes = Object.fromEntries(opened.regions.map(({ mark }) => [mark, EditorState.create({ doc: docs[mark] }).tr]));
+  makeMove(move, changes);
+  for (const mark in changes) docs[mark] = changes[mark].doc;
+  docs[move.into].check();
+  for (const { mark, allows } of opened.regions) assert.ok(allows(docs[mark], docs[mark]), mark);
+  return opened.page(docs).text;
+}
+
+test('a block moves past the part beside it, and the rest of the text stays exactly as it was', () => {
+  const text = 'Some  *text*\n\n* one\n* two\n\n::block{#b1}\n\n| a |\n|---|\n\nLast  one\n';
+  const up = moving(text, ['b1'], -1);
+  assert.equal(up, 'Some  *text*\n\n::block{#b1}\n\n* one\n* two\n\n| a |\n|---|\n\nLast  one\n');
+  assert.equal(moving(up, ['b1'], 1), text);
+  assert.equal(moving(text, ['b1'], 1), 'Some  *text*\n\n* one\n* two\n\n| a |\n|---|\n\n::block{#b1}\n\nLast  one\n');
+  assert.equal(moving('::block{#b1}\n\nHello', ['b1'], -1), 'edge');
+  assert.equal(moving('Hello\n::block{#b1}\n::block{#b2}\n::block{#b3}', ['b2'], 1), 'Hello\n::block{#b1}\n\n::block{#b3}\n\n::block{#b2}');
+});
+
+test('the parts that meet when a block moves away stay apart', () => {
+  const pictures = '- ![a](/a.png)\n\n::block{#b1}\n\n- ![b](/b.png)\n\n  ```\n  - c\n  ```';
+  assert.equal(moving(pictures, ['b1'], -1), '::block{#b1}\n\n- ![a](/a.png)\n\n* ![b](/b.png)\n\n  ```\n  - c\n  ```');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n    code', ['b1'], -1), '::block{#b1}\n\n- a\n\n```\ncode\n```');
+  assert.equal(
+    moving('- ![a](/a.png)\n\n::block{#b1}\n\n- ![b](/b.png)\n\n* c', ['b1'], -1),
+    '::block{#b1}\n\n- ![a](/a.png)\n\n* ![b](/b.png)\n\n- c',
+  );
+  assert.equal(moving('Hi\n\n::block{#b1}\n\n  - p\n  - q\n\nBye', ['b1'], -1), '::block{#b1}\n\nHi\n\n  - p\n  - q\n\nBye');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n  - p\n  - q', ['b1'], -1), '::block{#b1}\n\n- a\n\n* p\n* q');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n  <p>h</p>', ['b1'], -1), '::block{#b1}\n\n- a\n\n<p>h</p>');
+  assert.equal(moving('    one\n\n::block{#b1}\n\n    two', ['b1'], -1), '::block{#b1}\n\n    one\n\n```\ntwo\n```');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n- * *\n\n+ z', ['b1'], -1), '::block{#b1}\n\n- a\n\n+ * *\n\n- z');
+  const aligned = '- a\n\n<div data-align="center"></div>\n\n- b\n\nText';
+  assert.equal(typing(open({ name: 'About', text: aligned }), 'Text', 'Hi').text, aligned.replace('Text', 'Hi'));
+});
+
+test('selected blocks that stand together move together', () => {
+  const text = 'One\n\n::block{#b1}\n\n::block{#b2}\n\nTwo\n\n::block{#b3}';
+  assert.equal(moving(text, ['b2', 'b1'], 1), 'One\n\nTwo\n\n::block{#b1}\n\n::block{#b2}\n\n::block{#b3}');
+  assert.equal(moving(text, ['b1', 'b3'], 1), 'apart');
+
+  const opened = open({ name: 'About', text: 'Hi\n\n::block{#b1}\n\n## Hours\n\n::block{#b2}\n\nOpen' }, ['heading', 'intro', 'text']);
+  const docs = docsOf(opened);
+  const { tr } = EditorState.create({ doc: docs.text });
+  docs.text = tr.delete(0, docs.text.firstChild.nodeSize).doc;
+  const { cuts, into, at } = opened.move(docs, ['b1', 'b2'], 1);
+  assert.deepEqual(cuts, [
+    { mark: 'intro', from: 4, to: 5 },
+    { mark: 'text', from: 0, to: 1 },
+  ]);
+  assert.deepEqual([into, at], ['text', 7]);
+});
+
+test('a section color that no heading follows never reaches a heading when a block moves', () => {
+  const color = '<div data-section="primary"></div>';
+  const text = `Hi\n\n${color}\n\n::block{#b1}\n\n## Hours\n\nOpen`;
+  assert.equal(moving(text, ['b1'], 1), `Hi\n\n## Hours\n\n${color}\n\n::block{#b1}\n\nOpen`);
+  assert.equal(moving(text, ['b1'], -1), `${color}\n\n::block{#b1}\n\nHi\n\n## Hours\n\nOpen`);
+  assert.equal(moving(`Hi\n\n::block{#b1}\n\n${color}`, ['b1'], 1), 'edge');
+});
+
+test('a block moves in and out of a section, and past a heading with its label as one part', () => {
+  const head = `<div data-section="surface"></div>\n\n${eyebrowHtml('Since 1990')}\n\n## Hours`;
+  for (const places of [undefined, ['heading', 'intro', 'text']]) {
+    const above = `# About\n\nHello\n\n::block{#b1}\n\n${head}\n\nOpen\n\n## More`;
+    const inside = `# About\n\nHello\n\n${head}\n\n::block{#b1}\n\nOpen\n\n## More`;
+    assert.equal(moving(above, ['b1'], 1, places), inside);
+    assert.equal(moving(inside, ['b1'], -1, places), above);
+    const last = `# About\n\nHello\n\n${head}\n\nOpen\n\n## More\n\n::block{#b1}`;
+    assert.equal(moving(last, ['b1'], -1, places), `# About\n\nHello\n\n${head}\n\nOpen\n\n::block{#b1}\n\n## More`);
+  }
+});
+
+test('the H1 stays above the page when a block above it moves down', () => {
+  const label = eyebrowHtml('Since 1990');
+  assert.equal(moving('::block{#b1}\n\n# About\n\nHello\n\nBye', ['b1'], 1), '# About\n\nHello\n\n::block{#b1}\n\nBye');
+  const opened = open({ name: 'About', text: '::block{#b1}\n\n# About\n\nHello\n\nBye' });
+  const { tr } = EditorState.create({ doc: docsOf(opened).text });
+  tr.insertText('!', tr.doc.content.size - tr.doc.lastChild.nodeSize - 1);
+  makeMove(opened.move({ text: tr.doc }, ['b1'], 1), { text: tr });
+  assert.equal(opened.page({ text: tr.doc }).text, '# About\n\nHello!\n\n::block{#b1}\n\nBye');
+  assert.equal(
+    moving(`::block{#b1}\n\n<div data-section="primary"></div>\n\n${label}\n\n# About\n\nHello`, ['b1'], 1),
+    `<div data-section="primary"></div>\n\n${label}\n\n# About\n\n::block{#b1}\n\nHello`,
+  );
+  assert.equal(
+    moving(`<div data-section="primary"></div>\n\n${label}\n\n# About\n\n::block{#b1}\n\nHello`, ['b1'], -1),
+    `::block{#b1}\n\n<div data-section="primary"></div>\n\n${label}\n\n# About\n\nHello`,
+  );
+});
+
+test('typing can lose no block after one has moved', () => {
+  const opened = open({ name: 'About', text: '::block{#b1}\n\nHello\n\n::block{#b2}' });
+  const { doc, allows } = opened.regions.at(-1);
+  const moved = doc.copy(doc.content.cut(0, 0).append(doc.type.create(null, [doc.child(1), doc.child(0), doc.child(2)]).content));
+  const { tr } = EditorState.create({ doc: moved });
+  assert.ok(allows(EditorState.create({ doc: moved }).tr.insertText('!', 1).doc, moved));
+  assert.ok(!allows(tr.delete(moved.child(0).nodeSize, moved.content.size).doc, moved));
 });

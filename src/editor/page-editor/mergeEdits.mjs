@@ -1,4 +1,4 @@
-import { apartFrom } from './pageText.mjs';
+import { apartFrom, fromTheEdge, indentOf } from './pageText.mjs';
 
 /**
  * @typedef {{ source: string, gap: string, level: number, isList?: boolean, marker?: boolean, label?: boolean }} Part a top-level part of a text, what stands before it, its heading level or 0, and whether it is a list, a section's marker or its label
@@ -181,8 +181,11 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   let text = '';
   let last;
   const add = (part) => {
-    const source = last?.isList && part.isList ? apartFrom([last.source], part.source) : part.source;
-    text += `${!last ? '' : part.after === last.was ? part.gap : '\n\n'}${source}`;
+    const follows = last && part.after === last.was;
+    const takesIn = last?.isList && !follows;
+    const own = takesIn ? fromTheEdge(part) : part.source;
+    const source = last?.isList && part.isList ? apartFrom([last.source], own) : own;
+    text += `${follows ? part.gap : `${last ? '\n\n' : ''}${takesIn ? '' : indentOf(part)}`}${source}`;
     last = { was: part.source, source, isList: part.isList };
   };
   const addKept = (at) => {

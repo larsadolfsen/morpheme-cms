@@ -25,7 +25,7 @@ export function removeChoice(blocks) {
 /**
  * Where the selected blocks go when they move one place together (Move up, Move down): they must be next to each other (only free lines between), and
  * the part they move past must exist and not be locked by the template. The part moves to the other side of them; the order of the selected blocks stays.
- * @param {{ gap: boolean, locked: boolean }[]} parts every part at the top level of the text, by its index (`gap`: a free line)
+ * @param {{ gap: boolean, locked?: boolean }[]} parts every part at the top level of the text, by its index (`gap`: a free line)
  * @param {number[]} places the selected places, in order
  * @param {-1 | 1} by -1 up, 1 down
  * @returns {{ ok: true, first: number, last: number, past: number, places: number[] } | { ok: false, why: 'apart' | 'edge' | 'locked' }}
