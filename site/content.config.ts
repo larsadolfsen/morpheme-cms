@@ -1,5 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { cropOf } from '../lib/crop.mjs';
 import { PAGE_TEMPLATES } from '../lib/page-template.mjs';
 import { editorTextOf } from '../lib/storage/pageFileBlocks.mjs';
 
@@ -41,6 +42,7 @@ const blog = defineCollection({
     image: z.string().optional(),
     imageAlt: z.string().optional(),
     imageDecorative: z.boolean().optional(),
+    imageCrop: z.any().transform(cropOf),
     ...status,
     seoTitle: z.string().optional(),
     seoDescription: z.string().optional(),

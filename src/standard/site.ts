@@ -1,4 +1,5 @@
 import type { CookieCategory } from '../../lib/cookieCategories.mjs';
+import type { Crop } from '../../lib/crop.mjs';
 import type { NavItem } from '../../site/header.mjs';
 
 export type ButtonTargetName = { value: string; label: string; note?: string };
@@ -20,6 +21,7 @@ export type ListedPost = {
   description?: string;
   image?: string;
   imageAlt?: string;
+  imageCrop?: Crop;
   date: string;
   minutes: number;
 };

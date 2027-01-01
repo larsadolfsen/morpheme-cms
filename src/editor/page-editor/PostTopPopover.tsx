@@ -1,5 +1,6 @@
 import { useId, useState, type ChangeEvent } from 'react';
 import Tooltip from '@theme/ui/Tooltip';
+import { cropOf } from '../../../lib/crop.mjs';
 import { t } from '../../i18n';
 import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
 import { postDateOf } from '../../pagePreview';
@@ -7,6 +8,7 @@ import { SiteDatePicker, SiteIconButton, SiteSwitch, SiteTextField } from '../..
 import { editorDatePickerTexts } from '../components/DateTimeField';
 import { PagePopover } from '../components/PagePopover';
 import { PageToolbar } from '../components/PageToolbar';
+import { CropToolbar } from './CropToolbar';
 import type { Typed, Typing } from './pageTyping';
 
 type Alt = { alt?: string; decorative?: boolean };
@@ -32,7 +34,7 @@ export function PostTopPopover({
 }) {
   const id = useId();
   const [isPicking, setIsPicking] = useState(false);
-  const [isSetting, setIsSetting] = useState(false);
+  const [open, setOpen] = useState<'crop' | 'settings' | null>(null);
   if (mark === 'date') {
     const shown = postDateOf(frame.contentDocument!)!.dateTime;
     const time = datePublished && datePublished.length > 10 ? shown.slice(10) : '';
@@ -63,19 +65,32 @@ export function PostTopPopover({
     const shown = { alt: '', decorative: false, ...library(contentUrl) };
     typing.edit({ image: { contentUrl, description: shown.alt, decorative: shown.decorative } });
   };
-  if (!isSetting)
+  if (open === 'crop')
+    return (
+      <CropToolbar
+        place={place}
+        frame={frame}
+        crop={cropOf(image.crop)}
+        onCrop={(crop) => typing.edit({ image: { ...image, crop } })}
+        onDone={() => setOpen(null)}
+      />
+    );
+  if (!open)
     return (
       <PageToolbar place={place} frame={frame} label={t.text.image} onScroll={typing.closePicked}>
         <Tooltip text={t.forms.changeImage}>
           <SiteIconButton icon="replace_image" label={t.forms.changeImage} onClick={replace} />
         </Tooltip>
+        <Tooltip text={t.media.crop.title}>
+          <SiteIconButton icon="crop" label={t.media.crop.title} onClick={() => setOpen('crop')} />
+        </Tooltip>
         <Tooltip text={t.media.imageSettings}>
-          <SiteIconButton icon="settings" label={t.media.imageSettings} onClick={() => setIsSetting(true)} />
+          <SiteIconButton icon="settings" label={t.media.imageSettings} onClick={() => setOpen('settings')} />
         </Tooltip>
       </PageToolbar>
     );
   return (
-    <PagePopover place={place} frame={frame} title={t.media.imageSettings} onClose={() => setIsSetting(false)}>
+    <PagePopover place={place} frame={frame} title={t.media.imageSettings} onClose={() => setOpen(null)}>
       <SiteTextField
         label={t.media.alt}
         supporting={t.media.altHint}

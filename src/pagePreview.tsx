@@ -27,6 +27,7 @@ import { useFormPages } from './editor/shell/FormFrame';
 import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import { replace } from './editor/shell/nav';
 import { t } from './i18n';
+import { cropFill, type Crop } from '../lib/crop.mjs';
 import { frameHtml, frameOf } from '../lib/imageLoading.mjs';
 
 export type PageDraft = {
@@ -187,14 +188,34 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   return box.content;
 }
 
-/** Shows another alt text on a drawn post's featured image, and another image when there is a `src`. */
-export function drawPostImage(doc: Document, src: string | undefined, alt: string) {
+/** A drawn post's featured image, and the frame it shows in. */
+export function postImageOf(doc: Document) {
   const img = doc.querySelector<HTMLImageElement>('[data-editor="image"] img');
-  if (!img) return;
+  const picture = img?.closest<HTMLElement>('.mo-image-frame');
+  return img && picture ? { img, picture } : null;
+}
+
+/** Shows `crop` of a drawn post's featured image, or its middle part without one. */
+export function drawCrop(img: HTMLImageElement, crop?: Crop) {
+  const picture = img.closest<HTMLElement>('.mo-image-frame')!;
+  picture.style.containerType = crop ? 'size' : '';
+  img.removeAttribute('style');
+  if (!crop) return;
+  Object.assign(img.style, cropFill(crop, img.naturalWidth / img.naturalHeight));
+  const sizes = `${Math.ceil(100 / crop[2])}vw`;
+  if (img.srcset && img.sizes !== sizes) img.sizes = sizes;
+}
+
+/** Shows another alt text and crop on a drawn post's featured image, and another image when there is a `src`. */
+export function drawPostImage(doc: Document, src: string | undefined, alt: string, crop?: Crop) {
+  const { img, picture } = postImageOf(doc) ?? {};
+  if (!img || !picture) return;
   img.alt = alt;
+  img.onload = () => drawCrop(img, crop);
+  if (img.naturalWidth || !crop) drawCrop(img, crop);
   if (src === undefined) return;
   img.parentElement!.querySelectorAll('source').forEach((source) => source.remove());
-  img.closest<HTMLElement>('.mo-image-frame')?.style.removeProperty('aspect-ratio');
+  picture.style.removeProperty('aspect-ratio');
   for (const name of ['srcset', 'sizes', 'width', 'height']) img.removeAttribute(name);
   img.src = src;
 }

@@ -29,6 +29,7 @@ export default function BlogPosts({ posts, headingId }: { posts: PostView[]; hea
           featured.image && (
             <Image
               image={featured.image}
+              crop={featured.imageCrop}
               alt={featured.imageAlt ?? ''}
               fetchPriority="high"
               hero={Boolean(featured.href)}

@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf } from '../../../lib/blocks.mjs';
+import { cropOf } from '../../../lib/crop.mjs';
 import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { recordsIn } from '../../fileRecords.mjs';
 import { choose } from '../../ask';
@@ -154,8 +155,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const here = src === drawn ? undefined : await inline(src);
       if (shown !== top) return;
       drawn = src;
-      drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt);
+      drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt, cropOf(top.image!.crop));
     };
+    if (post) void showTop(page);
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')

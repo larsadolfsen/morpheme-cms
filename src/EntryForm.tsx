@@ -278,6 +278,8 @@ function Form({
       : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
     ).filter((f) => f.name !== 'path');
 
+  const cropGone = changed.some((f) => f.name === 'image') ? { imageCrop: '' } : {};
+
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
   const notify = env.notify;
   const title = useRef(String(values.title ?? ''));
@@ -380,7 +382,11 @@ function Form({
     const saved = inForm(collection.fields, given, offered);
     const written = writtenOf(saved);
     const own = isNew && !post && target.byHand && typedAddress !== `/${target.name}/` ? { path: typedAddress } : {};
-    const yaml = writeFields(isNew ? '' : parts.yaml, { ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])), ...own });
+    const yaml = writeFields(isNew ? '' : parts.yaml, {
+      ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])),
+      ...cropGone,
+      ...own,
+    });
     const markdown = bodyChanged ? text.current?.markdown() : null;
     const body = markdown == null ? parts.body : `\n${markdown.trim()}\n`;
     if (blockProblems(body, template, front ? frontLeads : undefined)[0]) return null;
@@ -681,7 +687,11 @@ function Form({
     const saved = inForm(collection.fields, values, offered);
     const written = writtenOf(saved);
     const own = !post && ((moved && !renaming) || (isNew && address !== `/${name}/`)) ? { path: address } : {};
-    const yaml = writeFields(isNew ? '' : parts.yaml, { ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])), ...own });
+    const yaml = writeFields(isNew ? '' : parts.yaml, {
+      ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])),
+      ...cropGone,
+      ...own,
+    });
     const markdown = bodyChanged ? text.current?.markdown() : null;
     if (isNew && !markdown?.trim()) {
       goTo('content', textBox.current);

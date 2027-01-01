@@ -13,7 +13,12 @@ export default function PostCard({ post }: { post: PostView }) {
       media={
         post.image ? (
           <CardMedia ratio={4 / 3}>
-            <Image image={post.image} alt={post.imageAlt ?? ''} sizes={`(min-width: ${BREAKPOINTS.medium}px) 33vw, 100vw`} />
+            <Image
+              image={post.image}
+              crop={post.imageCrop}
+              alt={post.imageAlt ?? ''}
+              sizes={`(min-width: ${BREAKPOINTS.medium}px) 33vw, 100vw`}
+            />
           </CardMedia>
         ) : undefined
       }
