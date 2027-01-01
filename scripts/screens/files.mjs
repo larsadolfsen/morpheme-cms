@@ -393,7 +393,7 @@ async function checkUsedOn(width) {
   const row = page.locator(`a.mo-list__item-container[href="#${post}"]`);
   await row.waitFor({ timeout: 8000 }).catch(() => problems.push(`${label}: the file does not list the post that uses it`));
   const got = await row.evaluate((link) => {
-    const section = link.closest('ul').parentElement.parentElement;
+    const section = link.closest('.mo-stack');
     return {
       types: [...section.querySelectorAll('ul')].map((list) => [
         list.previousElementSibling?.textContent,
@@ -406,13 +406,7 @@ async function checkUsedOn(width) {
           a.querySelector('.mo-list__item-trailing'),
       ),
       last: !section.nextElementSibling && !section.querySelector('input, textarea'),
-      edges: [
-        ...new Set(
-          [...section.querySelectorAll('h2, ul')].map((e) =>
-            Math.round(e.getBoundingClientRect().left + (e.matches('h2') ? parseFloat(getComputedStyle(e).paddingInlineStart) : 0)),
-          ),
-        ),
-      ],
+      edges: [...new Set([...section.querySelectorAll('h2, ul')].map((e) => Math.round(e.getBoundingClientRect().left)))],
     };
   });
   const expected = [

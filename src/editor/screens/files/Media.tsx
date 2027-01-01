@@ -290,7 +290,7 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
     }
   }
 
-  const usedBy = src ? pages.filter((page) => page.text.includes(src)) : [];
+  const usedBy = useMemo(() => (src ? pages.filter((page) => page.text.includes(src)) : []), [pages, src]);
 
   const details = (src: string, fileFirst = false) => (
     <>
