@@ -41,26 +41,18 @@ export async function openImage(file: Blob): Promise<Image> {
   return { image, svg };
 }
 
-function draw({ image }: Image, px: number, share: number, bg?: string, tint?: string): HTMLCanvasElement {
+function draw({ image }: Image, px: number, share: number, bg?: string): HTMLCanvasElement {
   const scale = (px * share) / Math.max(image.naturalWidth, image.naturalHeight);
   const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale];
-  const square = document.createElement('canvas');
-  square.width = square.height = px;
-  const ctx = square.getContext('2d')!;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, (px - w) / 2, (px - h) / 2, w, h);
-  if (tint) {
-    ctx.globalCompositeOperation = 'source-in';
-    ctx.fillStyle = tint;
-    ctx.fillRect(0, 0, px, px);
-  }
-  if (!bg) return square;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
-  const out = canvas.getContext('2d')!;
-  out.fillStyle = bg;
-  out.fillRect(0, 0, px, px);
-  out.drawImage(square, 0, 0);
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, px, px);
+  }
+  ctx.drawImage(image, (px - w) / 2, (px - h) / 2, w, h);
   return canvas;
 }
 
@@ -88,19 +80,6 @@ function ico(image: Uint8Array, px: number): Uint8Array {
 
 const dataUrl = (canvas: HTMLCanvasElement) => canvas.toDataURL('image/png');
 
-export function solid({ image }: Image): boolean {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 32;
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(image, 0, 0, 32, 32);
-  return [
-    [0, 0],
-    [31, 0],
-    [0, 31],
-    [31, 31],
-  ].every(([x, y]) => ctx.getImageData(x, y, 1, 1).data[3] > 250);
-}
-
 export function logoFile(image: Image): string {
   if (image.svg) return image.svg;
   const { naturalWidth: w, naturalHeight: h } = image.image;
@@ -114,18 +93,13 @@ export function logoFile(image: Image): string {
   );
 }
 
-export async function iconFiles(
-  image: Image,
-  fromLogo: boolean,
-  { bg: BG, accent }: { bg: string; accent: string },
-): Promise<{ files: Record<string, string | Uint8Array>; preview: string }> {
-  const tint = fromLogo ? accent : undefined;
+export async function iconFiles(image: Image, bg: string): Promise<{ files: Record<string, string | Uint8Array>; preview: string }> {
   const files: Record<string, string | Uint8Array> = {};
   files[FAVICON] =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${BG}"/>` +
-    `<svg x="8" y="8" width="48" height="48" viewBox="0 0 256 256"><image href="${dataUrl(draw(image, 256, 1, undefined, tint))}" width="256" height="256"/></svg></svg>\n`;
-  files[FAVICON_ICO] = ico(await png(draw(image, 32, 0.75, BG, tint)), 32);
-  for (const [path, px, share] of APP_ICONS) files[path] = await png(draw(image, px, share, BG, tint));
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${bg}"/>` +
+    `<svg x="8" y="8" width="48" height="48" viewBox="0 0 256 256"><image href="${dataUrl(draw(image, 256, 1))}" width="256" height="256"/></svg></svg>\n`;
+  files[FAVICON_ICO] = ico(await png(draw(image, 32, 0.75, bg)), 32);
+  for (const [path, px, share] of APP_ICONS) files[path] = await png(draw(image, px, share, bg));
   const preview = URL.createObjectURL(new Blob([files[APP_ICONS[0][0]] as BlobPart], { type: 'image/png' }));
   return { files, preview };
 }

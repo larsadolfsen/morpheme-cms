@@ -32,12 +32,13 @@ The block `g3f9` is a list block, an `ItemList` whose entries are the links, eac
 
 ## Fields
 
-The footer is a `WPFooter` global. [Content types](../../data/globals.md) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's name and contact details are on the [business's row](../../data/globals.md#the-site-and-the-business), `organization`, not the footer's:
+The footer is a `WPFooter` global. [Content types](../../data/globals.md) describes the globals. Each global is one row, with its `@type` in the `type` column, like a page or a block. The business's logo, name, and contact details are on the [business's row](../../data/globals.md#the-site-and-the-business), `organization`, not the footer's:
 
 | Field | On | Shown as |
 | :--- | :--- | :--- |
 | `text` | `WPFooter` | The lead under the business's name (the text before the first heading), the link columns (each a heading with a list block of links right below it), and the bottom row (what follows the last `---`) |
 | `breakpoints` | `WPFooter` | The changes from a window size upward, like other `text`. Compact is the base. See [Layout](../../foundations/layout/breakpoints/overview.md#header-footer-and-supporting-pane) |
+| `logo` | `organization` | The site's logo, as an image in its own colors |
 | `name` | `organization` | The business's name, as a headline |
 | `address`, `telephone`, `email` | `organization` | How to reach the business, as a list with leading icons |
 

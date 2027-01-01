@@ -269,14 +269,6 @@
     margin-block: 2em;
   }
 
-  /* The site's logo (public/logo.svg), colored by background-color via a mask. */
-  .mo-logo-mark {
-    display: inline-block;
-    flex-shrink: 0;
-    -webkit-mask: url('/logo.svg') center / contain no-repeat;
-    mask: url('/logo.svg') center / contain no-repeat;
-  }
-
   /* A block the theme places outside the text (Block.astro in EndBlock.astro and on the prices page): its
    place gives the space around it, not the text's (.mo-is-in-text). */
   .mo-placed-block > .mo-is-in-text {

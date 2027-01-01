@@ -37,10 +37,3 @@
     line-clamp: 2;
   }
 }
-
-@layer utilities {
-  /* The mark in the accent colour, when the caller gives no other. */
-  .mo-logo-mark-primary {
-    background-color: var(--mo-sys-color-primary);
-  }
-}
