@@ -227,7 +227,7 @@ const inserting = (text, id, { ids, typed } = {}, places) =>
   changing(text, places, (opened, docs) => {
     let caret;
     for (const mark in docs) docs[mark].descendants((node, pos) => void (typed && node.text?.includes(typed) && (caret = { mark, pos })));
-    return opened.insert(docs, id, ids, caret);
+    return opened.insert(docs, [id].flat(), ids, caret);
   });
 
 test('a block moves past the part beside it, and the rest of the text stays exactly as it was', () => {

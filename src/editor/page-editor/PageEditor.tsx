@@ -205,7 +205,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, kindOf, template, draw, showTop, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, byId, kindOf, template, draw, showTop, keepTyped, env.notify))
       .then((it) => {
         if (left) return it.destroy();
         started = it;

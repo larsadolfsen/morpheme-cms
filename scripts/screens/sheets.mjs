@@ -1878,6 +1878,7 @@ async function checkEditorPageBlocks(width) {
   const label = `${width}px blocks in the page editor`;
   const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await openEditor(page, site);
   const photos = ['saturn', 'earth-from-space', 'andromeda'].map((name, i) => ({
     '@type': 'ListItem',
@@ -1958,6 +1959,29 @@ async function checkEditorPageBlocks(width) {
   if (sent.length !== 1 || !saved.text.includes(`::block{#browse}\n\n::block{#${sent[0]}}`))
     problems.push(`${label}: a save sends the blocks ${sent.join(', ') || '(none)'} for a duplicated one`);
   await undo.click();
+  const savedAfter = async (key) => {
+    await page.keyboard.press(`ControlOrMeta+${key}`);
+    await page.waitForTimeout(400);
+    const save = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save', { timeout: 5000 });
+    await page.keyboard.press('ControlOrMeta+s');
+    return (await save).postDataJSON();
+  };
+  await choose('Cut');
+  await expectBlocks(2, 'Cut');
+  const moved = await savedAfter('v');
+  if (!moved.page.text.endsWith('::block{#shapes}\n\n::block{#cards}\n\n::block{#browse}'))
+    problems.push(`${label}: after Cut and Paste the text is ${moved.page.text}`);
+  await blocks.first().click({ position: { x: 100, y: 20 } });
+  await page.keyboard.press('ControlOrMeta+c');
+  const pasted = await savedAfter('v');
+  const copyOf = (type) => pasted.rows.find((row) => row.componentType === type && !['browse', 'shapes'].includes(row['@id']))?.['@id'];
+  const copies = ['UncontainedMultiAspectRatioCarousel', 'MultiBrowseCarousel'].map((type) => `::block{#${copyOf(type)}}`);
+  if (pasted.page.text !== [moved.page.text, ...copies].join('\n\n'))
+    problems.push(`${label}: after Copy and Paste of two blocks the text is ${pasted.page.text}`);
+  await undo.click();
+  await undo.click();
+  await undo.click();
+  await expectBlocks(3, 'Undo of Paste and Cut');
   await page.getByRole('button', { name: 'Insert', exact: true }).click();
   await page.locator('dialog[open] .mo-list__item-headline:visible', { hasText: /^Search$/ }).click();
   const form = page.locator('dialog[open], .mo-editor-side-sheet').last();

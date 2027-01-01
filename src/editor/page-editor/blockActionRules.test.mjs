@@ -56,12 +56,13 @@ test('the last shown block of a kind the page needs stays, and a kind at its lim
   assert.deepEqual(removal(blocks, ['a', 'e'], template), { removed: ['a', 'e'], kept: [] });
   assert.deepEqual(removal(blocks, ['a', 'b', 'c', 'd', 'e'], template), { removed: ['b', 'c', 'e'], kept: ['a', 'd'] });
   assert.deepEqual(removal(blocks, ['a', 'b'], undefined), { removed: ['a', 'b'], kept: [] });
+  const types = blocks.map(({ type }) => type);
   assert.deepEqual(
-    ['a', 'd', 'e'].map((id) => allowsAnother(blocks, id, template)),
+    ['posts', 'search', 'cards'].map((type) => allowsAnother(types, type, template)),
     [false, false, true],
   );
-  assert.ok(allowsAnother(blocks, 'd', undefined));
-  assert.ok(!allowsAnother(blocks, 'e', { blocks: ['posts'] }));
+  assert.ok(allowsAnother(types, 'search', undefined));
+  assert.ok(!allowsAnother(types, 'cards', { blocks: ['posts'] }));
 });
 
 test('the question before a removal names every block', () => {

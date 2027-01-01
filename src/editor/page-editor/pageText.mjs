@@ -403,9 +403,9 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     },
     /** Takes out the blocks with these IDs. @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @returns {Change} */
     remove: (docs, ids) => ({ cuts: placesOf(docs).filter(({ id }) => ids.includes(id)) }),
-    /** Puts a block after the last of the blocks `ids`, else after the part with the caret, else at the end. From above the text it goes to its start.
-     * @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string[]} [ids] @param {{ mark: Mark, pos: number }} [caret] @returns {Change} */
-    insert: (docs, id, ids = [], caret) => {
+    /** Puts the blocks `placed` after the last of the blocks `ids`, else after the part with the caret, else at the end. From above the text it goes to its start.
+     * @param {Partial<Record<Mark, Node>>} docs @param {string[]} placed @param {string[]} [ids] @param {{ mark: Mark, pos: number }} [caret] @returns {Change} */
+    insert: (docs, placed, ids = [], caret) => {
       const places = placesOf(docs);
       const hasCaret = ({ mark, from, to }) => mark === caret?.mark && from <= caret.pos && caret.pos < to;
       const isAbove = caret && !places.some(({ mark }) => mark === caret.mark);
@@ -414,7 +414,7 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
         cuts: [],
         into: after?.mark ?? places[0].mark,
         at: after?.to ?? 0,
-        parts: [schema.nodes.fixed.create({ source: `::block{#${id}}` })],
+        parts: placed.map((id) => schema.nodes.fixed.create({ source: `::block{#${id}}` })),
       };
     },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
