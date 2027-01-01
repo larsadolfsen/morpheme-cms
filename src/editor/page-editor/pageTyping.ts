@@ -19,7 +19,7 @@ import { parseMarker } from '../../../lib/section-marker.mjs';
 import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
-import { allowsAnother, keptIds } from './blockActionRules.mjs';
+import { allowsAnother, removal } from './blockActionRules.mjs';
 import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { t } from '../../i18n';
 import type { Template } from '../../schema';
@@ -196,6 +196,7 @@ export async function startTyping(
   let picked: Picked | null = null;
   let chosen: string[] = [];
   let blocks: Typed['blocks'] = [];
+  let actions: ReturnType<typeof actionsNow> | null = null;
   let now: { name: string; text: string | undefined };
   let top: PostTop = { image: page.image, datePublished: page.datePublished };
 
@@ -235,11 +236,20 @@ export async function startTyping(
     if (plan.ok) return undefined;
     return plan.why === 'apart' ? t.text.moveApart : t.text[by < 0 ? 'moveAtTop' : 'moveAtBottom'];
   };
+  const actionsNow = () => {
+    const here = onPage();
+    const { removed, kept } = removal(here, chosen, template);
+    return {
+      up: whyNot(-1),
+      down: whyNot(1),
+      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(here, chosen[0], template),
+      removed: removed.map(nameOf),
+      kept: kept.map(nameOf),
+    };
+  };
   const chosenIn = (): Typed['chosen'] => {
     const all = blocks.filter((block) => block.selected);
-    if (!all.length) return null;
-    const here = onPage();
-    const kept = keptIds(here, chosen, template);
+    if (!all.length || !actions) return null;
     const from = layer.getBoundingClientRect();
     const { top, bottom, left, right } = around(all);
     return {
@@ -247,11 +257,7 @@ export async function startTyping(
       bottom: from.top + bottom,
       left: from.left + left,
       right: from.left + right,
-      up: whyNot(-1),
-      down: whyNot(1),
-      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(here, chosen[0], template),
-      removed: chosen.filter((id) => !kept.includes(id)).map(nameOf),
-      kept: kept.map(nameOf),
+      ...actions,
     };
   };
   const read = () => {
@@ -275,6 +281,7 @@ export async function startTyping(
   const tell = () => {
     if (doc.body.inert) return;
     blocks = blocksNow();
+    actions = chosen.length ? actionsNow() : null;
     tellPlaces();
   };
   const change = (view: EditorView, allows: Region['allows'], tr: Transaction) => {
@@ -387,12 +394,11 @@ export async function startTyping(
   };
   const isOff = () => doc.body.inert || !doc.defaultView;
   const remove = () => {
-    const kept = keptIds(onPage(), chosen, template);
-    const ids = chosen.filter((id) => !kept.includes(id));
-    if (isOff() || !ids.length) return;
+    const { removed, kept } = removal(onPage(), chosen, template);
+    if (isOff() || !removed.length) return;
     chosen = kept;
-    make(text.remove(docs(), ids), ids);
-    announce(ids.length === 1 ? t.text.blockRemoved(nameOf(ids[0])) : t.text.blocksRemoved(ids.length));
+    make(text.remove(docs(), removed), removed);
+    announce(removed.length === 1 ? t.text.blockRemoved(nameOf(removed[0])) : t.text.blocksRemoved(removed.length));
   };
   const duplicate = async () => {
     const [id] = chosen;

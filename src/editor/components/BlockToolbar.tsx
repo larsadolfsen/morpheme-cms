@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useCallback, useState, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
 import { ask } from '../../ask';
@@ -6,6 +6,7 @@ import { t } from '../../i18n';
 import SelectionBar from '../../SelectionBar';
 import { SiteIconButton } from '../../themeUi';
 import { useAtLeast } from '../hooks/useAtLeast';
+import { usePageEvent } from '../hooks/usePageEvent';
 import type { Typed, Typing } from '../page-editor/pageTyping';
 import { PageToolbar } from './PageToolbar';
 
@@ -20,12 +21,8 @@ export function BlockToolbar({
 }) {
   const beside = useAtLeast('medium');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    const page = frame.contentDocument!;
-    const close = () => setMenu(null);
-    page.addEventListener('pointerdown', close);
-    return () => page.removeEventListener('pointerdown', close);
-  }, [frame]);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  usePageEvent(frame, 'pointerdown', closeMenu);
   const count = blocks.filter(({ selected }) => selected).length;
   const { removed = [], kept = [], canDuplicate } = chosen ?? {};
   const remove = async () => {
@@ -53,7 +50,7 @@ export function BlockToolbar({
             />
           </Tooltip>
         )}
-        <Menu anchor={menu} label={t.text.more} onClose={() => setMenu(null)}>
+        <Menu anchor={menu} label={t.text.more} onClose={closeMenu}>
           {canDuplicate && (
             <MenuItem icon="content_copy" onClick={() => void typing.duplicate()}>
               {t.text.duplicateBlock}

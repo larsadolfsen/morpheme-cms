@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
 import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
@@ -41,6 +41,7 @@ import {
 import { collectionsFor } from '../data/settings/site';
 import { useFocusWhile } from '../hooks/focus';
 import { useAtLeast } from '../hooks/useAtLeast';
+import { usePageEvent } from '../hooks/usePageEvent';
 import type { Env } from '../shell/App';
 import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
@@ -321,13 +322,10 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     };
     const places = [document, frame?.contentDocument];
     places.forEach((place) => place?.addEventListener('keydown', onKey));
-    const closeMenu = () => setMenu(null);
-    frame?.contentDocument?.addEventListener('pointerdown', closeMenu);
-    return () => {
-      places.forEach((place) => place?.removeEventListener('keydown', onKey));
-      frame?.contentDocument?.removeEventListener('pointerdown', closeMenu);
-    };
+    return () => places.forEach((place) => place?.removeEventListener('keydown', onKey));
   }, [frame]);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  usePageEvent(frame, 'pointerdown', closeMenu);
 
   const hasBoth = opened?.status === 'changed';
   const reading = hasBoth && view === 'live';
@@ -407,7 +405,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 disabled={!canSave}
                 onClick={toggleMenu}
               />
-              <Menu anchor={menu} label={t.common.save} onClose={() => setMenu(null)}>
+              <Menu anchor={menu} label={t.common.save} onClose={closeMenu}>
                 <MenuItem onClick={() => void change()}>{t.common.save}</MenuItem>
                 <MenuItem onClick={() => void change(undefined, undefined, true)}>{t.common.saveAndClose}</MenuItem>
               </Menu>
@@ -425,7 +423,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 onMenu={toggleMenu}
                 onClick={publish}
               />
-              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={() => setMenu(null)}>
+              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={closeMenu}>
                 {laterWays.map((way) => (
                   <MenuItem key={way} onClick={() => askPublish([way])}>
                     {say[way]}

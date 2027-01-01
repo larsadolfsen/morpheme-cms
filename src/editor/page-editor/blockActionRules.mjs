@@ -44,17 +44,18 @@ export function groupMove(parts, places, by) {
 }
 
 /**
- * The chosen blocks that stay when the others are removed: the locked ones, and the last one shown of a kind that the page needs.
+ * The chosen blocks that go when they are removed, and those that are kept: the locked ones, and the last one shown of a kind that the page needs.
  * @param {{ id: string, type?: string, hidden: boolean }[]} blocks every block of the page
  * @param {string[]} chosen
- * @param {Pick<import('../../schema').Template, 'required' | 'locked'>} [template] @returns {string[]}
+ * @param {Pick<import('../../schema').Template, 'required' | 'locked'>} [template]
  */
-export function keptIds(blocks, chosen, { required = [], locked = [] } = {}) {
-  return chosen.filter((id) => {
+export function removal(blocks, chosen, { required = [], locked = [] } = {}) {
+  const isKept = (id) => {
     const { type } = blocks.find((block) => block.id === id);
     const shown = blocks.filter((block) => block.type === type && !block.hidden).map((block) => block.id);
     return locked.includes(type) || (required.includes(type) && shown[0] === id && shown.every((each) => chosen.includes(each)));
-  });
+  };
+  return { removed: chosen.filter((id) => !isKept(id)), kept: chosen.filter(isKept) };
 }
 
 /**

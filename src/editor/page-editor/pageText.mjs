@@ -204,12 +204,14 @@ const strayMarkers = (doc) => {
   return places;
 };
 
-/** Makes a change in these transactions, one for each text it changes. A marker with a label but no heading goes, so that no heading
- * that comes to stand under it gets its color.
+/** Makes a change in these transactions, one for each text it changes. When something leaves its place, a marker with a label but no
+ * heading goes too, so that no heading that comes to stand under it gets its color.
  * @param {Change} change @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
 export function makeChange({ cuts, into, at, parts }, changes) {
   const moved = parts ?? cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
-  const strays = Object.keys(changes).flatMap((mark) => strayMarkers(changes[mark].doc).map((place) => ({ mark, ...place })));
+  const strays = cuts.length
+    ? Object.keys(changes).flatMap((mark) => strayMarkers(changes[mark].doc).map((place) => ({ mark, ...place })))
+    : [];
   for (const { mark, from, to } of [...strays, ...cuts])
     changes[mark].delete(changes[mark].mapping.map(from), changes[mark].mapping.map(to));
   if (into) changes[into].insert(changes[into].mapping.map(at), moved);
@@ -400,15 +402,11 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
       };
     },
     /** Takes out the blocks with these IDs. @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @returns {Change} */
-    remove: (docs, ids) => ({
-      cuts: placesOf(docs)
-        .filter(({ id }) => ids.includes(id))
-        .map(({ mark, from, to }) => ({ mark, from, to })),
-    }),
+    remove: (docs, ids) => ({ cuts: placesOf(docs).filter(({ id }) => ids.includes(id)) }),
     /** Puts a block right after the one with this ID. @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string} copyId @returns {Change} */
     duplicate: (docs, id, copyId) => {
       const { mark, to } = placesOf(docs).find((place) => place.id === id);
-      return { cuts: [], into: mark, at: to, parts: [nodeOf({ source: `::block{#${copyId}}`, level: 0 })] };
+      return { cuts: [], into: mark, at: to, parts: [schema.nodes.fixed.create({ source: `::block{#${copyId}}` })] };
     },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */
