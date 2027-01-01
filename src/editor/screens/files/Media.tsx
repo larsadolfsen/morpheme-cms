@@ -1,5 +1,5 @@
 import { type RepoFile, takesUploads } from '../../data/save/github';
-import { collections } from '../../data/settings/site';
+import { collectionsFor } from '../../data/settings/site';
 import { fixedName, slugify } from '../../../schema';
 import { fileName, mediaOf, filesOf, MEDIA, FILES, stemOf, endingOf, readdress, filerAddresses } from './files';
 import { config, siteName } from '@site/editor';
@@ -39,7 +39,7 @@ import { ListDetail, useTwoPanes } from '../../components/ListDetail';
 
 let keptListScroll = 0;
 
-function nameOf(file: RepoFile): string | null {
+function nameOf(file: RepoFile, collections: ReturnType<typeof collectionsFor>): string | null {
   for (const c of collections)
     if (c.kind === 'files') {
       const own = c.files.find((f) => f.file === file.path);
@@ -77,7 +77,10 @@ export default function Media({ files, env, open }: { files: RepoFile[]; env: En
   const images = [...mediaOf(files), ...filesOf(files)];
   const [code, setCode] = useState<string[] | null>(null);
   useEffect(() => void codeImages().then(setCode), []);
-  const pages = useMemo(() => namedPages(files, nameOf), [files]);
+  const pages = useMemo(() => {
+    const collections = collectionsFor(files);
+    return namedPages(files, (file) => nameOf(file, collections));
+  }, [files]);
   const used = useMemo(
     () => new Set(images.map((p) => publicPath(p.path)).filter((src) => code?.includes(src) || pages.some((p) => p.text.includes(src)))),
     [files, code],
