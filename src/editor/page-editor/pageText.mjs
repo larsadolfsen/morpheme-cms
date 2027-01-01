@@ -13,7 +13,7 @@ import { titleFromH1 } from './titleH1.mjs';
 
 /**
  * @typedef {import('@milkdown/kit/prose/model').Node} Node
- * @typedef {{ source: string, gap: string, nodes: import('mdast').Node[], marker: boolean, label: boolean, level: number, key: string, node: Node | null }} Unit
+ * @typedef {{ source: string, gap: string, nodes: import('mdast').Node[], marker: boolean, label: boolean, level: number, isList: boolean, key: string, node: Node | null }} Unit
  * @typedef {'heading' | 'lead' | 'intro' | 'text' | 'end'} Mark
  * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node) => boolean, topLevel: number }} Region
  */
@@ -84,7 +84,7 @@ function apart(text, node, isPlaced) {
 
 /** The top-level parts of a text, each with its Markdown and what stands between it and the one before. @param {string} text @param {(id: string) => boolean} isPlaced
  * @returns {Unit[]} */
-function unitsOf(text, isPlaced) {
+export function unitsOf(text, isPlaced) {
   const units = [];
   let end = 0;
   let joins = false;
@@ -98,7 +98,7 @@ function unitsOf(text, isPlaced) {
       const html = node.type === 'html' ? source : '';
       units.push({ source, gap, nodes: [node], marker: MARKER_LINE.test(html), label: isLabelLine(html) });
     }
-    units.at(-1).level = node.type === 'heading' ? node.depth : 0;
+    Object.assign(units.at(-1), { level: node.type === 'heading' ? node.depth : 0, isList: node.type === 'list' });
     joins = node.type === 'html' && alignOf(source) !== null;
   }
   return units;
@@ -113,9 +113,9 @@ const isHeading = (part) => part?.level === 1 || part?.level === 2;
 
 const BULLETS = /^( {0,3})([-*+])(?=\s|$)/gm;
 const NUMBERS = /^( {0,3}\d+)([.)])(?=\s|$)/gm;
-const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/)[1];
+const signOf = (list) => list.match(/^ {0,3}(?:\d+(?=[.)]))?([-*+.)])/m)[1];
 /** A list with another sign than the lists beside it, which Markdown would read as one list with it. */
-function apartFrom(beside, list) {
+export function apartFrom(beside, list) {
   const signs = beside.map(signOf);
   const [lines, all] = '.)'.includes(signOf(list)) ? [NUMBERS, '.)'] : [BULLETS, '-*+'];
   const sign = [signOf(list), ...all].find((each) => !signs.includes(each));
@@ -235,7 +235,7 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
   ];
 
   const pieces = (/** @type {Partial<Record<Mark, Node>>} */ docs) => {
-    const unit = ({ key, source, nodes }) => ({ key, text: source, isList: nodes[0].type === 'list' });
+    const unit = ({ key, source, isList }) => ({ key, text: source, isList });
     const piece = (node) => ({ key: keyOf(node), text: keyOf(node), isList: node.type.name.endsWith('_list') });
     const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
     const pieceOf = (node) =>

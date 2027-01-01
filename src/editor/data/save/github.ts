@@ -128,7 +128,8 @@ export type OpenedPage = {
   shells?: string[];
 };
 
-export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
+export const openPage = (page: { url: string } | { id: string }): Promise<OpenedPage> =>
+  content('documents', { type: 'WebPage', action: 'open', ...page });
 
 export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
