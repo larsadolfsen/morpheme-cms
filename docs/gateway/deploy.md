@@ -123,7 +123,8 @@ With `pages: 'html'`, `update` starts a build on Cloudflare and returns `buildin
 3. Run `npx wrangler secret put DEPLOY_HOOK_URL` and paste the address. Anyone who has it can start a build, so never put it in the code
 
 - **Several changes at once:** a change before a build has begun is in that build. A change during a build gets the next one
-- **When a build can't start:** the publish still stands, its answer has a warning that says why, and the Worker tries again each minute
+- **What starts a build:** a change that visitors can see. Saving a draft, or archiving a page that was never published, starts none, and `update` then returns `live`
+- **When a build can't start:** the publish still stands, its answer has a warning that says why, and the Worker tries again each minute. The change is stored in the same transaction as the publish, so it's never forgotten
 - **When a build fails:** the live site stays as it was. Each build holds the last change it read, so the Worker can see when that change isn't live. It starts the build again after 30 minutes, and then waits twice as long each time, up to a day, until the change is live
 
 #### The cache
