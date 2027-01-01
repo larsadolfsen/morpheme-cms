@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ChangeEvent } from 'react';
 import Screen from './editor/shell/Screen';
 import { Choice, Filters, Group, segmentedListClass, SupportingText, SearchRow, EmptyNote } from './ui';
 import { Preview } from './editor/components/Preview';
@@ -12,8 +12,7 @@ import Switch from '@theme/ui/Switch';
 import { ConflictError, type RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import { kindAndName, savedText } from './editor/data/save/deploy';
-import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
-import { HTML } from './markdown.mjs';
+import { useBlockUses, type BlockUse } from './blockUses';
 import { byText } from './schema';
 import { exampleOf, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { blocksIn } from '../lib/blocks.mjs';
@@ -31,29 +30,12 @@ const blocks = [...siteBlocks].sort((a, b) => byText(a.label, b.label));
 const siteLabel = (b: SiteBlock) =>
   (b.standard ? (siteT.blocks as Record<string, { label?: string }>)[b.type]?.label : undefined) ?? asWritten(b).label;
 
-const HTML_LINE = /^<(?!div data-block)(iframe|table|div|figure|script|section|details|video|audio|form|style|center|blockquote)\b/m;
-
-export function pagesWith(type: string, files: RepoFile[]): { path: string; title: string }[] {
-  return files
-    .filter(
-      (f) =>
-        f.path.endsWith('.md') && (type === HTML ? HTML_LINE.test(splitFrontmatter(f.text).body) : f.text.includes(`data-block="${type}"`)),
-    )
-    .map((f) => ({ path: f.path, title: String(readFields(splitFrontmatter(f.text).yaml).title ?? f.path) }))
-    .sort((a, b) => byText(a.title, b.title));
-}
-
-function example(
-  block: SiteBlock,
-  pages: { path: string; title: string }[],
-  files: RepoFile[],
-  data: BlockData,
-): { props: BlockProps; on?: string } {
-  const copies = pages.flatMap((p) => {
-    const text = files.find((f) => f.path === p.path)?.text ?? '';
+function example(block: SiteBlock, uses: BlockUse[], files: RepoFile[], data: BlockData): { props: BlockProps; on?: string } {
+  const copies = uses.flatMap(({ href, title }) => {
+    const text = files.find((f) => `#${f.path}` === href)?.text ?? '';
     return blocksIn(text)
       .filter((b) => b.type === block.type)
-      .map((b) => ({ props: b.props as BlockProps, on: p.title }));
+      .map((b) => ({ props: b.props as BlockProps, on: title }));
   });
   return copies.find((c) => !c.props.hidden) ?? copies[0] ?? { props: exampleOf(block, data) };
 }
@@ -111,7 +93,19 @@ export function useOnOff(block: SiteBlock, count: number, env: Env, files: RepoF
   return { on, stuck, saving, turn };
 }
 
-export function BlockSwitch({ block, count, env, files }: { block: SiteBlock; count: number; env: Env; files: RepoFile[] }) {
+export function BlockSwitch({
+  block,
+  count,
+  known,
+  env,
+  files,
+}: {
+  block: SiteBlock;
+  count: number;
+  known: boolean;
+  env: Env;
+  files: RepoFile[];
+}) {
   const { on, stuck, saving, turn } = useOnOff(block, count, env, files);
   return (
     <Switch
@@ -119,7 +113,7 @@ export function BlockSwitch({ block, count, env, files }: { block: SiteBlock; co
       supporting={stuck ? t.blockSettings.stuck : on ? t.blockSettings.onHint : t.blockSettings.offHint}
       icons="both"
       checked={on}
-      disabled={stuck || saving}
+      disabled={stuck || saving || !known}
       onChange={(e: ChangeEvent<HTMLInputElement>) => turn(e.target.checked)}
     />
   );
@@ -141,7 +135,8 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     if (!twoPanes && open) dialog.current?.showModal();
   }, [twoPanes]);
   const off = offBlocks(files);
-  const pages = useMemo(() => Object.fromEntries(blocks.map((b) => [b.type, pagesWith(b.type, files)])), [files]);
+  const { uses, known, problem } = useBlockUses(files);
+  const usesOf = (b: SiteBlock) => uses.get(b.type) ?? [];
 
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<Sort>(() => {
@@ -166,7 +161,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
     key: b.type,
     label: b.label,
     group,
-    used: pages[b.type].length > 0,
+    used: usesOf(b).length > 0,
     on: !off.includes(b.type),
     node: (
       <ListItem
@@ -179,7 +174,7 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
         }}
         leadingIcon={<b.icon />}
         headline={b.label}
-        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : pages[b.type].length}
+        trailingSupporting={off.includes(b.type) ? t.blockSettings.inactive : usesOf(b).length}
         trailingIcon="keyboard_arrow_right"
       />
     ),
@@ -255,9 +250,9 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
   ].filter((c) => !!c);
   const data: BlockData = { lists: env.lists, testimonials: env.testimonials, relations: env.relations, site: env.site };
   const sheetBody = (b: SiteBlock) => {
-    const shown = b.draw ? example(b, pages[b.type], files, data) : null;
+    const used = usesOf(b);
+    const shown = b.draw ? example(b, used, files, data) : null;
     const from = b.app ? t.blockSettings.isApp(apps.find((a) => a.id === b.app)?.label ?? b.app) : t.blockSettings.isStandard;
-    const used = pages[b.type];
     return (
       <>
         <ul className={segmentedListClass}>
@@ -271,12 +266,12 @@ export default function BlockSettings({ env, files }: { env: Env; files: RepoFil
             {preview(b.type, shown.props, data)}
           </Looks>
         )}
-        <BlockSwitch block={b} count={used.length} env={env} files={files} />
+        <BlockSwitch block={b} count={used.length} known={known} env={env} files={files} />
         <Group title={t.blockSettings.pages} text={!used.length}>
           {used.length ? (
-            used.map((p) => <ListItem key={p.path} href={`#${p.path}`} onClick={() => dialog.current?.close()} headline={p.title} />)
+            used.map(({ href, title }) => <ListItem key={href} href={href} onClick={() => dialog.current?.close()} headline={title} />)
           ) : (
-            <EmptyNote>{t.blockSettings.noPages}</EmptyNote>
+            <EmptyNote>{problem || (known && t.apps.notUsed)}</EmptyNote>
           )}
         </Group>
       </>

@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
-import { BlockSwitch, pagesWith, useOnOff } from './BlockSettings';
+import { BlockSwitch, useOnOff } from './BlockSettings';
+import type { useBlockUses } from './blockUses';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { Group, listClass, SupportingText } from './ui';
 import { SheetBody } from './editor/components/SheetBody';
@@ -15,8 +16,11 @@ import { siteBlocks } from './editor/data/blocks/registry';
 import { t } from './i18n';
 import { ListItem } from '@theme/ui/List';
 
+type Uses = ReturnType<typeof useBlockUses>;
+
 function SwitchedRow({
   block,
+  uses,
   env,
   files,
   busy,
@@ -24,13 +28,14 @@ function SwitchedRow({
   onOpen,
 }: {
   block: SiteBlock;
+  uses: Uses;
   env: Env;
   files: RepoFile[];
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onOpen: () => void;
 }) {
-  const { on, saving, turn } = useOnOff(block, pagesWith(block.type, files).length, env, files);
+  const { on, saving, turn } = useOnOff(block, uses.uses.get(block.type)?.length ?? 0, env, files);
   return (
     <ListItem
       aria-haspopup="dialog"
@@ -44,7 +49,7 @@ function SwitchedRow({
           hideLabel
           icons="both"
           checked={on}
-          disabled={busy || saving}
+          disabled={busy || saving || !uses.known}
           onChange={async (e: ChangeEvent<HTMLInputElement>) => {
             onBusy(true);
             try {
@@ -59,7 +64,7 @@ function SwitchedRow({
   );
 }
 
-export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: Env; files: RepoFile[]; on: boolean }) {
+export default function AppAdds({ app, uses, env, files, on }: { app: SiteApp; uses: Uses; env: Env; files: RepoFile[]; on: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [inPane, setInPane] = useState(false);
@@ -68,7 +73,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
   const [switching, setSwitching] = useState(false);
   const blocks = siteBlocks.filter((b) => b.app === app.id);
   const open = blocks.find((b) => b.type === openKey);
-  const uses = open ? pagesWith(open.type, files) : [];
+  const openUses = (open && uses.uses.get(open.type)) ?? [];
 
   const closeIt = () => {
     if (inPane) {
@@ -82,17 +87,17 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
       <ul className={listClass}>
         <ListItem leadingIcon={<open.icon />} headline={open.label} supporting={open.hint} />
       </ul>
-      <BlockSwitch block={open} count={uses.length} env={env} files={files} />
+      <BlockSwitch block={open} count={openUses.length} known={uses.known} env={env} files={files} />
       <div>
         <p className="mo-typescale-title-small">{t.apps.used}</p>
-        {uses.length ? (
+        {openUses.length ? (
           <ul className={listClass}>
-            {uses.map((p) => (
-              <ListItem key={p.path} href={`#${p.path}`} onClick={() => closeIt()} headline={p.title} />
+            {openUses.map(({ href, title }) => (
+              <ListItem key={href} href={href} onClick={() => closeIt()} headline={title} />
             ))}
           </ul>
         ) : (
-          <SupportingText medium>{t.apps.notUsed}</SupportingText>
+          <SupportingText medium>{uses.problem || (uses.known && t.apps.notUsed)}</SupportingText>
         )}
       </div>
     </>
@@ -123,6 +128,7 @@ export default function AppAdds({ app, env, files, on }: { app: SiteApp; env: En
               <SwitchedRow
                 key={b.type}
                 block={b}
+                uses={uses}
                 env={env}
                 files={files}
                 busy={switching}

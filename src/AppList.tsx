@@ -3,7 +3,7 @@ import Screen from './editor/shell/Screen';
 import { EmptyNote, Group, SupportingText, SearchRow, useKept, segmentedListClass } from './ui';
 import type { TabChoice } from './editor/components/TabChoice';
 import Button from '@theme/ui/Button';
-import { pagesWith } from './BlockSettings';
+import { useBlockUses, type BlockUse } from './blockUses';
 import { ConflictError, type Change, type RepoFile, inCookieList } from './editor/data/save/github';
 import { cookieChanges } from './editor/data/lists/cookieList';
 import { cookiesInFiles } from '../lib/appCookies.mjs';
@@ -115,12 +115,11 @@ export function appPartsIn(screen: { apps?: AppCategory[] }, files: RepoFile[]):
     .sort((a, b) => byText(a.label, b.label));
 }
 
-export function usesOf(app: SiteApp, files: RepoFile[]): { href: string; title: string; icon: Icon }[] {
-  const pages = new Map<string, { href: string; title: string; icon: Icon }>();
-  for (const b of siteBlocks.filter((x) => x.app === app.id))
-    for (const p of pagesWith(b.type, files))
-      if (!pages.has(p.path)) pages.set(p.path, { href: `#${p.path}`, title: p.title, icon: b.icon });
-  return [...pages.values()];
+function distinctUses(uses: Map<string, BlockUse[]>): (BlockUse & { icon: Icon })[] {
+  const found = new Map<string, BlockUse & { icon: Icon }>();
+  for (const { type, icon } of siteBlocks)
+    for (const use of uses.get(type) ?? []) if (!found.has(use.href)) found.set(use.href, { ...use, icon });
+  return [...found.values()];
 }
 
 const isInstalled = (files: { path: string; text: string }[], id: string) =>
@@ -978,7 +977,8 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const installed = installedApps(files);
   const on = installed.includes(app.id);
   const off = on && appsState(files).off.includes(app.id);
-  const uses = on ? usesOf(app, files) : [];
+  const blockUses = useBlockUses(files, app.id);
+  const uses = on ? distinctUses(blockUses.uses) : [];
   const stuck = uses.length > 0;
   const keys = useAppKeys(on ? undefined : app.identifier, app.label, () => installedNow(env, app.id));
   const data = savedSettings(app.identifier, files);
@@ -1048,7 +1048,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
         <>
           <AppEnabledSwitch enabled={!off} busy={saving} onEnabled={turn} />
           {fields}
-          <AppSettingsTab app={app} env={env} files={files} enabled={!off} />
+          <AppSettingsTab app={app} uses={blockUses} env={env} files={files} enabled={!off} />
         </>
       ) : (
         <AppInfoTab
@@ -1073,7 +1073,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           }
           uses={uses}
         >
-          {!on && <AppAdds app={app} env={env} files={files} on={false} />}
+          {!on && <AppAdds app={app} uses={blockUses} env={env} files={files} on={false} />}
         </AppInfoTab>
       )}
       {on ? (
@@ -1085,13 +1085,13 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
           )}
           <Button
             kind="outlined"
-            disabled={saving || stuck}
+            disabled={saving || stuck || !blockUses.known}
             busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
             onClick={() => install(false)}
           >
             {t.apps.uninstall}
           </Button>
-          <SupportingText>{stuck ? t.apps.stuck : t.apps.uninstallHint}</SupportingText>
+          <SupportingText>{stuck ? t.apps.stuck : blockUses.problem || (blockUses.known && t.apps.uninstallHint)}</SupportingText>
         </PageActions>
       ) : (
         <AwayActions

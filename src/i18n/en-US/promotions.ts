@@ -4,6 +4,7 @@ export const promotions = {
   deleteAsk: (name: string) => `Delete ${name}?`,
   deleted: 'Deleted',
   restore: 'Restore',
+  notRead: (why: string) => `The promotions couldn’t be loaded. ${why}`,
   gone: 'This promotion no longer exists.',
   noBlock: 'The site has no block for this promotion.',
   shownWhen: 'When and where',

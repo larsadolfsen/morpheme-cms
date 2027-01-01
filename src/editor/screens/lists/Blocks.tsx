@@ -2,7 +2,7 @@ import type { RepoFile } from '../../data/save/github';
 import { useKept, SearchRow, Choice, Filters } from '../../../ui';
 import { useState, useMemo } from 'react';
 import { blockParts, blockGroups } from '../../data/settings/site';
-import { pagesWith } from '../../../BlockSettings';
+import { useBlockUses } from '../../../blockUses';
 import { type Part, byText } from '../../../schema';
 import { headed, letterOf } from '../../../Sheet';
 import { t } from '../../../i18n';
@@ -32,7 +32,8 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   });
   const [group, setGroup] = useKept('blocks-group', '');
   const [use, setUse] = useKept<Use>('blocks-use', '');
-  const used = useMemo(() => new Set(blockParts.filter((p) => pagesWith(p.id, files).length).map((p) => p.id)), [files]);
+  const { uses } = useBlockUses(files);
+  const used = useMemo(() => new Set(blockParts.filter((p) => uses.get(p.id)?.length).map((p) => p.id)), [uses]);
   const bothUses = blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
   const shownUse = bothUses ? use : '';
   const shownGroup = blockGroups.some((g) => g.title === group) ? group : '';
