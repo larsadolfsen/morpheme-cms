@@ -70,6 +70,23 @@ export const forms = {
   usedOn: 'Used on',
   address: 'URL',
   writeAddress: 'Write the URL with letters or digits.',
+  merge: {
+    title: {
+      name: 'Which title do you want to keep?',
+      text: 'Which text do you want to keep?',
+      image: 'Which image do you want to keep?',
+      datePublished: 'Which date do you want to keep?',
+    },
+    text: (post: boolean) => `Someone else saved this ${post ? 'post' : 'page'} while you worked on it, and you both changed this.`,
+    keep: 'Version to keep',
+    mine: 'Your version',
+    theirs: 'Their version',
+    removed: 'Removed',
+    noAlt: 'No alt text',
+    saved: 'Saved together with changes from someone else',
+    changed: 'Someone else saved changes too. Check them, then try again.',
+    notSaved: 'Not saved. Someone else saved changes too.',
+  },
   versions: {
     publish: 'Publish',
     publishText: 'Your latest changes go on the website.',

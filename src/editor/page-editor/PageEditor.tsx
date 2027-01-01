@@ -48,6 +48,7 @@ import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
+const merging = t.forms.merge;
 
 const newest = (times: (Date | undefined)[]) => times.filter((time) => !!time).sort((a, b) => b.getTime() - a.getTime())[0];
 const isFile = ({ dateModified }: Record<string, any>) => timeOfMoment(dateModified) === null;
@@ -150,8 +151,9 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     setTyped(now);
   };
   const { pickImage, picker, keepPicked } = useImagePick(env);
+  const page = opened?.page;
   const open = async (from: Typed | null = null) => {
-    const found = await openPage(url);
+    const found = await openPage(page ? { id: page['@id'] } : { url });
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
     if (from && !sameEdits(from, nowTyped.current!)) return;
@@ -162,7 +164,6 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   useEffect(() => {
     open().catch((e: Error) => setProblem(e.message));
   }, [url]);
-  const page = opened?.page;
   const { byId } = drawing;
   const data = useMemo(() => page && blockData(page, env), [page, env]);
   useEffect(() => {
@@ -207,6 +208,41 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
+  const keepImages = (edits: ReturnType<typeof editsOf>) =>
+    keepPicked(edits).catch((e: Error) => {
+      throw new Error(e.message);
+    });
+  const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
+    const { image } = edits;
+    const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
+    return savePage({ ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image });
+  };
+  const merge = async (before: Record<string, any>) => {
+    const { body } = frame!.contentDocument!;
+    body.inert = true;
+    setTyping(null);
+    try {
+      const mine = editsOf(nowTyped.current!);
+      await keepImages(mine);
+      const [found, { mergeSaves }] = await Promise.all([openPage({ id: before['@id'] }), import('./mergeSaves')]);
+      if (!found.page) throw new Error(t.preview.notHere);
+      const theirs = found.page;
+      const merged = await mergeSaves(before, mine, theirs, new Map([...byId, ...rowsById(found)]));
+      if (!merged) throw new ConflictError();
+      if (!sameEdits(merged, theirs)) await saveEdits(theirs, editsOf(merged));
+    } catch (e) {
+      body.inert = false;
+      setTyping(typing);
+      throw e;
+    }
+    changed.current = true;
+    nowTyped.current = null;
+    setTyped(null);
+    await open().catch((e: Error) => {
+      setDrawing({ html: '', times: 0, byId });
+      setProblem(e.message);
+    });
+  };
   const collection = collectionsFor(env.files).find((c) => c.id === list)!;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
   const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
@@ -214,8 +250,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (saving || !page || !now) return false;
     const edits = editsOf(now);
     setWork({ is: 'saving' });
+    let current = page;
     try {
-      let current = page;
       let copied = false;
       const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
@@ -225,10 +261,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         changed.current = true;
       };
       if (isDirty(now)) {
-        await keepPicked(edits);
-        const { image } = edits;
-        const isNew = image && JSON.stringify(image) !== JSON.stringify(page.image);
-        keep(await savePage({ ...page, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image }));
+        await keepImages(edits);
+        keep(await saveEdits(page, edits));
       }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
@@ -236,11 +270,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       if (done) env.notify({ text: capital(done) });
       return true;
     } catch (e) {
-      const conflict = e instanceof ConflictError;
-      const error = conflict ? e.message : t.common.notSaved((e as Error).message);
-      setWork({ is: 'failed', text: error, again: conflict ? undefined : () => void latest.current(next, done, close) });
-      env.notify({ text: error, error: true, kind: 'failed' });
-      return false;
+      const failed = (reason: Error) => {
+        const error = reason instanceof ConflictError ? merging.notSaved : t.common.notSaved(reason.message);
+        setWork({ is: 'failed', text: error, again: () => void latest.current(next, done, close) });
+        env.notify({ text: error, error: true, kind: 'failed' });
+        return false;
+      };
+      if (!(e instanceof ConflictError)) return failed(e as Error);
+      return merge(current).then(() => {
+        setWork({ is: 'ready', close: close && !next });
+        env.notify({ text: next ? merging.changed : merging.saved });
+        return !next;
+      }, failed);
     }
   };
   useEffect(
