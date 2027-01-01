@@ -59,6 +59,8 @@ export default function Dialog({
   );
   const supporting = supportingText && <div className="mo-dialog__supporting-text">{supportingText}</div>;
 
+  const buttons = actions && <div className="mo-dialog__actions">{actions}</div>;
+
   if (full)
     return (
       <div className={classes} {...rest}>
@@ -73,6 +75,7 @@ export default function Dialog({
           {supporting}
           {children}
         </div>
+        {buttons}
       </div>
     );
 
@@ -92,7 +95,7 @@ export default function Dialog({
       {supporting}
       {children && <div className="mo-dialog__content">{children}</div>}
       {divider && <Divider className="mo-dialog__divider" />}
-      {actions && <div className="mo-dialog__actions">{actions}</div>}
+      {buttons}
     </div>
   );
 }

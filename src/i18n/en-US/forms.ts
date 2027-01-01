@@ -89,8 +89,9 @@ export const forms = {
   },
   versions: {
     publish: 'Publish',
+    publishText: 'Your latest changes go on the website.',
+    publishWay: 'Ways to publish',
     publishMenu: 'More ways to publish',
-    statusMenu: 'Status',
     switchLabel: 'Version to edit',
     noticeLiveTitle: 'You are editing the published version',
     noticeLive: 'What you save here goes on the website at once. A draft is waiting and stays as it is.',

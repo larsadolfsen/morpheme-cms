@@ -1,3 +1,4 @@
+import type { Crop } from '../../../lib/crop.mjs';
 import type { BlockData } from '../../blocks';
 import { siteT } from '../../i18n';
 import { shownImage, type Image, type ViewOf } from '../view';
@@ -11,6 +12,7 @@ export type PostView = {
   description?: string;
   image?: Image;
   imageAlt?: string;
+  imageCrop?: Crop;
   date: string;
   minutes: number;
 };
@@ -32,6 +34,7 @@ export const shownPost = (p: BlockData['site']['posts'][number]): PostView => ({
   description: p.description,
   image: p.image ? shownImage(p.image) : undefined,
   imageAlt: p.imageAlt,
+  imageCrop: p.imageCrop,
   date: p.date.toISOString(),
   minutes: p.minutes,
 });

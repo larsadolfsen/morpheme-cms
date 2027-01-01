@@ -10,7 +10,7 @@
   /* The full-screen dialog (m3.material.io/components/dialogs/specs, Dialog - Full screen; scripts/m3-tokens/md.comp.full-screen-dialog.json): a surface
      container with no corners and no elevation, a 56 dp header on the surface that turns surface container with the second elevation once the content
      scrolls under it, an on-surface close icon (24 dp) and headline in title large, and a primary text button in label large (the Button's own). The
-     divider is the theme's Divider; the action bar tokens are not used (the specs' parts list has none). */
+     divider is the theme's Divider. The action bar at the bottom is 56 dp ("Bottom action bar height"), for a dialog that puts its buttons there. */
   --mo-comp-full-screen-dialog-container-color: var(--mo-sys-color-surface);
   --mo-comp-full-screen-dialog-container-elevation: var(--mo-sys-elevation-level0-shadow);
   --mo-comp-full-screen-dialog-container-shape: var(--mo-sys-shape-corner-none);
@@ -27,4 +27,7 @@
   --mo-comp-full-screen-dialog-header-headline-weight: var(--mo-sys-typescale-title-large-weight);
   --mo-comp-full-screen-dialog-header-headline-tracking: var(--mo-sys-typescale-title-large-tracking);
   --mo-comp-full-screen-dialog-header-action-label-text-color: var(--mo-sys-color-primary);
+  --mo-comp-full-screen-dialog-action-bar-container-height: 3.5rem;
+  --mo-comp-full-screen-dialog-action-bar-container-color: var(--mo-sys-color-surface);
+  --mo-comp-full-screen-dialog-action-bar-container-elevation: var(--mo-sys-elevation-level0-shadow);
 }

@@ -1766,12 +1766,88 @@ async function checkFullScreenDialog(width, height) {
   await page.close();
 }
 
+async function checkPublishing(width, height) {
+  const label = `${width}px publishing a page`;
+  const phone = width < 600;
+  const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const url = '/opening-hours/';
+  const opened = {
+    page: {
+      '@type': 'WebPage',
+      '@id': 'hours',
+      url,
+      name: 'Opening hours',
+      text: 'We open at nine.',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [],
+    status: 'changed',
+    shells: ['/about/'],
+  };
+  const asked = [];
+  await page.route(`${site}/api/content/documents`, (r) => {
+    const { action } = JSON.parse(r.request().postData());
+    asked.push(action);
+    const answer = action === 'redirects' ? { pages: [] } : action === 'publish' ? { ...opened, status: 'published' } : opened;
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(answer) });
+  });
+  await page.evaluate((at) => (location.hash = `#page-editor${at}`), url);
+  await page.frameLocator('iframe').locator('[contenteditable="true"]').first().waitFor();
+  const publish = page.locator('.mo-app-bar').getByRole('button', { name: 'Publish', exact: true });
+  const dialog = page.locator('dialog[open]');
+  if (phone) {
+    const way = (name) => dialog.first().locator('.mo-button-group').getByRole('button', { name, exact: true });
+    const time = dialog.first().locator('input[id$="-publish-time"]');
+    await publish.click();
+    await way('Schedule').click();
+    await time.fill('09:30');
+    await time.blur();
+    const typed = await time.inputValue();
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    if (await dialog.last().getByRole('button', { name: 'Discard', exact: true }).count())
+      await dialog.last().getByRole('button', { name: 'Cancel', exact: true }).click();
+    else {
+      problems.push(`${label}: closing dropped a time without a date without a question`);
+      return page.close();
+    }
+    await way('Publish').click();
+    await dialog.first().locator('.mo-dialog__actions button').last().click();
+    await page.waitForTimeout(400);
+    if (asked.includes('publish')) problems.push(`${label}: a time without a date was dropped without a question`);
+    else {
+      await dialog.last().getByRole('button', { name: 'Cancel', exact: true }).click();
+      if (!typed || (await time.inputValue()) !== typed) problems.push(`${label}: the time typed under Schedule is gone`);
+      await way('Publish').click();
+      await dialog.first().locator('.mo-dialog__actions button').last().click();
+      await dialog.last().getByRole('button', { name: 'Discard', exact: true }).click();
+    }
+  } else {
+    await page.getByRole('button', { name: 'More ways to publish' }).click();
+    const ways = await page.getByRole('menuitem').allInnerTexts();
+    if (ways.map((way) => way.trim()).join() !== 'Schedule,Unpublish') problems.push(`${label}: the menu beside Publish has ${ways}`);
+    await page.keyboard.press('Escape');
+    await publish.click();
+  }
+  await page.waitForTimeout(600);
+  if (asked.filter((action) => action === 'publish').length !== 1) problems.push(`${label}: the page was not published once (${asked})`);
+  if (await dialog.count()) problems.push(`${label}: a dialog is still open after publishing`);
+  await page.close();
+}
+
 export function register(unit) {
   for (const [width, height] of [
     [375, 740],
     [1280, 900],
   ])
     unit(`checkFullScreenDialog ${width}`, () => checkFullScreenDialog(width, height));
+  for (const [width, height] of [
+    [375, 740],
+    [1280, 900],
+  ])
+    unit(`checkPublishing ${width}`, () => checkPublishing(width, height));
   unit('checkLiveSideSheet 1280', () => checkLiveSideSheet(1280));
   unit('checkPhoneSheet 375', () => checkPhoneSheet(375));
   unit('checkComputerRestore 1280', () => checkComputerRestore(1280));

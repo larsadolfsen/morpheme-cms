@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 
-const fields = ['name', 'description', 'image', 'potentialAction'].map((name) => ({ name, type: name === 'image' ? 'image' : 'string' }));
+const fields = ['name', 'icon', 'description', 'image', 'potentialAction'].map((name) => ({
+  name,
+  type: name === 'image' ? 'image' : 'string',
+}));
 const kindOf = (address) => ({ '/menu/': 'page', '#g2': 'promotion' })[address] ?? 'address';
 const addressOf = (typed) => (typed.startsWith('+') ? `tel:${typed}` : typed);
 const again = (row) => rowOf(row, fields, ownValuesOf(row, fields, kindOf), shownValuesOf(row), addressOf);
@@ -49,6 +52,26 @@ test('a stored promotion comes back unchanged from its form', () => {
     },
   ])
     assert.deepEqual(again(row), row.image?.contentUrl ? { ...row, image: { contentUrl: row.image.contentUrl } } : row);
+});
+
+test('an action button is a menu with two actions or more, and a button of its own with one', () => {
+  const action = { '@id': 'a1', name: 'Call', target: 'tel:1', icon: 'call' };
+  const typed = (promotion, count, own) =>
+    rowOf(
+      { '@type': 'WebPageElement', ...promotion },
+      fields,
+      { ...own, potentialAction: ownValuesOf({ potentialAction: Array(count).fill(action) }, fields, kindOf).potentialAction },
+      { where: 'all' },
+      addressOf,
+    );
+  const own = { name: 'Contact us', icon: 'forum' };
+  const menu = typed({ componentType: 'LargeExtendedFab' }, 2, own);
+  assert.deepEqual([menu.componentType, menu.name, menu.icon], ['FabMenu', 'Contact us', 'forum']);
+  const button = typed(menu, 1, {});
+  assert.deepEqual([button.componentType, button.name, button.icon], ['SmallExtendedFab', undefined, undefined]);
+  assert.equal(typed({ componentType: 'LargeExtendedFab' }, 1, {}).componentType, 'LargeExtendedFab');
+  assert.equal(typed({ componentType: 'BasicDialog' }, 2, {}).componentType, 'BasicDialog');
+  assert.equal(typed({ componentType: 'SmallExtendedFab', blockType: 'coupons/offer' }, 2, {}).componentType, 'SmallExtendedFab');
 });
 
 test('a button can lead somewhere else before its new address is typed', () => {

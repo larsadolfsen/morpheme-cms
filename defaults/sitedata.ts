@@ -2,6 +2,7 @@ import type { RepoFile } from '../src/editor/data/save/github';
 import type { StandardSiteData } from '../src/standard/site';
 import type { NavItem } from '../site/header.mjs';
 import { categoryOf } from '../lib/cookieCategories.mjs';
+import { cropOf, type Crop } from '../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../lib/frontmatter.mjs';
 import { readingMinutes } from '../site/format';
 import { isUnlisted, stateOf } from '../lib/status.mjs';
@@ -20,6 +21,7 @@ export type SitePost = {
   date: Date;
   image?: string;
   imageAlt?: string;
+  imageCrop?: Crop;
   description?: string;
   categories: string[];
   minutes: number;
@@ -81,6 +83,7 @@ export function siteOf(
         date: new Date(text(data.date)),
         image: text(data.image) || undefined,
         imageAlt: (data.imageDecorative !== true && text(data.imageAlt)) || undefined,
+        imageCrop: cropOf(data.imageCrop),
         description: text(data.description) || undefined,
         categories: Array.isArray(data.categories) ? data.categories.map(String) : [],
         minutes: readingMinutes(body),

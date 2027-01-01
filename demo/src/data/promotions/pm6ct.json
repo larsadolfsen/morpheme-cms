@@ -1,0 +1,36 @@
+{
+  "@graph": [
+    {
+      "@type": "WebPageElement",
+      "@id": "pm6ct",
+      "componentType": "FabMenu",
+      "isPartOf": [
+        {
+          "@id": "l7kkt"
+        }
+      ],
+      "name": "Contact us",
+      "icon": "forum",
+      "potentialAction": [
+        {
+          "@id": "pq1mv",
+          "name": "Call",
+          "target": "tel:+15550100199",
+          "icon": "call"
+        },
+        {
+          "@id": "pq2mv",
+          "name": "Book a meeting",
+          "target": "/contact/",
+          "icon": "calendar_today"
+        },
+        {
+          "@id": "pq3mv",
+          "name": "Opening hours",
+          "target": "#pw8rt",
+          "icon": "schedule"
+        }
+      ]
+    }
+  ]
+}

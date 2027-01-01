@@ -25,6 +25,7 @@ await build({
     contents: `export { buttonList, buttonViewOf } from './src/buttons.ts';
 export { loadButtons } from './src/buttonsLoad.ts';
 export { default as sharedButtons } from './src/standard/buttons/shared.ts';
+export { load as loadActionButton } from './src/standard/actionbutton/load.ts';
 export { load as loadExpand } from './src/standard/expand/load.ts';
 export { check, clean } from './src/editor/data/save/check.ts';`,
     resolveDir: fileURLToPath(new URL('..', import.meta.url)),
@@ -50,7 +51,9 @@ export { check, clean } from './src/editor/data/save/check.ts';`,
     },
   ],
 });
-const { buttonList, buttonViewOf, check, clean, loadButtons, loadExpand, sharedButtons } = await import(pathToFileURL(out).href);
+const { buttonList, buttonViewOf, check, clean, loadActionButton, loadButtons, loadExpand, sharedButtons } = await import(
+  pathToFileURL(out).href
+);
 const { fields } = buttonList;
 const relations = { promotions: [{ value: 'g1h2', label: 'Summer sale' }] };
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -116,4 +119,17 @@ test('a button in an expandable list opens a promotion too, and a link there sta
     rows.map((row) => plain(row.buttons).map(({ opens, href }) => opens ?? href)),
     [['g1h2'], ['#b4m9'], []],
   );
+});
+
+test('an action button opens a menu, and with one action left it is a small extended FAB', async () => {
+  const actions = [
+    { '@id': 'a1', name: 'Call', target: '#off', icon: 'call' },
+    { '@id': 'a2', name: 'Offer', target: '#g1h2', icon: 'sell' },
+    { '@id': 'a3', name: 'Hours', target: '/hours/', icon: 'schedule' },
+  ];
+  const load = (potentialAction) => loadActionButton({ componentType: 'FabMenu', name: 'Contact us', icon: 'forum', potentialAction });
+  const menu = await load(actions);
+  assert.deepEqual([menu.name, menu.icon, menu.actions.map(({ text }) => text)], ['Contact us', 'forum', ['Offer', 'Hours']]);
+  const { text, icon, size, opens } = await load(actions.slice(0, 2));
+  assert.deepEqual({ text, icon, size, opens }, { text: 'Offer', icon: 'sell', size: 'small', opens: 'g1h2' });
 });

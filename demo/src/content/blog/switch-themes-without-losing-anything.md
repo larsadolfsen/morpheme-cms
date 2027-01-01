@@ -6,6 +6,7 @@ description: "A theme changes how your site looks, never what it says."
 categories: ["design"]
 image: "/images/uploads/2026/10/saturn.webp"
 imageAlt: "Saturn and its rings against a black sky"
+imageCrop: [0.25, 0.25, 0.5, 0.5]
 seoTitle: "Switch themes without losing anything | Morpheme"
 ---
 

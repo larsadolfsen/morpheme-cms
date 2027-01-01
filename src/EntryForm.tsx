@@ -30,7 +30,7 @@ import { creditChanges, recordsIn } from './fileRecords.mjs';
 import { libraryAltOf } from './imageAlt.mjs';
 import { inUse, problemAt, problemsAt } from './editor/data/save/check';
 import { localTime, timeOfMoment } from '../lib/notice.mjs';
-import { splitPicture } from '../lib/crop.mjs';
+import { cropOf, splitPicture } from '../lib/crop.mjs';
 import { asStandardTemplate, blockProblems, notOffered, siteBlocks } from './editor/data/blocks/registry';
 import { useAnnounce } from './editor/hooks/useAnnounce';
 import { BLOCK_PROBLEM, Fields, type FieldContext } from './editor/blocks/fields/context';
@@ -272,11 +272,15 @@ function Form({
   const changed = collection.fields.filter((f) => !same(asSaved[f.name], was[f.name]));
   const dirty = bodyChanged || changed.length > 0;
   const migrated = !isNew && readFields(parts.yaml).status === 'unlisted' ? (collection.id === 'blog' ? 'unlisted' : 'noindex') : '';
-  const writtenOf = (saved: Record<string, unknown>) =>
-    (isNew
-      ? collection.fields.filter((f) => !same(saved[f.name], []) && f.type !== 'readonly')
-      : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
+  const newImage = changed.some((f) => f.name === 'image');
+  const writtenOf = (saved: Record<string, unknown>) => {
+    const fields = (
+      isNew
+        ? collection.fields.filter((f) => !same(saved[f.name], []) && f.type !== 'readonly')
+        : collection.fields.filter((f) => changed.includes(f) || f.name === migrated)
     ).filter((f) => f.name !== 'path');
+    return { ...Object.fromEntries(fields.map((f) => [f.name, saved[f.name]])), ...(newImage ? { imageCrop: '' } : {}) };
+  };
 
   const set = (name: string, value: unknown) => setValues((v) => ({ ...v, [name]: value }));
   const notify = env.notify;
@@ -378,9 +382,11 @@ function Form({
     const given = isNew ? { ...values, title: target.title } : values;
     if (problemAt(collection.fields, given)) return null;
     const saved = inForm(collection.fields, given, offered);
-    const written = writtenOf(saved);
     const own = isNew && !post && target.byHand && typedAddress !== `/${target.name}/` ? { path: typedAddress } : {};
-    const yaml = writeFields(isNew ? '' : parts.yaml, { ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])), ...own });
+    const yaml = writeFields(isNew ? '' : parts.yaml, {
+      ...writtenOf(saved),
+      ...own,
+    });
     const markdown = bodyChanged ? text.current?.markdown() : null;
     const body = markdown == null ? parts.body : `\n${markdown.trim()}\n`;
     if (blockProblems(body, template, front ? frontLeads : undefined)[0]) return null;
@@ -679,9 +685,11 @@ function Form({
     }
 
     const saved = inForm(collection.fields, values, offered);
-    const written = writtenOf(saved);
     const own = !post && ((moved && !renaming) || (isNew && address !== `/${name}/`)) ? { path: address } : {};
-    const yaml = writeFields(isNew ? '' : parts.yaml, { ...Object.fromEntries(written.map((f) => [f.name, saved[f.name]])), ...own });
+    const yaml = writeFields(isNew ? '' : parts.yaml, {
+      ...writtenOf(saved),
+      ...own,
+    });
     const markdown = bodyChanged ? text.current?.markdown() : null;
     if (isNew && !markdown?.trim()) {
       goTo('content', textBox.current);
@@ -1178,6 +1186,7 @@ function Form({
                   src: String(values.image),
                   alt: values.imageDecorative === true ? '' : String(values.imageAlt ?? ''),
                   decorative: values.imageDecorative === true,
+                  crop: newImage ? undefined : cropOf(readFields(parts.yaml).imageCrop),
                 }
               : null
             : undefined,

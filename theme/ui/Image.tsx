@@ -1,4 +1,5 @@
 import type { SyntheticEvent } from 'react';
+import { cropFill, type Crop } from '@morphemecms/cms/lib/crop.mjs';
 import { frameOf } from '@morphemecms/cms/lib/imageLoading.mjs';
 import type { Image as ImageFile } from '@morphemecms/cms/src/standard/view';
 
@@ -6,6 +7,8 @@ type ImageEvent = (event: SyntheticEvent<HTMLImageElement>) => void;
 
 export type ImageProps = {
   image: ImageFile & { crop?: number[] };
+  /** The part that shows, as the image's use holds it. */
+  crop?: Crop;
   alt?: string;
   sizes?: string;
   ratio?: string;
@@ -28,6 +31,7 @@ const cropStyle = ([x, y, w]: number[]) => ({
 
 export default function Image({
   image,
+  crop: part,
   alt = image.alt ?? '',
   sizes,
   ratio,
@@ -41,11 +45,13 @@ export default function Image({
 }: ImageProps) {
   const { src, srcset, width, height, crop } = image;
   const frame = frameOf({ className, width, height, aspect: ratio, sized: Boolean(ratio) || (!className && !crop) });
+  const aspect = Number(width) / Number(height);
+  const fills = part && frame && aspect > 0;
   const img = (
     <img
       id={id}
       src={src}
-      srcSet={srcset}
+      srcSet={fills ? srcset?.replace(/(\d+)w(?=,|$)/g, (_, pixels) => `${Math.round(pixels * part[2])}w`) : srcset}
       sizes={srcset ? sizes : undefined}
       width={width}
       height={height}
@@ -53,7 +59,8 @@ export default function Image({
       loading={loading}
       decoding="async"
       fetchPriority={fetchPriority}
-      style={crop && cropStyle(crop)}
+      style={fills ? cropFill(part, aspect) : crop && cropStyle(crop)}
+      data-crop={part && frame && !fills ? `${part}` : undefined}
       data-mo-hero={hero ? '' : undefined}
       onLoad={onLoad}
       onError={onError}
@@ -65,6 +72,7 @@ export default function Image({
       className={frame.className}
       style={{
         aspectRatio: frame.aspectRatio,
+        containerType: fills ? 'size' : undefined,
         objectFit: ratio ? 'cover' : undefined,
         blockSize: crop && !className ? '100%' : undefined,
       }}
