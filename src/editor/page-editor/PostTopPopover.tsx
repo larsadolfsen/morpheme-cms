@@ -1,4 +1,4 @@
-import { useId, type ChangeEvent } from 'react';
+import { useId, useState, type ChangeEvent } from 'react';
 import { t } from '../../i18n';
 import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
 import { postDateOf } from '../../pagePreview';
@@ -29,6 +29,7 @@ export function PostTopPopover({
   pickImage: () => Promise<string | null>;
 }) {
   const id = useId();
+  const [isPicking, setIsPicking] = useState(false);
   const box = { place, frame, onClose: typing.closePicked };
   if (mark === 'date') {
     const shown = postDateOf(frame.contentDocument!)!.dateTime;
@@ -47,7 +48,7 @@ export function PostTopPopover({
       </PagePopover>
     );
   }
-  if (!image) return null;
+  if (!image || isPicking) return null;
   const inLibrary = library(image.contentUrl ?? record?.contentUrl);
   const { alt, decorative } = altInUse(image, record);
   const change = (changed: { description?: string; decorative?: boolean }, joins?: boolean) =>
@@ -58,7 +59,9 @@ export function PostTopPopover({
         kind="outlined"
         icon="image"
         onClick={async () => {
+          setIsPicking(true);
           const contentUrl = await pickImage();
+          setIsPicking(false);
           if (!contentUrl) return;
           typing.edit({ image: library(contentUrl) ? { contentUrl } : { contentUrl, description: '', decorative: false } });
         }}

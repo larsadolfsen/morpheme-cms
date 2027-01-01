@@ -1070,6 +1070,37 @@ describe('/api/content', () => {
     }
   });
 
+  test('on GitHub, two posts with the same image each keep their own alt text', async () => {
+    const post = (id, alt) => `---\nid: ${id}\ntitle: ${id}\ndate: "2026-12-01"\nimage: /images/a.png\n${alt}---\n\nHello\n`;
+    const files = repository({
+      'src/content/blog/first.md': post('first', 'imageAlt: Mine\n'),
+      'src/content/blog/last.md': post('last', 'imageAlt: Theirs\n'),
+    });
+    const provider = githubProvider(files);
+    const list = pageList({ ...gatewayStorage(provider), schedule: gatewaySchedule(provider) }, { writer });
+    const shown = async (name) => {
+      const { page, rows } = await list.open({ url: `/${name}/` });
+      const { description, decorative } = { ...rows.find((row) => row['@id'] === page.image['@id']), ...page.image };
+      return { page, alt: [description || undefined, decorative || undefined] };
+    };
+    assert.deepEqual((await shown('first')).alt, ['Mine', undefined]);
+    for (const [description, decorative] of [
+      ['Theirs', false],
+      ['', false],
+      ['', true],
+      ['', false],
+      ['Mine', false],
+    ]) {
+      const { page } = await shown('first');
+      await list.save({ page: { ...page, image: { ...page.image, description, decorative } }, openedAt: page.dateModified });
+      const expected = [description || undefined, decorative || undefined];
+      assert.deepEqual((await shown('first')).alt, expected);
+      const [, alt] = files.store.get('src/drafts/blog/first.md')?.match(/^imageAlt: (.*)$/m) ?? [];
+      if (files.store.has('src/drafts/blog/first.md')) assert.equal(alt, expected[0]);
+    }
+    assert.deepEqual((await shown('last')).alt, ['Theirs', undefined]);
+  });
+
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
     const files = repository({
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
