@@ -21,7 +21,7 @@ import { lookupBy } from '@morphemecms/cms/lib/storage/liveLoader.mjs';
 import { referencesIn, selected } from '@morphemecms/cms/lib/storage/storage.mjs';
 import { LISTS_TAG } from '@morphemecms/cms/lib/storage/cacheTags.mjs';
 import { bundledGateway } from '@morphemecms/cms/lib/storage/buildGateway.mjs';
-import { once, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
+import { once, oncePerPage, readTags } from '@morphemecms/cms/lib/requestOnce.mjs';
 import type { GatewayResult } from '@morphemecms/cms/lib/gateway/storage.mjs';
 import {
   drawnPromotions,
@@ -291,7 +291,7 @@ const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {
   });
 };
 
-const linkedIds = () => once('linkedIds', async () => new Set<string>());
+const linkedIds = () => oncePerPage('linkedIds', async () => new Set<string>());
 
 const goneFrom = async (html: string, body = '', ids: string[]) => {
   const missing = ids.filter((id) => id !== 'top' && !html.includes(` id="${id}"`) && !body.includes(`{#${id}`));

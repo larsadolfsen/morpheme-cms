@@ -1,16 +1,12 @@
-import { LOADER, withCriticalCss } from '../lib/criticalCss.mjs';
+import { withCriticalCss } from '../lib/criticalCss.mjs';
 import { pageExtractor } from '../lib/criticalExtract.mjs';
-import { pagePolicy, scriptHashes, withPolicy } from '../lib/csp.mjs';
+import { addedScripts, pagePolicy, withPolicy } from '../lib/csp.mjs';
 import { withImageLoading } from '../lib/imageLoading.mjs';
 import { withIcons } from '../lib/materialAssets.mjs';
-import { PICK } from '../theme/components/pickPosts.mjs';
 import { SECURITY_HEADERS } from './securityHeaders.mjs';
 
 const IMAGES = __MO_IMAGE_LOADING__;
-const BUILT = [
-  ...'__MO_BUILT_SCRIPTS__'.split(' '),
-  ...scriptHashes(`<script>${PICK}</script><script>${IMAGES}</script><script>${LOADER}</script>`),
-];
+const BUILT = [...'__MO_BUILT_SCRIPTS__'.split(' '), ...addedScripts(IMAGES)];
 
 let extractor;
 

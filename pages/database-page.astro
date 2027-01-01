@@ -2,14 +2,21 @@
 import { getLiveEntry, render } from 'astro:content';
 import PageLayout from '@theme/layouts/PageLayout.astro';
 import PostLayout from '@theme/layouts/PostLayout.astro';
-import { movedTo, pageAt, postAt } from '@morphemecms/cms/site/content';
-import { standardPaths } from '@morphemecms/cms/site/standardPages';
+import { getPages, getPosts, movedTo, pageAt, postAt, postPath } from '@morphemecms/cms/site/content';
+import { isStandardPath } from '@morphemecms/cms/site/standardPages';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
+import { isBuildable } from '@morphemecms/cms/site/buildable.mjs';
+
+export async function getStaticPaths() {
+  const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
+  const paths = new Set([...pages.map((page) => page.data.path).filter((path) => !isStandardPath(path)), ...posts.map(postPath)]);
+  for (const path of paths) if (!isBuildable(path)) console.warn(`The address ${path} can't be built, so its page is left out.`);
+  return [...paths].filter(isBuildable).map((path) => ({ params: { slug: path.replace(/^\/|\/$/g, '') } }));
+}
 
 const { slug } = Astro.params;
 const path = `/${slug ? `${slug}/` : ''}`;
-const standard = [standardPaths.front, standardPaths.blog, standardPaths.notFound];
-const page = standard.includes(path) ? undefined : await pageAt(path);
+const page = isStandardPath(path) ? undefined : await pageAt(path);
 const post = page ? undefined : await postAt(path);
 const entry = page ?? post;
 if (!entry) {
