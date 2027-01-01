@@ -8,6 +8,7 @@ export const containerColorField: Field = {
   name: 'color',
   label: t.blocks.cards.color,
   type: 'select',
+  defaultColor: 'surface-container-highest',
   only: { field: 'design', is: ['filled'] },
   options: [
     { label: t.blocks.cards.colorDefault, value: '' },

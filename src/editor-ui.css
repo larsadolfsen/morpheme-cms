@@ -203,6 +203,37 @@
     block-size: 1.75rem;
     border-radius: var(--mo-sys-shape-corner-full);
   }
+  .mo-editor-theme-colors {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr));
+    gap: var(--mo-ref-space-100);
+  }
+  .mo-editor-theme-color {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-inline-size: 0;
+    min-block-size: var(--mo-ref-space-900);
+    padding: var(--mo-ref-space-100);
+    border: 1px solid var(--mo-sys-color-outline-variant);
+    border-radius: var(--mo-sys-shape-corner-medium);
+    text-align: start;
+    overflow-wrap: anywhere;
+    forced-color-adjust: none;
+  }
+  @media (hover: hover) {
+    .mo-editor-theme-color:hover {
+      background-image: linear-gradient(
+        0deg,
+        color-mix(in srgb, currentColor calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent) 0 100%
+      );
+    }
+  }
+  .mo-editor-theme-color-check {
+    position: absolute;
+    inset-block-start: var(--mo-ref-space-100);
+    inset-inline-end: var(--mo-ref-space-100);
+  }
   .mo-editor-color-button {
     inline-size: 2.75rem;
     block-size: 2.75rem;
