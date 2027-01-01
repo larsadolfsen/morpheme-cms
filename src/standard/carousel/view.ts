@@ -1,4 +1,5 @@
 import type { BlockData } from '../../blocks';
+import { altAt } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
 import { iconColorOf } from '../../iconColor';
 import { containerColorOf } from '../../containerColor';
@@ -105,6 +106,7 @@ export const itemsOf = (
     const buttons = card && !page ? how.buttons(item, i) : [];
     const image = media === 'image' && item.image ? cutOf(item.image, ratio) : null;
     const pictured = image ? how.image(image.src) : undefined;
+    const alt = image ? altAt(item.image!, item.alt) : '';
     return {
       media,
       ...(card ? { card: true as const } : {}),
@@ -113,7 +115,7 @@ export const itemsOf = (
         ? {
             image: {
               ...pictured!,
-              ...(item.alt?.trim() ? { alt: item.alt.trim() } : {}),
+              ...(alt ? { alt } : {}),
               ...(image.crop && (card || !perItem) ? { crop: image.crop } : {}),
             },
             ratio,

@@ -1,5 +1,4 @@
-import { decorativeOf } from '../lib/crop.mjs';
-import { resolveAlt } from './imageAlt.mjs';
+import { altAt } from './imageAlt.mjs';
 
 /** @param {Record<string, any>} props */
 export const thumbnailOf = (props) => String(props?.thumbnail ?? '').trim();
@@ -9,5 +8,4 @@ export const thumbnailOf = (props) => String(props?.thumbnail ?? '').trim();
  * The play button's name is the video's title, not this.
  * @param {Record<string, any>} props
  */
-export const thumbnailAlt = (props) =>
-  resolveAlt({ alt: String(props?.alt ?? ''), decorative: decorativeOf(thumbnailOf(props)).decorative }).alt;
+export const thumbnailAlt = (props) => altAt(thumbnailOf(props), String(props?.alt ?? ''));

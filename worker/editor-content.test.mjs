@@ -1101,7 +1101,11 @@ describe('/api/content', () => {
     await gateway.save(writer, [{ document: { ...photo, description: 'Changed' }, openedAt: dateModified }]);
     const renamed = await saved({ ...made, name: 'Big sale' }, made.dateModified);
     assert.deepEqual([renamed.name, renamed.image.description], ['Big sale', 'A row']);
-    const other = await saved({ ...renamed, image: { contentUrl: line.contentUrl } }, renamed.dateModified);
+    const image = (description) => ({ contentUrl: photo.contentUrl, description });
+    const described = await saved({ ...renamed, image: image('The sale') }, renamed.dateModified);
+    const cleared = await saved({ ...described, image: image('') }, described.dateModified);
+    assert.deepEqual([described.image.description, cleared.image.description], ['The sale', undefined]);
+    const other = await saved({ ...cleared, image: { contentUrl: line.contentUrl } }, cleared.dateModified);
     assert.deepEqual([other.image.description, other.image.decorative], [undefined, true]);
   });
 

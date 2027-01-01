@@ -46,6 +46,27 @@ test('the images of Cards and of Image and text count, each with its own descrip
   assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, media: 'video', video: 'https://youtu.be/dQw4w9WgXcQ' }] })), 0);
 });
 
+test('the images of Carousel and of both lists count, and a video’s own thumbnail, each only when it shows', () => {
+  const entry = { title: 'A', image: '/a.jpg' };
+  const clip = { title: 'A', video: 'https://youtu.be/dQw4w9WgXcQ', media: 'video' };
+  assert.equal(without(blockHtml('carousel', { items: [entry, { ...entry, alt: 'A dog' }, { ...entry, media: 'icon' }] })), 1);
+  assert.equal(without(blockHtml('carousel', { items: [clip, { ...clip, thumbnail: '/a.jpg' }] })), 1);
+  for (const type of ['list', 'expand']) {
+    assert.equal(without(blockHtml(type, { leading: 'avatar', items: [entry, { ...entry, image: '/a.jpg#decorative' }] })), 1, type);
+    assert.equal(without(blockHtml(type, { items: [entry] })), 0, type);
+  }
+  assert.equal(without(blockHtml('video', { url: clip.video, thumbnail: '/a.jpg' })), 1);
+  assert.equal(without(blockHtml('video', { url: clip.video })), 0);
+});
+
+test('the featured image counts, with its own description', () => {
+  const missing = (front) => images('', front).filter((image) => !altUseOk(image)).length;
+  assert.equal(missing({ image: '/a.jpg' }), 1);
+  assert.equal(missing({ image: '/a.jpg', imageAlt: 'A dog' }), 0);
+  assert.equal(missing({ image: '/a.jpg', imageDecorative: true }), 0);
+  assert.equal(images('', { image: '' }).length, 0);
+});
+
 test('an image is counted once, also when its block sits among the text', () => {
   assert.equal(images(`![](/a.jpg)\n\n${blockHtml('hero', { text: '![](/b.jpg)' })}\n\n![x](/c.jpg)`).length, 3);
 });

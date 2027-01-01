@@ -13,10 +13,11 @@ import type { Typed, Typing } from './pageTyping';
 
 type Alt = { alt?: string; decorative?: boolean };
 
-/** Changes a post's featured image or date beside it. `library` gives what the image library holds for an address. */
+/** Changes a post's featured image or date beside it. `library` gives what the image library holds for an address, and `record` is the image's media record, for its address. */
 export function PostTopPopover({
   typed: { image, datePublished },
   picked: { mark, place },
+  record,
   library,
   frame,
   typing,
@@ -24,6 +25,7 @@ export function PostTopPopover({
 }: {
   typed: Typed;
   picked: NonNullable<Typed['picked']>;
+  record?: Record<string, any>;
   library: (src: string) => Alt | undefined;
   frame: HTMLIFrameElement;
   typing: Typing;

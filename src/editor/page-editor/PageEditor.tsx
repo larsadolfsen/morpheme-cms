@@ -365,6 +365,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               key={typed.picked.mark}
               typed={typed}
               picked={typed.picked}
+              record={byId.get(typed.image?.['@id'])}
               library={data!.libraryAlt}
               frame={frame!}
               typing={typing}

@@ -5,6 +5,7 @@ import { displayTitle } from './text';
 import { isPreview } from './noindex.mjs';
 import { renamedPreview } from '../lib/previewAddress.mjs';
 import { isUnlisted, stateOf } from '@morphemecms/cms/lib/status.mjs';
+import { filledImage } from '@morphemecms/cms/src/imageAlt.mjs';
 import { pageH1 } from '@morphemecms/cms/src/sections.mjs';
 import { h1Section, h1SectionColor, withoutH1 } from '@morphemecms/cms/lib/without-h1.mjs';
 import { lazyGateway } from '@morphemecms/cms/lib/storage/lazyGateway.mjs';
@@ -285,7 +286,8 @@ const withImages = async (promotions: Promotion[]): Promise<Promotion[]> => {
   const [files, rows] = await Promise.all([dataFiles, database].map((source) => source && lookupBy(source, VISITOR)(ids)));
   return promotions.map((promotion) => {
     const id = promotion.image?.['@id'];
-    return id ? { ...promotion, image: rows?.get(id) ?? files?.get(id) ?? promotion.image } : promotion;
+    const record = id && (rows?.get(id) ?? files?.get(id));
+    return record ? { ...promotion, image: filledImage(promotion.image, record) } : promotion;
   });
 };
 

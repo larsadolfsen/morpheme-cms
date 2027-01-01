@@ -1,5 +1,6 @@
 import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
+import { altAt } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
 import type { Button } from '../../buttons';
 import { sharedIn } from '../../shared';
@@ -71,8 +72,8 @@ export const leadingOf = (
   const leading = KINDS.find((k) => k === row.leading);
   if (!leading) return {};
   const src = typeof row.image === 'string' ? row.image.trim() : '';
-  const alt = typeof row.alt === 'string' && row.alt.trim() ? { alt: row.alt.trim() } : {};
-  const picture = src ? { ...imageOf(src), ...alt } : undefined;
+  const alt = altAt(src, typeof row.alt === 'string' ? row.alt : '');
+  const picture = src ? { ...imageOf(src), ...(alt ? { alt } : {}) } : undefined;
   return {
     leading,
     ...(picture ? { image: picture } : {}),

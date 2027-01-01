@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { altInUse, copiedAlt, libraryAltOf, resolveAlt, wholeImage } from './imageAlt.mjs';
+import { altAt, altInUse, copiedAlt, libraryAltOf, resolveAlt, wholeImage } from './imageAlt.mjs';
 
 test('an image in use is drawn with its own text, or with none when it has none or is decorative', () => {
   assert.deepEqual(resolveAlt({ alt: ' A dog ' }), { alt: 'A dog', decorative: false });
   assert.deepEqual(resolveAlt({ alt: '  ' }), { alt: '', decorative: false });
   assert.deepEqual(resolveAlt({}), { alt: '', decorative: false });
   assert.deepEqual(resolveAlt({ decorative: true, alt: 'A dog' }), { alt: '', decorative: true });
+  assert.deepEqual([altAt('/a.webp', ' A dog '), altAt('/a.webp#decorative', 'A dog')], ['A dog', '']);
 });
 
 test('the text of an image’s record never fills in for a use without one', () => {

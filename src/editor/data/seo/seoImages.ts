@@ -3,6 +3,7 @@ import { resolveAlt } from '../../../imageAlt.mjs';
 import { blocksIn } from '../../../../lib/blocks.mjs';
 import { MARKER_TAG, parseMarker } from '../../../../lib/section-marker.mjs';
 import { entryMediaOf } from '../../../standard/cardItems/logic.mjs';
+import { thumbnailOf } from '../../../videoThumbnail.mjs';
 
 export const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
@@ -83,8 +84,29 @@ function textImages(body: string): ImageUse[] {
 const stringsIn = (value: unknown): string[] =>
   typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(stringsIn) : [];
 
-export function images(body: string): ImageUse[] {
-  const found = textImages(body);
+type Props = Record<string, any>;
+
+const PICTURES: Record<string, (entry: Props, props: Props) => string | undefined> = {
+  cards: (entry, props) => (props.media === 'image' ? entry.image : undefined),
+  imageandtext: (entry, props) => (entryMediaOf(entry, props.media) === 'image' ? entry.image : undefined),
+  carousel: (entry) => ({ image: entry.image, video: thumbnailOf(entry) })[(entry.media || 'image') as string],
+  list: (entry, props) => (props.leading ? entry.image : undefined),
+  expand: (entry, props) => (props.leading ? entry.image : undefined),
+};
+
+const useOf = (address: string | undefined, alt?: string): ImageUse[] =>
+  address ? [{ alt: alt ?? '', decorative: decorativeOf(address).decorative }] : [];
+
+const blockImages = (type: string, props: Props): ImageUse[] => {
+  if (type === 'video') return useOf(thumbnailOf(props), props.alt);
+  const pictureOf = PICTURES[type];
+  if (!pictureOf || !Array.isArray(props.items)) return [];
+  return props.items.flatMap((entry) => useOf(pictureOf(entry ?? {}, props), entry?.alt));
+};
+
+/** The images a page shows: those in its text and blocks, and its featured image, from the fields of its front matter. */
+export function images(body: string, { image, imageAlt, imageDecorative }: Props = {}): ImageUse[] {
+  const found = [...textImages(body), ...(image ? [{ alt: imageAlt ?? '', decorative: imageDecorative === true }] : [])];
   for (const p of paragraphs(body)) {
     for (const line of p.split('\n')) {
       const marker = parseMarker(line);
@@ -93,11 +115,7 @@ export function images(body: string): ImageUse[] {
     for (const block of blocksIn(p, true)) {
       const props = block.props.entryMode === 'dynamic' ? { ...block.props, items: undefined } : block.props;
       found.push(...stringsIn(props).flatMap(textImages));
-      if (['cards', 'imageandtext'].includes(block.type) && Array.isArray(props.items))
-        for (const card of props.items) {
-          const media = block.type === 'cards' ? props.media : entryMediaOf(card ?? {}, props.media);
-          if (media === 'image' && card?.image) found.push({ alt: card.alt ?? '', decorative: decorativeOf(card.image).decorative });
-        }
+      found.push(...blockImages(block.type, props));
     }
   }
   return found;

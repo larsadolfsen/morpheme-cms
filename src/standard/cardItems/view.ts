@@ -1,6 +1,7 @@
 import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
 import type { BlockData } from '../../blocks';
+import { altAt } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
 import { iconColorOf } from '../../iconColor';
 import type { Image } from '../view';
@@ -76,7 +77,8 @@ export type LinkCardProps = {
 
 function imageOfCard(card: LinkCardProps, ratio: string, image: (src: string) => Image) {
   const { src, crop } = cutOf(card.image!, ratio);
-  return { ...image(src), ...(card.alt?.trim() ? { alt: card.alt.trim() } : {}), ...(crop ? { crop } : {}) };
+  const alt = altAt(card.image!, card.alt);
+  return { ...image(src), ...(alt ? { alt } : {}), ...(crop ? { crop } : {}) };
 }
 
 export const cardsOf = (

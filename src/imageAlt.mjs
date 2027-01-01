@@ -1,3 +1,5 @@
+import { decorativeOf } from '../lib/crop.mjs';
+
 /**
  * @typedef {{ alt?: string; decorative?: boolean }} AltUse An image in use: its text, and whether it is marked decorative there.
  * @typedef {{ alt?: string; decorative?: boolean }} AltBase What the Library's record of the image holds, copied to each new use.
@@ -11,6 +13,13 @@
  */
 export const resolveAlt = ({ alt, decorative }) =>
   decorative ? { alt: '', decorative: true } : { alt: alt?.trim() ?? '', decorative: false };
+
+/**
+ * The text an image in a block is drawn with. Its address can hold the decorative mark.
+ * @param {string} address
+ * @param {string} [alt]
+ */
+export const altAt = (address, alt) => resolveAlt({ alt, decorative: decorativeOf(address).decorative }).alt;
 
 /**
  * What a new use of an image starts with: the Library's text, or that the image is decorative.

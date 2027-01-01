@@ -24,7 +24,11 @@ export function responsive(src) {
 
 export function imageFor(src, { alt, decorative } = {}) {
   const marked = decorativeOf(src);
-  return { src, ...responsive(src), alt: resolveAlt({ alt, decorative: decorative || marked.decorative }).alt };
+  return {
+    src: marked.address,
+    ...responsive(marked.address),
+    alt: resolveAlt({ alt, decorative: decorative || marked.decorative }).alt,
+  };
 }
 
 const scaled = (sizes, scale) =>
