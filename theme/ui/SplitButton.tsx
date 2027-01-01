@@ -9,7 +9,6 @@ export const splitButtonKinds: SplitButtonKind[] = ['filled', 'tonal', 'elevated
 
 export const splitButtonClass = 'mo-split-button';
 
-/** With `onMenu`, the arrow only calls it, and the page draws the menu: `<Menu anchor>` with the button of the click as its anchor. */
 export default function SplitButton({
   kind = 'filled',
   size,
@@ -17,6 +16,7 @@ export default function SplitButton({
   label,
   href,
   menuLabel,
+  menuId,
   open,
   disabled,
   onMenu,
@@ -31,6 +31,7 @@ export default function SplitButton({
   label: string;
   href?: string;
   menuLabel: string;
+  menuId?: string;
   open?: boolean;
   disabled?: boolean;
   onMenu?: MouseEventHandler<HTMLButtonElement>;
@@ -38,8 +39,9 @@ export default function SplitButton({
   className?: string;
   children?: ReactNode;
 } & Record<string, unknown>) {
-  const menu = useId();
-  const toggle = onMenu ? { 'aria-haspopup': 'menu' as const, onClick: onMenu } : { 'aria-controls': menu, 'data-split-button-toggle': '' };
+  const own = useId();
+  const menu = menuId ?? own;
+  const toggle = onMenu ? { 'aria-haspopup': 'menu' as const, onClick: onMenu } : { 'data-split-button-toggle': '' };
   return (
     <div className={[splitButtonClass, className].filter(Boolean).join(' ')} data-split-button={onMenu ? undefined : ''}>
       <Button kind={kind} size={size} icon={icon} href={href} disabled={disabled} className="mo-split-button__leading" {...rest}>
@@ -50,6 +52,7 @@ export default function SplitButton({
         className={`${buttonClass(kind, size)} mo-split-button__trailing`}
         aria-label={menuLabel}
         aria-expanded={Boolean(open)}
+        aria-controls={menu}
         disabled={menuDisabled}
         {...toggle}
       >

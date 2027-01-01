@@ -11,7 +11,6 @@ export function when(date: Date, { short = false } = {}) {
   return short ? parts.short : t.common.at(parts.shown, parts.time);
 }
 
-/** A line for each time a page or a promotion has. */
 export const timesText = ({ publishTime, unpublishTime }: { publishTime?: string; unpublishTime?: string }) => [
   ...(publishTime ? [t.forms.versions.scheduledLine(when(new Date(publishTime)))] : []),
   ...(unpublishTime ? [t.forms.versions.unpublishLine(when(new Date(unpublishTime)))] : []),

@@ -836,7 +836,7 @@ describe('/api/content', () => {
       const { page } = await (await act('open', { url })).json();
       const change = { page: { ...page, text: page.text.replace('Hello', 'Hello there') }, openedAt: page.dateModified };
       const saved = await (await act('save', change)).json();
-      assert.deepEqual([saved.page.text, saved.status], [change.page.text, 'changed']);
+      assert.deepEqual([saved.page.text, saved.status, saved.shells], [change.page.text, 'changed', [url]]);
       assert.equal((await act('save', change)).status, 409, 'saved by someone else since it was opened');
       assert.equal(
         (await act('publish', { id: page['@id'], openedAt: page.dateModified })).status,
@@ -859,8 +859,10 @@ describe('/api/content', () => {
     await gateway.save(writer, [
       { document: { '@type': 'WebPage', '@id': 'p2', name: 'Team', url: '/team/' }, openedAt: null },
       { document: { '@type': 'WebPage', '@id': 'p3', name: 'Hidden', url: '/hidden/' }, openedAt: null },
+      { document: { '@type': 'BlogPosting', '@id': 'p4', headline: 'News', url: '/blog/news/' }, openedAt: null },
     ]);
     await gateway.publish(writer, 'p2');
+    await gateway.publish(writer, 'p4');
     const files = repository({ 'src/content/pages/news.md': '---\nid: n1\ntitle: News\npath: /news/\n---\n\nHello\n' });
     const router = withFallback(storage, githubProvider(files));
     const act = async (action, input) => {
@@ -875,7 +877,10 @@ describe('/api/content', () => {
     assert.deepEqual(times, {});
     const at = (page) => ({ id: page['@id'], openedAt: page.dateModified });
     const version = at(page);
-    assert.deepEqual((await act('redirects', version)).pages, [{ '@type': 'WebPage', '@id': 'p2', name: 'Team' }]);
+    assert.deepEqual((await act('redirects', version)).pages, [
+      { '@type': 'BlogPosting', '@id': 'p4', name: 'News' },
+      { '@type': 'WebPage', '@id': 'p2', name: 'Team' },
+    ]);
     assert.equal((await act('schedule', { ...version, openedAt: 'older', times: { publishTime } })).code, 409);
     const timed = await act('schedule', { ...version, times: { publishTime, unpublishTime, redirect: 'p2' } });
     assert.deepEqual([timed.status, timed.times], ['published', { id: version.id, publishTime, unpublishTime, redirect: 'p2' }]);

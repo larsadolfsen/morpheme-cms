@@ -121,7 +121,7 @@ export type OpenedPage = {
 
 export const openPage = (url: string): Promise<OpenedPage> => content('documents', { type: 'WebPage', action: 'open', url });
 
-export type SavedPage = Required<Pick<OpenedPage, 'status' | 'times'>> & { page: Record<string, any> };
+export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
 export const savePage = (page: Record<string, any>): Promise<SavedPage> =>
   content('documents', { type: 'WebPage', action: 'save', page, openedAt: page.dateModified ?? null });
@@ -133,7 +133,6 @@ export const publishPage = (page: Record<string, any>) => changePage('publish', 
 export const scheduleVersion = (page: Record<string, any>, times: ChangedTimes) => changePage('schedule', page, { times });
 export const unpublishVersion = (page: Record<string, any>, redirect?: string) => changePage('unpublish', page, { redirect });
 
-/** The pages that the page can send its visitors to once it's unpublished, or null for a page kept in a file. */
 export const redirectsFor = async ({ '@id': id }: Record<string, any>): Promise<Record<string, any>[] | null> =>
   (await content<{ pages: Record<string, any>[] | null }>('documents', { type: 'WebPage', action: 'redirects', id })).pages;
 
