@@ -52,8 +52,6 @@ import { apps, notOffered } from '../data/blocks/registry';
 import { appRouteOf } from '../../../lib/appRoute.mjs';
 import { installedApps, activeApps } from '../../apps';
 import { PartsHome } from '../screens/settings/PartsHome';
-import Parts from '../screens/developer/Parts';
-import { ComponentParts, BlocksParts } from '../../BlockParts';
 import Deleted from '../../Deleted';
 import CompanyForm from '../../CompanyForm';
 import { withListDrafts, listDraftOf, pendingOf } from '../data/lists/listDraft';
@@ -66,6 +64,9 @@ import { t } from '../../i18n';
 import { EmptyNote } from '../../ui';
 
 const PageEditor = lazy(() => import('../page-editor/PageEditor'));
+const Parts = lazy(() => import('../screens/developer/Parts'));
+const ComponentParts = lazy(() => import('../../BlockParts').then((parts) => ({ default: parts.ComponentParts })));
+const BlocksParts = lazy(() => import('../../BlockParts').then((parts) => ({ default: parts.BlocksParts })));
 
 function partAt(route: string, files: RepoFile[]): Part | null {
   const [, companyId, ownId, ...more] = route.split('/');
@@ -92,14 +93,15 @@ function formAt(route: string, files: RepoFile[]): { part: Part; at: string; pag
 
 type PageProps = { route: string; files: RepoFile[]; env: Env; user: Viewer | null; builtAt: Date | null; onLogout: () => void };
 
-export function Page({ route, files, env, user, builtAt, onLogout }: PageProps) {
+export const Page = (props: PageProps) => (
+  <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
+    <Shown {...props} />
+  </Suspense>
+);
+
+function Shown({ route, files, env, user, builtAt, onLogout }: PageProps) {
   if (!route) return <Start builtAt={builtAt} files={files} env={env} />;
-  if (route.startsWith('page-editor/'))
-    return (
-      <Suspense fallback={<EmptyNote busy>{t.app.loading}</EmptyNote>}>
-        <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />
-      </Suspense>
-    );
+  if (route.startsWith('page-editor/')) return <PageEditor key={route} url={route.slice('page-editor'.length)} env={env} />;
   if (route === 'shortcuts') return <ShortcutsPage />;
   if (route === 'account') return <Account user={user} files={files} onLogout={onLogout} />;
   if (route === 'notifications')
