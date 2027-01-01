@@ -123,7 +123,7 @@ None of them is published, except `additionalProperty` on a type where schema.or
 | `decorative` | On an image's record or use: the image only decorates, so its alt text is empty | schema.org has no field for it |
 | `removedKeywords` | On a file's record: the tags of its pages that a person took off it, so they don't come back | schema.org's `keywords` holds the tags it has, not the ones taken off |
 | `crop` | On an image's use: the part of the image that shows, as left, top, width, and height, like `[0.1, 0.05, 0.8, 0.75]` | schema.org has no field for cropping |
-| `focalPoint` | On an image's use: the point that stays as close to the center as possible in another shape, like `[0.5, 0.2]` | schema.org has no field for cropping |
+| `focalPoint` | On an image's use in a Media block: the point that stays as close to the center as possible in another shape, like `[0.5, 0.2]` | schema.org has no field for cropping |
 
 ### Fields on the site
 

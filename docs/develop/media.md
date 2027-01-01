@@ -41,8 +41,8 @@ An image is always an `ImageObject`. Each image file has one media record, and e
 | In the media record | In each use |
 | :--- | :--- |
 | `contentUrl`, the address of the file, saved without the [personal information](../gateway/media.md#personal-information-in-a-file) in it | `@id`, which record it uses |
-| `width` and `height` in pixels, read from the file on upload | `crop` and `focalPoint`, only in Media blocks and on the featured image |
-| `encoding`, the smaller sizes of the image, each with its `contentUrl`, `width` and `height` | |
+| `width` and `height` in pixels, read from the file on upload | `crop`, only in Media blocks and on the featured image |
+| `encoding`, the smaller sizes of the image, each with its `contentUrl`, `width` and `height` | `focalPoint`, only in Media blocks |
 | `description`, the default alt text, and `decorative` | `description` and `decorative`, only when this use needs different ones |
 | | `caption`, the text shown under the image, when this use has one |
 
@@ -70,7 +70,7 @@ Like the alt text, `decorative` has a default in the media record, which a use c
 
 While an image loads, its box shows Material 3's skeleton loader: a flat `--mo-sys-color-surface-container` fill with a subtle pulse, in the image's own shape, so the page doesn't jump. It shows only when the image hasn't arrived 200 ms after coming into view, which is the shortest wait Material 3 prints for a loading state, so an image that loads faster shows nothing. When the image arrives, it fades in on top. Morpheme stores and makes no blurred preview of an image, and a media provider's [`transform`](../gateway/media.md#media-providers) never has to produce one.
 
-When a Media block or a layout shows an image in a fixed shape, the use's `crop` and `focalPoint` decide which part shows:
+When a Media block or a layout shows an image in a fixed shape, the use's `crop` decides which part shows. In a Media block, where the writer picks the shape, its `focalPoint` does too. A featured image has no focal point, because its shape comes from the layout:
 
 | | `crop` | `focalPoint` |
 | :--- | :--- | :--- |
@@ -80,7 +80,7 @@ When a Media block or a layout shows an image in a fixed shape, the use's `crop`
 | **Without one** | The largest part that fits the shape | The center of the crop, or of the image when it has no crop |
 
 - **One crop:** the writer crops at [compact](../foundations/layout/breakpoints/overview.md), in the shape the image has there. The same crop holds at every larger breakpoint, so it's never in `breakpoints`
-- **Another shape:** when the shape changes, like at a larger breakpoint or when the writer picks another one, the new part is large enough to hold the crop, or as large as the image allows. The focal point is as close to its center as the edges of the image allow
+- **Another shape:** when the shape changes, like at a larger breakpoint or when the writer picks another one, the new part is large enough to hold the crop, or as large as the image allows. In a Media block, the focal point is as close to its center as the edges of the image allow
 - **Always filled:** the part never goes outside the image, so a frame has no empty edges
 - **Small images:** avatars and list thumbnails are always cropped around the center
 
