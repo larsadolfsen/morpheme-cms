@@ -44,18 +44,15 @@ export async function openImage(file: Blob): Promise<Image> {
 function draw({ image }: Image, px: number, share: number, bg?: string): HTMLCanvasElement {
   const scale = (px * share) / Math.max(image.naturalWidth, image.naturalHeight);
   const [w, h] = [image.naturalWidth * scale, image.naturalHeight * scale];
-  const square = document.createElement('canvas');
-  square.width = square.height = px;
-  const ctx = square.getContext('2d')!;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, (px - w) / 2, (px - h) / 2, w, h);
-  if (!bg) return square;
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = px;
-  const out = canvas.getContext('2d')!;
-  out.fillStyle = bg;
-  out.fillRect(0, 0, px, px);
-  out.drawImage(square, 0, 0);
+  const ctx = canvas.getContext('2d')!;
+  ctx.imageSmoothingQuality = 'high';
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, px, px);
+  }
+  ctx.drawImage(image, (px - w) / 2, (px - h) / 2, w, h);
   return canvas;
 }
 
