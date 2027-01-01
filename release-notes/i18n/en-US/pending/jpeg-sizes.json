@@ -1,0 +1,6 @@
+{
+  "id": "jpeg-sizes",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "Images you upload from a browser that can’t make WebP, like Safari, get smaller sizes for phones too"
+}

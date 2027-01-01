@@ -419,11 +419,25 @@ async function checkUpload() {
   const parts = (name) => sent.split(`name="${name}"`).length - 1;
   if (parts('file') !== 1 || !parts('sizes')) problems.push(`${label}: sent ${parts('file')} files and ${parts('sizes')} smaller sizes`);
 
+  await page.evaluate(() => {
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+  });
+  const openPicker = () => page.locator('main button[aria-label="Image"]').first().click();
+  sent = '';
+  await openPicker();
+  await pick();
+  await text.locator('img[src^="blob:"]').nth(1).waitFor();
+  const jpegs = sent.split('Content-Type: image/jpeg').length - 1;
+  if (!parts('sizes') || jpegs !== 1 + parts('sizes'))
+    problems.push(`${label}: a browser without WebP sent ${jpegs} JPEG images and ${parts('sizes')} smaller sizes`);
+
   let release;
   held = new Promise((resolve) => (release = resolve));
   const picker = page.locator('dialog[open][aria-label="Select an image"]');
   const images = await text.locator('img').count();
-  const openPicker = () => page.locator('main button[aria-label="Image"]').first().click();
   await openPicker();
   await pick();
   await page.keyboard.press('Escape');
