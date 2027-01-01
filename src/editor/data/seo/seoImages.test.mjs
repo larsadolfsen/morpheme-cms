@@ -6,11 +6,10 @@ import { altUseOk, images } from './seoImages.ts';
 
 const without = (body) => images(body).filter((i) => !altUseOk(i)).length;
 
-test('the rule: decorative, an own alt or a base alt is fine; else missing', () => {
+test('the rule: decorative or an own alt is fine; else missing', () => {
   assert.equal(altUseOk({ alt: '', decorative: false }), false);
   assert.equal(altUseOk({ alt: ' A dog ' }), true);
   assert.equal(altUseOk({ alt: '', decorative: true }), true);
-  assert.equal(altUseOk({ alt: '', base: 'A dog' }), true);
 });
 
 test('text images still work', () => {
@@ -24,6 +23,7 @@ test('text images still work', () => {
 test('a section image without a description is missing, with one it is fine', () => {
   assert.equal(without(`${markerHtml({ color: '', image: '/a.jpg' })}\n\n## Title`), 1);
   assert.equal(without(`${markerHtml({ color: '', image: '/a.jpg', alt: 'A field' })}\n\n## Title`), 0);
+  assert.equal(without(`${markerHtml({ color: '', image: '/a.jpg#decorative' })}\n\n## Title`), 0);
   assert.equal(images(markerHtml({ color: 'primary' })).length, 0);
 });
 
@@ -42,6 +42,7 @@ test('the images of Cards and of Image and text count, each with its own descrip
   const entry = { title: 'A', image: '/a.jpg' };
   assert.equal(without(blockHtml('imageandtext', { items: [entry, { title: 'B' }] })), 1);
   assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, alt: 'A dog' }] })), 0);
+  assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, image: '/a.jpg#decorative' }] })), 0);
   assert.equal(without(blockHtml('imageandtext', { items: [{ ...entry, media: 'video', video: 'https://youtu.be/dQw4w9WgXcQ' }] })), 0);
 });
 

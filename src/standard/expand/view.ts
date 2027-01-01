@@ -12,7 +12,6 @@ import { withRows } from '../rows/rows.mjs';
 import { columnSpanOf, type ColumnSpanView } from '../columnSpan';
 import { leadingOf, listSettings, type ListRow, type ListRowProps, type ListView } from '../list/view';
 import { shownAt } from '../../images';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 
 export type FoldRow = {
@@ -84,7 +83,6 @@ export const viewOf: ViewOf<ExpandView> = (props, data) => {
     sharedIn(data.site, 'list', listShared.values).showMore,
     (src) => ({
       src: shownAt(src),
-      ...libraryAltPart(data.libraryAlt?.(src)),
     }),
     markdownNow,
   );

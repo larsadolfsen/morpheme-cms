@@ -30,7 +30,7 @@ A check's answer for a site, as the MCP server's `check_content` returns it:
 | Check | Finds | Where it comes from |
 | :--- | :--- | :--- |
 | `missingDescription` | A published page or post without a `description`, the text search results show | The page's row |
-| `missingAlt` | An image that isn't `decorative` and has no `description`, in its media record or in its use. See [Alt text](media.md#every-image-is-an-imageobject) | The media record |
+| `missingAlt` | An image that isn't `decorative` and has no `description` in its use, also when its media record has one. See [Alt text](media.md#every-image-is-an-imageobject) | The image's use |
 | `missingFocusKeyword` | A page or post whose `focusKeyword` isn't in its title and first paragraph. See [Tags and SEO words](../data/pages-and-posts.md#tags-and-seo-words) | The page's row |
 | `missingTranslation` | A page that has no translation in one of the site's languages. See [Languages](languages.md) | The site's `inLanguage` |
 | `outdatedTranslation` | A translation older than its original | `dateModified` of both |

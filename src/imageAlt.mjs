@@ -1,45 +1,52 @@
 /**
- * @typedef {{ alt?: string; decorative?: boolean }} AltUse An image in use: its own text, and whether it is marked decorative there.
- * @typedef {{ alt?: string; decorative?: boolean }} AltBase What the Library's record of the image holds.
- * @typedef {{ alt: string; decorative: boolean; from: 'use' | 'library' | 'none' }} AltResolved `alt` is what to draw (the empty string for a decorative image or none); `from` says where it came from.
+ * @typedef {{ alt?: string; decorative?: boolean }} AltUse An image in use: its text, and whether it is marked decorative there.
+ * @typedef {{ alt?: string; decorative?: boolean }} AltBase What the Library's record of the image holds, copied to each new use.
+ * @typedef {{ alt: string; decorative: boolean }} AltResolved `alt` is the empty string for a decorative image and for one without a text.
  */
 
 /**
- * The text an image in use is drawn with.
+ * The text an image in use is drawn with: its own, never the Library's.
  * @param {AltUse} use
- * @param {AltBase | undefined} [base]
  * @returns {AltResolved}
  */
-export function resolveAlt(use, base) {
-  if (use.decorative) return { alt: '', decorative: true, from: 'use' };
-  const own = use.alt?.trim();
-  if (own) return { alt: own, decorative: false, from: 'use' };
-  if (base?.decorative) return { alt: '', decorative: true, from: 'library' };
-  const library = base?.alt?.trim();
-  if (library) return { alt: library, decorative: false, from: 'library' };
-  return { alt: '', decorative: false, from: 'none' };
-}
+export const resolveAlt = ({ alt, decorative }) =>
+  decorative ? { alt: '', decorative: true } : { alt: alt?.trim() ?? '', decorative: false };
 
 /**
- * The alt text and the decorative mark of an image a page uses: its own, else its media record's.
- * @param {Record<string, any>} use
- * @param {Record<string, any>} [record]
- * @returns {{ alt: string, decorative: boolean }}
+ * What a new use of an image starts with: the Library's text, or that the image is decorative.
+ * @param {AltBase | undefined} library
+ * @returns {AltResolved}
  */
-export const altInUse = (use, record) => ({
-  alt: use.description ?? record?.description ?? '',
-  decorative: use.decorative ?? record?.decorative ?? false,
-});
+export const copiedAlt = (library) => resolveAlt(library ?? {});
 
 /**
- * An image a page uses with everything it shows, so a save stores all of it, also what came from its media record.
+ * The alt text and the decorative mark of an image a page uses.
+ * @param {Record<string, any>} use
+ * @returns {AltResolved}
+ */
+export const altInUse = (use) => ({ alt: use.description ?? '', decorative: use.decorative ?? false });
+
+/**
+ * An image a page uses with everything a save stores of it. Its address comes from its media record when the use has none.
  * @param {Record<string, any>} use
  * @param {Record<string, any>} [record]
  * @returns {Record<string, any>}
  */
 export const wholeImage = (use, record) => {
-  const { alt, decorative } = altInUse(use, record);
+  const { alt, decorative } = altInUse(use);
   return { ...use, contentUrl: use.contentUrl ?? record?.contentUrl, description: alt, decorative };
+};
+
+/**
+ * An image or a video a page uses, filled in from its media record. An image's alt text and decorative mark are the use's own.
+ * @param {Record<string, any>} use
+ * @param {Record<string, any>} record
+ * @returns {Record<string, any>}
+ */
+export const filledImage = (use, record) => {
+  if (record['@type'] !== 'ImageObject') return { ...record, ...use };
+  const { description: _description, decorative: _decorative, ...file } = record;
+  return { ...file, ...use };
 };
 
 /**
@@ -56,21 +63,3 @@ export function libraryAltOf(records, address) {
   if (!found || (!found.alt && !found.decorative)) return undefined;
   return { ...(found.alt ? { alt: found.alt } : {}), ...(found.decorative ? { decorative: true } : {}) };
 }
-
-/**
- * The Library's text to show greyed in an alt text field of a use, or undefined: only while the field is empty and the image has a text
- * (a decorative image has none to show).
- * @param {AltBase | undefined} library
- * @param {string} typed What the use's field holds now.
- * @returns {string | undefined}
- */
-export const shownLibraryAlt = (library, typed) =>
-  !typed.trim() && !library?.decorative && library?.alt?.trim() ? library.alt.trim() : undefined;
-
-/**
- * The Library's text for an image as the `alt` part of an image view: its text, or "" when the Library marks it decorative, else nothing,
- * so a use's own text spread after it replaces it.
- * @param {AltBase | undefined} library
- * @returns {{ alt?: string }}
- */
-export const libraryAltPart = (library) => (library?.decorative ? { alt: '' } : library?.alt?.trim() ? { alt: library.alt.trim() } : {});

@@ -5,7 +5,7 @@
 // data-editor marks what the editor's preview fills in with what is in its form ("Preview",
 // packages/editor/src/pagePreview.tsx): the heading, the lead, the image and the text. The text goes through RichText (blocks={false}: a post draws no blocks, but its coloured sections are panels).
 import { splitLead } from '@morphemecms/cms/lib/lead.mjs';
-import { altFor, firstImage, heroImage, imageFor, picturesOf } from '@morphemecms/cms/site/images.mjs';
+import { firstImage, heroImage, imageFor, picturesOf } from '@morphemecms/cms/site/images.mjs';
 import Base from '@theme/layouts/Base.astro';
 import { HERO_ID } from '@theme/ui/transitions';
 import Image from '@theme/ui/Image';
@@ -26,9 +26,9 @@ interface Props {
 }
 const { post } = Astro.props;
 const { title, description, date, updated, categories } = post.data;
-// The image's own text, else the Library's; a decorative image (imageDecorative) has no alternative text.
+// A decorative image (imageDecorative) has no alternative text.
 const imageAlt = post.data.image
-  ? altFor(post.data.image, { alt: post.data.imageAlt, decorative: post.data.imageDecorative }).alt || undefined
+  ? imageFor(post.data.image, { alt: post.data.imageAlt, decorative: post.data.imageDecorative }).alt || undefined
   : undefined;
 // The tags in the byline: only the blog categories (the others have no page).
 const onBlog = categories.filter(isBlogCategory);

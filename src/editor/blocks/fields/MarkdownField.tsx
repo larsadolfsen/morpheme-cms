@@ -24,7 +24,14 @@ export function MarkdownWithBlocks({ value, template, onChange }: { value: strin
   const context = useContext(Fields)!;
   const [blocks, dialog] = useBlockDialog(
     undefined,
-    { lists: context.lists, testimonials: context.testimonials, relations: context.relations, site: context.site, path: context.page },
+    {
+      lists: context.lists,
+      testimonials: context.testimonials,
+      relations: context.relations,
+      site: context.site,
+      path: context.page,
+      libraryAlt: context.libraryAlt,
+    },
     template,
     { crop: false },
   );
@@ -37,6 +44,7 @@ export function MarkdownWithBlocks({ value, template, onChange }: { value: strin
         value={value}
         blocks={blocks}
         addImage={images ? context.pickImage : undefined}
+        libraryAlt={context.libraryAlt}
         onChange={() => {
           const markdown = editor.current?.markdown();
           if (markdown != null) onChange(markdown.trimEnd());

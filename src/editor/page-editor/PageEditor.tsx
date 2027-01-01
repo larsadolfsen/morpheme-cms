@@ -155,7 +155,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const here = src === drawn ? undefined : await inline(src);
       if (shown !== top) return;
       drawn = src;
-      drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt, cropOf(top.image!.crop));
+      drawPostImage(doc, here, resolveAlt(altInUse(top.image!)).alt, cropOf(top.image!.crop));
     };
     let left = false;
     let started: Typing | undefined;
@@ -365,7 +365,6 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
               key={typed.picked.mark}
               typed={typed}
               picked={typed.picked}
-              record={byId.get(typed.image?.['@id'])}
               library={data!.libraryAlt}
               frame={frame!}
               typing={typing}

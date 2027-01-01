@@ -1,32 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAlt } from './imageAlt.mjs';
+import { altInUse, copiedAlt, libraryAltOf, resolveAlt, wholeImage } from './imageAlt.mjs';
 
-test('the use’s own text wins over the Library’s', () => {
-  assert.deepEqual(resolveAlt({ alt: ' A dog ' }, { alt: 'An animal' }), { alt: 'A dog', decorative: false, from: 'use' });
+test('an image in use is drawn with its own text, or with none when it has none or is decorative', () => {
+  assert.deepEqual(resolveAlt({ alt: ' A dog ' }), { alt: 'A dog', decorative: false });
+  assert.deepEqual(resolveAlt({ alt: '  ' }), { alt: '', decorative: false });
+  assert.deepEqual(resolveAlt({}), { alt: '', decorative: false });
+  assert.deepEqual(resolveAlt({ decorative: true, alt: 'A dog' }), { alt: '', decorative: true });
 });
 
-test('without a text of its own the Library’s text is used', () => {
-  assert.deepEqual(resolveAlt({}, { alt: 'An animal' }), { alt: 'An animal', decorative: false, from: 'library' });
-  assert.deepEqual(resolveAlt({ alt: '  ' }, { alt: 'An animal' }), { alt: 'An animal', decorative: false, from: 'library' });
+test('the text of an image’s record never fills in for a use without one', () => {
+  const record = { contentUrl: '/images/uploads/a.webp', description: 'A beach', decorative: true };
+  assert.deepEqual(wholeImage({ '@id': 'a' }, record), { '@id': 'a', contentUrl: record.contentUrl, description: '', decorative: false });
+  assert.deepEqual(altInUse({ description: 'A dog' }), { alt: 'A dog', decorative: false });
 });
 
-test('with no text anywhere there is none, and nothing is made up', () => {
-  assert.deepEqual(resolveAlt({}, undefined), { alt: '', decorative: false, from: 'none' });
-  assert.deepEqual(resolveAlt({ alt: '' }, { alt: ' ' }), { alt: '', decorative: false, from: 'none' });
+test('choosing an image copies its standard text, or that it is decorative', () => {
+  assert.deepEqual(copiedAlt({ alt: ' A beach ' }), { alt: 'A beach', decorative: false });
+  assert.deepEqual(copiedAlt({ decorative: true, alt: 'A beach' }), { alt: '', decorative: true });
+  assert.deepEqual(copiedAlt(undefined), { alt: '', decorative: false });
 });
 
-test('a use marked decorative draws alt="" whatever the Library says', () => {
-  assert.deepEqual(resolveAlt({ decorative: true, alt: 'A dog' }, { alt: 'An animal' }), { alt: '', decorative: true, from: 'use' });
-});
-
-test('a Library image marked decorative is decorative in a use with no text of its own, but not in one that has', () => {
-  assert.deepEqual(resolveAlt({}, { decorative: true, alt: 'An animal' }), { alt: '', decorative: true, from: 'library' });
-  assert.deepEqual(resolveAlt({ alt: 'A dog' }, { decorative: true }), { alt: 'A dog', decorative: false, from: 'use' });
-});
-
-test('libraryAltOf finds the record of an address without its format, crop and mark', async () => {
-  const { libraryAltOf } = await import('./imageAlt.mjs');
+test('libraryAltOf finds the record of an address without its format, crop and mark', () => {
   const records = [
     { record: { src: '/images/uploads/a.webp', alt: 'A beach' } },
     { record: { src: '/images/uploads/b.webp', decorative: true } },
@@ -37,13 +32,4 @@ test('libraryAltOf finds the record of an address without its format, crop and m
   assert.equal(libraryAltOf(records, '/images/uploads/c.webp'), undefined);
   assert.equal(libraryAltOf(records, '/images/uploads/missing.webp'), undefined);
   assert.equal(libraryAltOf(records, undefined), undefined);
-});
-
-test('the Library’s text is shown greyed only while the field is empty and the image has a text', async () => {
-  const { shownLibraryAlt } = await import('./imageAlt.mjs');
-  assert.equal(shownLibraryAlt({ alt: ' An animal ' }, ''), 'An animal');
-  assert.equal(shownLibraryAlt({ alt: 'An animal' }, '   '), 'An animal');
-  assert.equal(shownLibraryAlt({ alt: 'An animal' }, 'A dog'), undefined);
-  assert.equal(shownLibraryAlt({ decorative: true, alt: 'An animal' }, ''), undefined);
-  assert.equal(shownLibraryAlt(undefined, ''), undefined);
 });

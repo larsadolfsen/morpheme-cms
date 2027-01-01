@@ -42,7 +42,7 @@ A new block can reuse the image, so it loads the same way everywhere. A recipe b
 2. Store the image as the entry's `item`:
 
 ```json
-{ "@type": "ImageObject", "@id": "m3q7z" }
+{ "@type": "ImageObject", "@id": "m3q7z", "description": "A slice of vegan lasagne" }
 ```
 
 3. Render the image's markup with the block's own class on the frame, and size it there:

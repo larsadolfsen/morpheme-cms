@@ -147,7 +147,7 @@ Every entry is a `ListItem` with two parts: the `ListItem` says how the entry lo
 | `ListItem` | `position`, `icon`, `containerColor`, `iconColor`, `divider` |
 | `item` | `@type`, `name`, `disambiguatingDescription`, `description`, `url`, `image`, `video`, `offers`, `potentialAction` |
 
-- **Image:** a reference to its media record, like `{ "@id": "m3q7z" }`. The record holds the file, and its alt text in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
+- **Image:** a reference to its media record, like `{ "@id": "m3q7z", "description": "A slice of vegan lasagne" }`. The record holds the file, and the reference the alt text of this use in `description`. Whether an image only decorates is its `decorative` setting, never an empty `description`
 - **Page or post:** an entry about one holds only the page's `@id` in its `item`, so it always shows the page as it is now
 - **Type:** `item` has the most specific schema.org type the content is, like `Product`, `Event`, `Question`, or `HowToStep`, and `Thing` when there's none. The type says what the content is, never how it looks
 

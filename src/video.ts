@@ -30,9 +30,7 @@ export const viewOf: ViewOf<VideoView> = (props, data) => {
     href: videoPage(video),
     player: player(video),
     title,
-    still: thumbnail
-      ? { src: shownAt(thumbnail), alt: thumbnailAlt(props, data?.libraryAlt?.(thumbnail)) }
-      : { src: `/images/_video/${stillName(video)}-960.webp` },
+    still: thumbnail ? { src: shownAt(thumbnail), alt: thumbnailAlt(props) } : { src: `/images/_video/${stillName(video)}-960.webp` },
     ...(thumbnail ? {} : { stillElsewhere: () => theirStill(video) }),
   };
 };

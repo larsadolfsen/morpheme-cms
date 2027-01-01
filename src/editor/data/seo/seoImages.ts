@@ -56,8 +56,10 @@ const IMAGE = new RegExp(String.raw`(?<!\\)!\[${LABEL}\]${DEST}`, 'g');
 const IMG = /(?<!\\)<img\b[^>]*>/gi;
 const ALT = /\salt\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/i;
 
-export const altUseOk = ({ alt, decorative, base }: { alt?: string; decorative?: boolean; base?: string }): boolean =>
-  resolveAlt({ alt, decorative }, { alt: base }).from !== 'none';
+export const altUseOk = (use: { alt?: string; decorative?: boolean }): boolean => {
+  const { alt, decorative } = resolveAlt(use);
+  return decorative || !!alt;
+};
 
 type ImageUse = { alt: string; decorative: boolean };
 
@@ -86,7 +88,7 @@ export function images(body: string): ImageUse[] {
   for (const p of paragraphs(body)) {
     for (const line of p.split('\n')) {
       const marker = parseMarker(line);
-      if (marker?.image) found.push({ alt: marker.alt ?? '', decorative: false });
+      if (marker?.image) found.push({ alt: marker.alt ?? '', decorative: decorativeOf(marker.image).decorative });
     }
     for (const block of blocksIn(p, true)) {
       const props = block.props.entryMode === 'dynamic' ? { ...block.props, items: undefined } : block.props;
@@ -94,7 +96,7 @@ export function images(body: string): ImageUse[] {
       if (['cards', 'imageandtext'].includes(block.type) && Array.isArray(props.items))
         for (const card of props.items) {
           const media = block.type === 'cards' ? props.media : entryMediaOf(card ?? {}, props.media);
-          if (media === 'image' && card?.image) found.push({ alt: card.alt ?? '', decorative: false });
+          if (media === 'image' && card?.image) found.push({ alt: card.alt ?? '', decorative: decorativeOf(card.image).decorative });
         }
     }
   }

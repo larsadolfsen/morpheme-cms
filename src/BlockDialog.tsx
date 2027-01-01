@@ -132,7 +132,6 @@ const sectionValues = (v: BlockProps): SectionValues => ({
 });
 
 const altWritten = (v: BlockProps) => JSON.stringify([String(v.alt ?? '').trim(), v.decorative === true]);
-const SKIPPED = { type: 'image', props: { alt: '', decorative: false } };
 
 const SECTION = 'section';
 
@@ -495,11 +494,10 @@ export function useBlockDialog(
       return choice === 'discard' && finish(null);
     }
     if (open?.step === 'alt') {
-      const left = () => finish(open.mode === 'new' ? SKIPPED : null);
-      if (altWritten(values) === shown.current) return left();
+      if (altWritten(values) === shown.current) return finish(null);
       const choice = await closeChanged();
       if (choice === 'keep') return (saveAlt(), true);
-      return choice === 'discard' && left();
+      return choice === 'discard' && finish(null);
     }
     if (open?.step !== 'fields' || asWritten(open.type, values) === shown.current) return finish(null);
     const choice = await closeChanged();
@@ -757,7 +755,7 @@ export function useBlockDialog(
             </SheetBody>
             <SheetActions
               cancel={open.mode === 'new' ? t.media.altSkip : undefined}
-              onCancel={() => (open.mode === 'new' ? done(SKIPPED) : void leave())}
+              onCancel={() => (open.mode === 'new' ? done(null) : void leave())}
               onDone={saveAlt}
               done={t.common.save}
             />

@@ -2,7 +2,6 @@ import { factsOf } from '../../../lib/itemFacts.mjs';
 import { siteLocale } from '../../i18n';
 import { shownAt } from '../../images';
 import type { Button } from '../../buttons';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { sharedIn } from '../../shared';
 import type { ViewOf } from '../view';
 import { editorRows } from '../rows/view';
@@ -129,6 +128,6 @@ export const viewOf: ViewOf<ListView> = (props, data) => {
     withRows(props, editorRows(props, data)),
     (href) => byPath.get(href),
     sharedIn(data.site, 'list', listShared.values).showMore,
-    (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
+    (src) => ({ src: shownAt(src) }),
   );
 };

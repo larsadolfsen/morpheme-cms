@@ -12,7 +12,7 @@ An author is a `Person` row, with a short `@id`. A post names its author by that
   "@id": "u5n2",
   "name": "Sam Rivera",
   "description": "Writes about food and the harbor.",
-  "image": { "@id": "m8k4" },
+  "image": { "@id": "m8k4", "description": "Sam Rivera at the harbor" },
   "url": "/authors/sam-rivera/"
 }
 ```

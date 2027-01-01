@@ -1,6 +1,5 @@
 import type { BlockData } from '../../blocks';
 import { shownAt } from '../../images';
-import { libraryAltPart } from '../../imageAlt.mjs';
 import { iconColorOf } from '../../iconColor';
 import { containerColorOf } from '../../containerColor';
 import { sharedIn } from '../../shared';
@@ -133,7 +132,7 @@ export const itemsOf = (
 
 export const shownItems = (items: CarouselItemProps[], data: BlockData, layout: CarouselLayout, ratio: string = DEFAULT_RATIO) =>
   itemsOf(items, layout, ratio, {
-    image: (src) => ({ src: shownAt(src), ...libraryAltPart(data.libraryAlt?.(src)) }),
+    image: (src) => ({ src: shownAt(src) }),
     video: (item) => videoViewOf({ url: item.video, title: item.title, thumbnail: item.thumbnail, alt: item.alt }, data),
     buttons: (item) => (item.buttons ?? []).map((b) => buttonViewOf(b, data)).filter((b) => b.text),
   });
