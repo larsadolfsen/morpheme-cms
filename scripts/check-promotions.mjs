@@ -188,6 +188,16 @@ async function checkMenu(page, label) {
   await page
     .waitForFunction((id) => document.activeElement.matches(`#${id} [aria-expanded="false"]`), MENU.id, { timeout: 5000 })
     .catch(() => problems.push(`${label}: the focus is not back on the button after the pop-up`));
+  await fab.click();
+  await page.waitForTimeout(500);
+  const corners = await fab.evaluate(async (el) => {
+    const seen = [];
+    el.click();
+    for (const end = performance.now() + 800; performance.now() < end; await new Promise(requestAnimationFrame))
+      seen.push(parseFloat(getComputedStyle(el).borderTopLeftRadius));
+    return { least: Math.min(...seen), closed: seen.at(-1) };
+  });
+  if (corners.least < corners.closed / 2) problems.push(`${label}: the button turns into a square while the menu closes`);
 }
 
 async function checkReopening(page, label) {

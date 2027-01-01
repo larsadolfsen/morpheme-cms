@@ -216,7 +216,10 @@
   .mo-fab-menu__button[aria-expanded='true'] {
     height: var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem));
     min-width: var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem));
-    border-radius: var(--mo-comp-fab-menu-close-radius, calc(var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem)) / 2));
+    border-radius: min(
+      var(--mo-comp-fab-menu-close-radius, var(--mo-sys-shape-corner-full)),
+      calc(var(--mo-comp-fab-menu-close-size, var(--mo-comp-fab-size, 3.5rem)) / 2)
+    );
   }
   .mo-fab-menu__button[aria-expanded='true'] > svg {
     width: var(--mo-comp-fab-menu-close-icon-size, var(--mo-comp-fab-icon-size, 1.5rem));
