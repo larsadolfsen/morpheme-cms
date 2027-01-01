@@ -29,7 +29,7 @@ const frame =
       <Fragment set:html={html} />
     </ModalDialog>
   ) : (
-    <div id={promotion['@id']} {...(place === 'top' ? { 'data-promotion': 'top' } : { class: 'mo-action-bar' })}>
+    <div id={promotion['@id']} class={place === 'bottom' ? 'mo-action-bar' : undefined} data-place={place}>
       <Fragment set:html={html} />
     </div>
   ))}

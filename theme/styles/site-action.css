@@ -2,8 +2,8 @@
 @layer components {
   /* An action bar (a promotion): a standard bottom sheet (.mo-sheet__standard.mo-is-bottom, ui.css) with a docked toolbar in it, in every
      window. The page gets room under its footer. */
-  .mo-action-bar,
-  [data-promotion='top'] {
+  [data-place] {
+    z-index: 30;
     transition:
       transform var(--mo-sys-motion-spring-slow-spatial),
       opacity var(--mo-sys-motion-spring-fast-effects);
@@ -11,16 +11,11 @@
   div.mo-action-bar {
     position: fixed;
     inset: auto 0 0;
-    z-index: 30;
     pointer-events: none;
   }
-  [data-promotion='top'] {
+  [data-place='top'] {
     position: sticky;
     inset-block-start: var(--mo-comp-app-bar-stack-offset, 0px);
-    z-index: 30;
-  }
-  html:has([data-promotion='top']:not([hidden])) {
-    scroll-padding-top: calc(5.5rem + var(--mo-ref-space-700));
   }
   div.mo-action-bar > * {
     pointer-events: auto;
@@ -49,7 +44,7 @@
   .mo-action-bar[data-hidden]:not(:has(:focus-visible)) {
     transform: translateY(100%);
   }
-  [data-promotion='top'][data-hidden]:not(:has(:focus-visible)) {
+  [data-place='top'][data-hidden]:not(:has(:focus-visible)) {
     transform: translateY(calc(-100% - var(--mo-comp-app-bar-stack-offset, 0px)));
   }
   @supports (container-type: scroll-state) {
@@ -60,28 +55,28 @@
       .mo-action-bar:not(:has(:focus-visible)) {
         transform: translateY(100%);
       }
-      [data-promotion='top']:not(:has(:focus-visible)) {
+      [data-place='top']:not(:has(:focus-visible)) {
         transform: translateY(calc(-100% - var(--mo-comp-app-bar-stack-offset, 0px)));
       }
       @media (prefers-reduced-motion: reduce) {
-        :is(.mo-action-bar, [data-promotion='top']):not(:has(:focus-visible)) {
+        [data-place]:not(:has(:focus-visible)) {
           transform: none;
           opacity: 0;
         }
-        :is(.mo-action-bar, [data-promotion='top']):not(:has(:focus-visible)),
-        :is(.mo-action-bar, [data-promotion='top']):not(:has(:focus-visible)) > * {
+        [data-place]:not(:has(:focus-visible)),
+        [data-place]:not(:has(:focus-visible)) > * {
           pointer-events: none;
         }
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :is(.mo-action-bar, [data-promotion='top'])[data-hidden]:not(:has(:focus-visible)) {
+    [data-place][data-hidden]:not(:has(:focus-visible)) {
       transform: none;
       opacity: 0;
     }
-    :is(.mo-action-bar, [data-promotion='top'])[data-hidden]:not(:has(:focus-visible)),
-    :is(.mo-action-bar, [data-promotion='top'])[data-hidden]:not(:has(:focus-visible)) > * {
+    [data-place][data-hidden]:not(:has(:focus-visible)),
+    [data-place][data-hidden]:not(:has(:focus-visible)) > * {
       pointer-events: none;
     }
   }

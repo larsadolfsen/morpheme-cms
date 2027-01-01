@@ -53,21 +53,26 @@ async function openByButton(page, label, id) {
 
 async function checkNotification(page, label) {
   const shown = () => page.locator(`#${NOTIFICATION}`).isVisible();
-  const top = () => page.locator(`#${NOTIFICATION}`).evaluate((el) => el.getBoundingClientRect().bottom);
+  const onScreen = (wanted) =>
+    page
+      .waitForFunction(
+        ([id, wanted]) => document.getElementById(id).getBoundingClientRect().bottom > 0 === wanted,
+        [NOTIFICATION, wanted],
+        { timeout: 5000 },
+      )
+      .catch(() => problems.push(`${label}: ${wanted ? 'not back after scrolling up' : 'still on the screen after scrolling down'}`));
   await page.goto(`${site}${PAGE}`);
   if (!(await page.locator(`.mo-header ~ #${NOTIFICATION} ~ main`).count())) problems.push(`${label}: not between the header and the text`);
   await page.mouse.move(100, 400);
   await page.mouse.wheel(0, 400);
-  await page.waitForTimeout(1000);
-  if ((await top()) > 0) problems.push(`${label}: still on the screen after scrolling down`);
+  await onScreen(false);
   await page.mouse.wheel(0, -100);
-  await page.waitForTimeout(1000);
-  if ((await top()) <= 0) problems.push(`${label}: not back after scrolling up`);
+  await onScreen(true);
   await page.locator(`#${NOTIFICATION} button[command="--close"]`).click();
   if (await shown()) problems.push(`${label}: the close button did not close it`);
   await page.goto(`${site}${PAGE}`, { waitUntil: 'commit' });
   await page.locator('main').waitFor();
-  if (await shown()) problems.push(`${label}: closed, but back on the next page`);
+  if (await shown()) problems.push(`${label}: closed, but back on the next visit`);
 }
 
 async function checkScope(page, label, { id, app }) {

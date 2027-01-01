@@ -28,16 +28,29 @@ function compress(bar: HTMLElement, start: number, saved: number, margin: number
   return animations;
 }
 
-/** Keeps `--mo-comp-app-bar-stack-offset` on an element as tall as the bars before it that match `bars`. */
-export function stackUnder(element: HTMLElement, bars: string) {
-  const stack = () => {
-    let height = 0;
-    for (let other = element.previousElementSibling; other; other = other.previousElementSibling)
-      if (other.matches(bars)) height += (other as HTMLElement).offsetHeight;
-    element.style.setProperty('--mo-comp-app-bar-stack-offset', `${height}px`);
-  };
+const STICKY = ".mo-app-bar[data-scroll-behavior='Sticky']";
+
+function before(element: Element, selector = '*') {
+  const found: HTMLElement[] = [];
+  for (let other = element.previousElementSibling; other; other = other.previousElementSibling)
+    if (other.matches(selector)) found.push(other as HTMLElement);
+  return found;
+}
+
+const stickyAbove = (element: Element) => before(element, STICKY).reduce((height, bar) => height + bar.offsetHeight, 0);
+
+/** How far down the bars above an element reach while they all show. */
+export const barsAbove = (element: Element) =>
+  Math.max(
+    0,
+    ...before(element, `${STICKY}, .mo-app-bar[data-scroll-behavior='HideOnScroll']`).map((bar) => stickyAbove(bar) + bar.offsetHeight),
+  );
+
+/** Keeps `--mo-comp-app-bar-stack-offset` on an element at the height that `above` measures. */
+export function stackUnder(element: HTMLElement, above = stickyAbove) {
+  const stack = () => element.style.setProperty('--mo-comp-app-bar-stack-offset', `${above(element)}px`);
   const sizes = new ResizeObserver(stack);
-  for (let other = element.previousElementSibling; other; other = other.previousElementSibling) sizes.observe(other);
+  for (const other of before(element)) sizes.observe(other);
   return { stack, sizes };
 }
 
@@ -69,7 +82,7 @@ export default function trackOnScroll(bar: HTMLElement) {
     bar.toggleAttribute('data-collapsed', folded);
     bar.style.marginBlockEnd = folded ? `${folding.margin}px` : '';
   };
-  const { stack, sizes } = stackUnder(bar, ".mo-app-bar[data-scroll-behavior='Sticky']");
+  const { stack, sizes } = stackUnder(bar);
   const update = () => {
     stack();
     const { position, top: inset } = getComputedStyle(bar);

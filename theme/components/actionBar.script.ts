@@ -1,5 +1,5 @@
 export default function actionBar() {
-  const bars = document.querySelectorAll('.mo-action-bar, [data-promotion="top"]');
+  const bars = document.querySelectorAll('[data-place]');
   if (CSS.supports('container-type', 'scroll-state')) return;
   let last = scrollY;
   addEventListener(
