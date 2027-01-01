@@ -1804,6 +1804,7 @@ async function checkPublishing(width, height) {
   await page.keyboard.press('End');
   await page.keyboard.type(' Draft only.');
   await page.getByRole('tab', { name: 'Published', exact: true }).click();
+  await page.locator('[role="tab"][aria-selected="true"]', { hasText: 'Published' }).waitFor();
   const website = page.locator('iframe').last().contentFrame().locator('main');
   await website.waitFor();
   for (const key of ['Control+z', 'Control+s']) await page.keyboard.press(key);
