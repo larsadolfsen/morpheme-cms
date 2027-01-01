@@ -102,7 +102,7 @@ const { ok, error } = await gateway.storage.save([
 
 Any other field, like `scheduledTime`, and any option, like `changeSet`, is refused.
 
-The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `rate-limited` or `failed`.
+The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `failed`.
 
 ### What an app can save
 
@@ -137,7 +137,8 @@ The code never says who's asking. The gateway treats every call as that app's, t
 
 ### Limits
 
-- **Saves:** 60 a minute for each app. A call over it returns `rate-limited`
+- **Saves:** an app can save as often as it needs. Each running copy of the server runs one of an app's saves at a time, and the rest wait their turn in the order they came, so an import leaves room at the database for the visitors' pages
+- **Many documents:** an app that imports many sends them a few at a time, and splits them over several requests, because a request has [a time limit](../gateway/incoming.md#what-the-code-gets). On a site that saves to GitHub, [GitHub's own limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) apply, and a save it refuses returns `failed`
 - **Size:** a save holds at most 1 MiB. A larger one returns `failed`
 
 These limits are Morpheme's choice.
