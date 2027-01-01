@@ -475,6 +475,7 @@ export const parts = {
         icon: 'With icon, list, and divider',
         container: 'Only the box',
         fullScreen: 'Full screen, a basic dialog from 600 dp',
+        fullScreenBottom: 'Full screen, a basic dialog from 600 dp, buttons at the bottom',
       },
       sheetKinds: {
         modal: 'Modal, a dialog on a computer',

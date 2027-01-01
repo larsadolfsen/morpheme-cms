@@ -53,6 +53,8 @@ function Dialogs() {
       </Example>
       <Example shown label={say.dialogKinds.fullScreen}>
         <FullScreenDialogSample />
+      </Example>
+      <Example shown label={say.dialogKinds.fullScreenBottom}>
         <FullScreenDialogSample atBottom />
       </Example>
       <Example shown label={say.dialogKinds.container}>

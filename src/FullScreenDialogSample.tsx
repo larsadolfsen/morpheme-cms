@@ -1,11 +1,11 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { SiteButton, SiteDialog, SiteTextField, siteDialogControl, siteDialogModalClass } from './themeUi';
 import { t } from './i18n';
 
 const say = t.parts.screens.containment;
 
 export default function FullScreenDialogSample({ atBottom }: { atBottom?: boolean }) {
-  const id = useId();
+  const id = `mo-parts-full-screen-dialog${atBottom ? '-bottom' : ''}`;
   const dialog = useRef<HTMLDialogElement>(null);
   const controls = useRef<ReturnType<typeof siteDialogControl>>(undefined);
   useEffect(() => {
