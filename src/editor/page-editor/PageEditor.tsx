@@ -337,7 +337,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
             <>
               <SiteSplitButton
                 label={say.publish}
-                menuLabel={say.publishWay}
+                menuLabel={say.publishMenu}
                 menuId={publishMenu}
                 open={!!menu}
                 disabled={busy || !publishes}
@@ -345,7 +345,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
                 onMenu={toggleMenu}
                 onClick={publish}
               />
-              <Menu id={publishMenu} anchor={menu} label={say.publishWay} onClose={() => setMenu(null)}>
+              <Menu id={publishMenu} anchor={menu} label={say.publishMenu} onClose={() => setMenu(null)}>
                 {laterWays.map((way) => (
                   <MenuItem key={way} onClick={() => askPublish([way])}>
                     {say[way]}

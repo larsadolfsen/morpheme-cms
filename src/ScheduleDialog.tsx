@@ -79,9 +79,12 @@ export function ScheduleDialog({
     setProblems({});
     setDraft({ ...draft, ...change });
   };
+  const withoutDate = (field: 'publish' | 'unpublish') =>
+    !draft[field] && !before[field] && !!dialog.current?.querySelector<HTMLInputElement>(`[id="${id}-${field}-time"]`)?.value;
   async function apply() {
     if (now && way !== 'schedule') {
-      const isTimed = draft.publish !== before.publish || draft.unpublish !== before.unpublish;
+      const isTimed =
+        draft.publish !== before.publish || draft.unpublish !== before.unpublish || withoutDate('publish') || withoutDate('unpublish');
       if (isTimed && !(await discards())) return setWay('schedule');
       onClose();
       return way === 'publish' ? now.onPublish() : now.onUnpublish(draft.redirect);
@@ -89,8 +92,6 @@ export function ScheduleDialog({
     const wrong = dialog.current?.querySelector<HTMLElement>('input[aria-invalid="true"]');
     if (wrong) return wrong.focus();
     if (standard && draft.unpublish) return setProblems({ unpublish: v.standardPage });
-    const withoutDate = (field: 'publish' | 'unpublish') =>
-      !draft[field] && !before[field] && !!dialog.current?.querySelector<HTMLInputElement>(`[id="${id}-${field}-time"]`)?.value;
     if (withoutDate('publish')) return setProblems({ publish: v.needsDate });
     if (withoutDate('unpublish')) return setProblems({ unpublish: v.needsDate });
     const answer = timesFrom(draft, times, { zone: timeZone, live });
@@ -128,23 +129,27 @@ export function ScheduleDialog({
         </ButtonGroup>
       )}
       {now && <p>{wayText[way]}</p>}
-      {way === 'schedule' && (
-        <DateTimeField
-          id={`${id}-publish`}
-          label={v.publishDate}
-          value={draft.publish}
-          problem={problems.publish}
-          onChange={(publish) => set({ publish })}
-        />
-      )}
-      {way === 'schedule' && !publishOnly && (
-        <DateTimeField
-          id={`${id}-unpublish`}
-          label={v.unpublishDate}
-          value={draft.unpublish}
-          problem={problems.unpublish}
-          onChange={(unpublish) => set({ unpublish })}
-        />
+      {(!now || now.ways.includes('schedule')) && (
+        <div hidden={way !== 'schedule'}>
+          <SheetBody inPane>
+            <DateTimeField
+              id={`${id}-publish`}
+              label={v.publishDate}
+              value={draft.publish}
+              problem={problems.publish}
+              onChange={(publish) => set({ publish })}
+            />
+            {!publishOnly && (
+              <DateTimeField
+                id={`${id}-unpublish`}
+                label={v.unpublishDate}
+                value={draft.unpublish}
+                problem={problems.unpublish}
+                onChange={(unpublish) => set({ unpublish })}
+              />
+            )}
+          </SheetBody>
+        </div>
       )}
       {!!groups?.length && unpublishes && !(way === 'unpublish' && standard) && (
         <PagePicker
