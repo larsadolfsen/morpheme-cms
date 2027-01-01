@@ -506,7 +506,7 @@ async function documents({ type, action, ...input }, gateway, options) {
   return json(await list[action](input));
 }
 
-const READS = ['list', 'open', 'links'];
+const READS = ['list', 'open', 'links', 'uses'];
 
 async function repositoryDocuments(input, repository, options) {
   if (!READS.includes(input.action)) await repository.repairCopies();

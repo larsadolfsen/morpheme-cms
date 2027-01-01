@@ -3,13 +3,26 @@ import AppConnection from './AppConnection';
 import AppKeys from './AppKeys';
 import { isMcpToken, secretFields } from '../lib/appDefinition.mjs';
 import AppNotificationSwitches from './AppNotificationSwitches';
+import type { BlockUses } from './blockUses';
 import type { RepoFile } from './editor/data/save/github';
 import type { Env } from './editor/shell/App';
 import type { SiteApp } from './apps';
 import { appType } from './editor/data/notifications/notificationData';
 import { siteText } from './i18n';
 
-export default function AppSettingsTab({ app, env, files, enabled }: { app: SiteApp; env: Env; files: RepoFile[]; enabled: boolean }) {
+export default function AppSettingsTab({
+  app,
+  uses,
+  env,
+  files,
+  enabled,
+}: {
+  app: SiteApp;
+  uses: BlockUses;
+  env: Env;
+  files: RepoFile[];
+  enabled: boolean;
+}) {
   const keys = secretFields(app.settings?.fields).filter((field) => !isMcpToken(field.name, app.mcp));
   const notifies = Object.entries(app.notifications?.types ?? {}).map(([id, label]) => ({
     label: siteText(label),
@@ -24,7 +37,7 @@ export default function AppSettingsTab({ app, env, files, enabled }: { app: Site
       )}
       {app.mcp && enabled && <AppConnection app={app} />}
       {enabled && keys.length > 0 && <AppKeys app={app} fields={keys} />}
-      <AppAdds app={app} env={env} files={files} on />
+      <AppAdds app={app} uses={uses} env={env} files={files} on />
       {notifies.length > 0 && <AppNotificationSwitches notifies={notifies} />}
     </>
   );

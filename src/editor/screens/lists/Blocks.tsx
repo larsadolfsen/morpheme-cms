@@ -1,8 +1,8 @@
 import type { RepoFile } from '../../data/save/github';
-import { useKept, SearchRow, Choice, Filters } from '../../../ui';
-import { useState, useMemo } from 'react';
+import { useKept, SearchRow, Choice, Filters, SupportingText } from '../../../ui';
+import { useState } from 'react';
 import { blockParts, blockGroups } from '../../data/settings/site';
-import { pagesWith } from '../../../BlockSettings';
+import { useBlockUses } from '../../../blockUses';
 import { type Part, byText } from '../../../schema';
 import { headed, letterOf } from '../../../Sheet';
 import { t } from '../../../i18n';
@@ -32,8 +32,9 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   });
   const [group, setGroup] = useKept('blocks-group', '');
   const [use, setUse] = useKept<Use>('blocks-use', '');
-  const used = useMemo(() => new Set(blockParts.filter((p) => pagesWith(p.id, files).length).map((p) => p.id)), [files]);
-  const bothUses = blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
+  const { uses, known, problem } = useBlockUses(files);
+  const isUsed = (part: Part) => !!uses.get(part.id)?.length;
+  const bothUses = known && blockParts.some(isUsed) && !blockParts.every(isUsed);
   const shownUse = bothUses ? use : '';
   const shownGroup = blockGroups.some((g) => g.title === group) ? group : '';
 
@@ -45,8 +46,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   }
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const fits = (p: Part) =>
-    words.every((w) => p.label.toLowerCase().includes(w)) && (!shownUse || used.has(p.id) === (shownUse === 'used'));
+  const fits = (p: Part) => words.every((w) => p.label.toLowerCase().includes(w)) && (!shownUse || isUsed(p) === (shownUse === 'used'));
   const inGroups = blockGroups
     .filter((g) => !shownGroup || g.title === shownGroup)
     .map((g) => ({ title: g.title, parts: g.parts.filter(fits) }))
@@ -106,6 +106,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
           ))}
         </ChipSet>
       )}
+      {problem && <SupportingText medium>{problem}</SupportingText>}
       {!inGroups.length ? (
         <p className="mo-editor-library-empty">{t.common.noMatch}</p>
       ) : sort === 'group' ? (
