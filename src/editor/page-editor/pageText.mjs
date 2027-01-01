@@ -403,10 +403,19 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     },
     /** Takes out the blocks with these IDs. @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @returns {Change} */
     remove: (docs, ids) => ({ cuts: placesOf(docs).filter(({ id }) => ids.includes(id)) }),
-    /** Puts a block right after the one with this ID. @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string} copyId @returns {Change} */
-    duplicate: (docs, id, copyId) => {
-      const { mark, to } = placesOf(docs).find((place) => place.id === id);
-      return { cuts: [], into: mark, at: to, parts: [schema.nodes.fixed.create({ source: `::block{#${copyId}}` })] };
+    /** Puts a block after the last of the blocks `ids`, else after the part with the caret, else at the end. From above the text it goes to its start.
+     * @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string[]} [ids] @param {{ mark: Mark, pos: number }} [caret] @returns {Change} */
+    insert: (docs, id, ids = [], caret) => {
+      const places = placesOf(docs);
+      const hasCaret = ({ mark, from, to }) => mark === caret?.mark && from <= caret.pos && caret.pos < to;
+      const isAbove = caret && !places.some(({ mark }) => mark === caret.mark);
+      const after = places.findLast((place) => ids.includes(place.id)) ?? places.find(hasCaret) ?? (isAbove ? undefined : places.at(-1));
+      return {
+        cuts: [],
+        into: after?.mark ?? places[0].mark,
+        at: after?.to ?? 0,
+        parts: [schema.nodes.fixed.create({ source: `::block{#${id}}` })],
+      };
     },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */

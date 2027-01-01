@@ -1341,6 +1341,30 @@ describe('/api/content', () => {
       else assert.deepEqual((await nest()).ids, ['first', 'panel']);
       assert.equal(!(await gateway.get(writer, { id: 'inner' })).value, inFiles);
 
+      const pictured = card('pictured', 'Pictured');
+      const shown = (contentUrl) => ({ '@type': 'ImageObject', contentUrl, description: 'A cat' });
+      pictured.itemListElement[0].item.image = shown('/images/a.png');
+      pictured.itemListElement.push({ '@type': 'ListItem', '@id': 'pictured-2', position: 2, item: shown('/images/b.png') });
+      await change(`${first}\n\n::block{#pictured}`, [pictured]);
+      const { rows: kept2 } = await list.open({ url: '/about/' });
+      const recordAt = (contentUrl) => kept2.filter((row) => row.contentUrl === contentUrl);
+      const entries = kept2.find((row) => row['@id'] === 'pictured').itemListElement;
+      assert.deepEqual(recordAt('/images/a.png').length, 1, 'an image the site has keeps its one record');
+      assert.deepEqual(entries[0].item.image, { '@id': recordAt('/images/a.png')[0]['@id'], description: 'A cat' });
+      assert.equal(entries[1].item['@id'], recordAt('/images/b.png')[0]['@id']);
+      assert.equal(entries[1].item.contentUrl, undefined);
+
+      const featured = card('featured', 'Featured');
+      featured.itemListElement[0].item.image = shown('/images/c.png');
+      const { page: before } = await list.open({ url: '/about/' });
+      const both = { ...before, image: { contentUrl: '/images/c.png', description: 'A cat' }, text: `${first}\n\n::block{#featured}` };
+      await list.save({ page: both, rows: [featured], openedAt: before.dateModified });
+      const { page: saved3, rows: kept3 } = await list.open({ url: '/about/' });
+      const { image, ...imageless } = saved3;
+      const block = kept3.find((row) => row['@id'] === 'featured');
+      assert.equal(image['@id'], block.itemListElement[0].item.image['@id'], 'a new image the page and a new block share has one record');
+      await list.save({ page: { ...imageless, text: first }, openedAt: saved3.dateModified });
+
       const person = { '@type': 'Person', '@id': 'someone', blockType: 'a', role: 'admin' };
       await assert.rejects(change(`${first}\n\n::block{#someone}`, [person]), /not a block/);
 

@@ -13,7 +13,7 @@ import { useMediaPicker } from './useMediaPicker';
 export function useImagePick(env: Env) {
   const images = useUploads(env);
   const media = takesUploads() ? env.media : env.media.filter(({ path }) => !isUploadPath(path));
-  const [pickImage, picker] = useMediaPicker(media, images, env.files);
+  const [pickImage, picker, pickImages] = useMediaPicker(media, images, env.files);
   const keepPicked = async (document: object) => {
     const used = images.usedIn(JSON.stringify(document));
     if (!used.length) return;
@@ -27,5 +27,5 @@ export function useImagePick(env: Env) {
     for (const { path, content } of records) if (typeof content === 'string') env.onSaved({ path, oid: oids[path], text: content });
     images.markSaved(used);
   };
-  return { pickImage, picker, keepPicked };
+  return { pickImage, pickImages, picker, keepPicked };
 }

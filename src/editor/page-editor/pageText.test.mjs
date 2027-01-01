@@ -222,7 +222,13 @@ function changing(text, places, planOf) {
 /** The page after its blocks `ids` moved one place up (-1) or down (1), or why they can't move. */
 const moving = (text, ids, by, places) => changing(text, places, (opened, docs) => opened.move(docs, ids, by));
 const removing = (text, ids, places) => changing(text, places, (opened, docs) => opened.remove(docs, ids));
-const duplicating = (text, id, copyId, places) => changing(text, places, (opened, docs) => opened.duplicate(docs, id, copyId));
+/** The page after the block `id` is put in after the blocks `ids`, after the part with `typed`, or at the end. */
+const inserting = (text, id, { ids, typed } = {}, places) =>
+  changing(text, places, (opened, docs) => {
+    let caret;
+    for (const mark in docs) docs[mark].descendants((node, pos) => void (typed && node.text?.includes(typed) && (caret = { mark, pos })));
+    return opened.insert(docs, id, ids, caret);
+  });
 
 test('a block moves past the part beside it, and the rest of the text stays exactly as it was', () => {
   const text = 'Some  *text*\n\n* one\n* two\n\n::block{#b1}\n\n| a |\n|---|\n\nLast  one\n';
@@ -335,8 +341,24 @@ test('a removed block takes only its own line, and the parts around it stay as t
 });
 
 test('a copy of a block stands right after it, also in a section', () => {
-  assert.equal(duplicating('Hi\n\n::block{#b1}\n\nSome  *text*\n', 'b1', 'b2'), 'Hi\n\n::block{#b1}\n\n::block{#b2}\n\nSome  *text*\n');
+  assert.equal(
+    inserting('Hi\n\n::block{#b1}\n\nSome  *text*\n', 'b2', { ids: ['b1'] }),
+    'Hi\n\n::block{#b1}\n\n::block{#b2}\n\nSome  *text*\n',
+  );
   const section = '# About\n\n<div data-section="surface"></div>\n\n## Hours\n\n::block{#b1}';
   for (const places of [undefined, ['heading', 'intro', 'text']])
-    assert.equal(duplicating(section, 'b1', 'b2', places), `${section}\n\n::block{#b2}`);
+    assert.equal(inserting(section, 'b2', { ids: ['b1'] }, places), `${section}\n\n::block{#b2}`);
+});
+
+test('a new block goes after the selected blocks, else after the part with the caret, else last', () => {
+  const text = '# About\n\nHi\n\n* one\n* two\n\n::block{#b1}\n\n<div data-section="surface"></div>\n\n## Hours\n\nOpen  daily\n';
+  const after = (part) => text.replace(part, `${part}\n\n::block{#b2}`);
+  for (const places of [undefined, ['heading', 'intro', 'text']]) {
+    assert.equal(inserting(text, 'b2', { ids: ['b1'], typed: 'Hi' }, places), after('::block{#b1}'));
+    assert.equal(inserting(text, 'b2', { typed: 'one' }, places), after('* one\n* two'));
+    assert.equal(inserting(text, 'b2', { typed: 'Hours' }, places), after('## Hours'));
+    assert.equal(inserting(text, 'b2', { typed: 'About' }, places), after('# About'));
+    assert.equal(inserting(text, 'b2', {}, places), after('Open  daily'));
+  }
+  assert.equal(inserting('', 'b1'), '::block{#b1}');
 });
