@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { headingIdOf, parseBlock, splitBlocks } from '../lib/blocks.mjs';
 import { introOf, sectionClass, sectionsOf } from '../lib/text-sections.mjs';
+import { parseMarker } from '../lib/section-marker.mjs';
 import { h1Section, withoutH1 } from '../lib/without-h1.mjs';
 import { BREAKPOINTS, type Breakpoint } from '../lib/breakpoints.mjs';
 import { processor } from '../lib/markdown';
@@ -11,8 +12,9 @@ import { autoLinkTree, linkPattern } from '../lib/autolink-tree.mjs';
 import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
-import { preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
+import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { shownAt } from './images';
+import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
@@ -23,7 +25,7 @@ import { useFormPages } from './editor/shell/FormFrame';
 import { useKeepScroll } from './editor/hooks/useKeepScroll';
 import { replace } from './editor/shell/nav';
 import { t } from './i18n';
-import { frameOf } from '../lib/imageLoading.mjs';
+import { frameHtml, frameOf } from '../lib/imageLoading.mjs';
 
 export type PageDraft = {
   shell: string | string[];
@@ -112,13 +114,13 @@ export async function siteShell(addresses: string | string[], has: string): Prom
   throw new Error(t.preview.notHere);
 }
 
-export async function documentHtml(doc: Document): Promise<string> {
-  doc.querySelectorAll('img').forEach((img) => {
+async function frameImages(root: Document | DocumentFragment) {
+  root.querySelectorAll('img').forEach((img) => {
     const built = img.hasAttribute('data-built');
     img.removeAttribute('data-built');
-    if (built || img.closest('.mo-image-frame')) return;
+    if (built || img.closest('.mo-image-frame, .mo-is-not-prose')) return;
     const outer = img.parentElement?.tagName === 'PICTURE' ? img.parentElement : img;
-    const box = doc.createElement('span');
+    const box = document.createElement('span');
     box.className = frameOf({ sized: false })?.className ?? 'mo-image-frame';
     const w = Number(img.getAttribute('width'));
     const h = Number(img.getAttribute('height'));
@@ -127,9 +129,58 @@ export async function documentHtml(doc: Document): Promise<string> {
     box.append(outer);
   });
   await Promise.all(
-    [...doc.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
+    [...root.querySelectorAll('img')].map(async (img) => img.setAttribute('src', await inline(img.getAttribute('src') ?? ''))),
   );
+}
+
+export async function documentHtml(doc: Document): Promise<string> {
+  await frameImages(doc);
+  for (const fallback of doc.querySelectorAll('noscript')) fallback.replaceWith(...fallback.childNodes);
+  const policy = doc.createElement('meta');
+  policy.httpEquiv = 'Content-Security-Policy';
+  policy.content = "script-src 'none'";
+  doc.head.prepend(policy);
   return `<!doctype html>\n${doc.documentElement.outerHTML}`;
+}
+
+const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+const sectionImage = ({ image, alt }: { image?: string; alt?: string }, data: BlockData) =>
+  image
+    ? frameHtml(`<img src="${attr(shownAt(image))}" alt="${attr(resolveAlt({ alt: alt ?? '' }, data.libraryAlt?.(image)).alt)}">`, {
+        className: 'mo-text-section__image',
+        sized: false,
+      })
+    : '';
+
+function partHtml(part: string, data: BlockData) {
+  const types = siteBlocks.map((b) => b.type);
+  return sectionsOf(part)
+    .map((run) => {
+      const inner = splitBlocks(run.html, types)
+        .map((p, i, parts) => {
+          if ('html' in p) return withLibraryAlt(p.html, data.libraryAlt);
+          const above = parts[i - 1];
+          return blockHtml(p.type, p.props, data, headingIdOf(above && 'html' in above ? above.html : ''));
+        })
+        .join('');
+      return run.color === null ? inner : `<section class="${sectionClass(run.color, run)}">${sectionImage(run, data)}${inner}</section>`;
+    })
+    .join('');
+}
+
+/** What the site draws for a part of a page's text, or for a section's image when the part is the section's marker. A block the
+ * editor doesn't know shows a placeholder. */
+export async function partNodes(markdown: string, data: BlockData): Promise<DocumentFragment> {
+  const box = document.createElement('template');
+  const section = parseMarker(markdown);
+  box.innerHTML = section ? sectionImage(section, data) : partHtml(await pageHtml(markdown, data.path ?? ''), data);
+  for (const block of box.content.querySelectorAll('[data-block]')) {
+    const about = aboutUnknown(block.getAttribute('data-block')!);
+    block.outerHTML = htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={t.blocks.unknown.label} supporting={about} />);
+  }
+  await frameImages(box.content);
+  return box.content;
 }
 
 export async function pageDocument(draft: PageDraft): Promise<string> {
@@ -180,28 +231,9 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
       }
       leadBox.innerHTML = lead;
     }
-    const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
-    const types = siteBlocks.map((b) => b.type);
-    const runs = (part: string) =>
-      sectionsOf(part)
-        .map((run) => {
-          const inner = splitBlocks(run.html, types)
-            .map((p, i, parts) => {
-              if ('html' in p) return withLibraryAlt(p.html, draft.data.libraryAlt);
-              const above = parts[i - 1];
-              return blockHtml(p.type, p.props, draft.data, headingIdOf(above && 'html' in above ? above.html : ''));
-            })
-            .join('');
-          if (run.color === null) return inner;
-          const image = run.image
-            ? `<img class="mo-text-section__image" src="${attr(shownAt(run.image))}" alt="${attr(resolveAlt({ alt: run.alt ?? '' }, draft.data.libraryAlt?.(run.image)).alt)}">`
-            : '';
-          return `<section class="${sectionClass(run.color, run)}">${image}${inner}</section>`;
-        })
-        .join('');
     const { intro, rest: below } = h1Settings && !text.closest('[data-side]') ? introOf(rest) : { intro: '', rest };
-    setH1Panel(doc, h1Settings, runs(intro));
-    text.innerHTML = runs(below);
+    setH1Panel(doc, h1Settings, partHtml(intro, draft.data));
+    text.innerHTML = partHtml(below, draft.data);
   }
   return documentHtml(doc);
 }

@@ -1,6 +1,20 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, type ReactNode } from 'react';
 
-export function PageFrame({ html, width, title, part }: { html: string; width: number; title: string; part?: string }) {
+export function PageFrame({
+  html,
+  width,
+  title,
+  part,
+  onReady,
+  children,
+}: {
+  html: string;
+  width: number;
+  title: string;
+  part?: string;
+  onReady?: (frame: HTMLIFrameElement) => void;
+  children?: ReactNode;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [cut, setCut] = useState<{ top: number; height: number } | null>(null);
@@ -13,6 +27,7 @@ export function PageFrame({ html, width, title, part }: { html: string; width: n
   }, []);
   const scale = size.width ? Math.min(1, size.width / width) : 1;
   const measure = (frame: HTMLIFrameElement) => {
+    if (onReady) return onReady(frame);
     const doc = frame.contentDocument;
     if (doc) doc.documentElement.inert = true;
     const el = part && doc?.querySelector(part);
@@ -28,13 +43,14 @@ export function PageFrame({ html, width, title, part }: { html: string; width: n
         <iframe
           title={title}
           srcDoc={html}
-          sandbox="allow-same-origin"
-          tabIndex={-1}
+          sandbox={onReady ? 'allow-same-origin allow-scripts' : 'allow-same-origin'}
+          tabIndex={onReady ? undefined : -1}
           className="mo-editor-block-preview-iframe"
           style={{ width, height, top: -(cut?.top ?? 0) * scale, transform: `translateX(-50%) scale(${scale})` }}
           onLoad={(e) => measure(e.currentTarget)}
         />
       )}
+      {children}
     </div>
   );
 }
