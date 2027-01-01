@@ -17,7 +17,7 @@ import { storageProblems } from '../lib/storage/providers.mjs';
  *   (docs/gateway/storage-providers.md, "Storage providers", and docs/gateway/media.md, "Media providers"): `content` is `'d1'`,
  *   `'sqlite'` or `'github'`, `fallback` is `'github'` or nothing, and `media` is `'r2'` or `'folder'`. A site with two database
  *   providers, or none named, fails its check.
- * @property {{ provider: string; pages?: 'cached' }} [deploy] Which host makes a change to the site's content show
+ * @property {{ provider: string; pages?: 'cached' | 'html' }} [deploy] Which host makes a change to the site's content show
  *   (docs/gateway/deploy.md, "The deploy contract"), like `{ provider: 'cloudflare', pages: 'cached' }`. A site whose content is in
  *   a database names it, or fails its check.
  */
@@ -128,8 +128,8 @@ const deployProblems = (deploy, storage) => {
       : ["deploy is missing: name the host in src/site/config.ts, like deploy: { provider: 'cloudflare', pages: 'cached' }."];
   const problems = [];
   if (deploy.provider !== 'cloudflare') problems.push(`deploy.provider is "${deploy.provider}", and only "cloudflare" is built.`);
-  if (deploy.pages !== undefined && deploy.pages !== 'cached')
-    problems.push(`deploy.pages is "${deploy.pages}", and only "cached" is built.`);
+  if (deploy.pages !== undefined && !['cached', 'html'].includes(deploy.pages))
+    problems.push(`deploy.pages is "${deploy.pages}", and must be "cached" or "html".`);
   return problems;
 };
 

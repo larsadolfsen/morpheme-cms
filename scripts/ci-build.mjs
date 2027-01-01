@@ -114,7 +114,12 @@ async function main() {
     step('npm', ['run', 'check:editor']);
   }
   const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim();
-  step('npm', ['run', 'build'], { ...process.env, MORPHEME_CONTENT_CHECKED: head, ...(siteUrl ? { MORPHEME_LIVE_URL: siteUrl } : {}) });
+  step('npm', ['run', 'build'], {
+    ...process.env,
+    MORPHEME_LIVE_CONTENT: '1',
+    MORPHEME_CONTENT_CHECKED: head,
+    ...(siteUrl ? { MORPHEME_LIVE_URL: siteUrl } : {}),
+  });
 }
 
 /**
