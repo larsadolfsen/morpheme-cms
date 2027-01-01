@@ -51,6 +51,4 @@ export const promotions = {
     thisAfterOther: (name: string) => `This one shows there once ${name} is published.`,
     last: () => 'The one published last shows there.',
   },
-  commitImage: 'Editor: add an image to a promotion',
-  addedImage: 'an image added to a promotion',
 };

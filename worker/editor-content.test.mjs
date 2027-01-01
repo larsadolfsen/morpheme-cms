@@ -1006,6 +1006,58 @@ describe('/api/content', () => {
     assert.match(await shown(), /row-u9abc\.png.*From the database.*file\.png.*From the file/s);
   });
 
+  test('a post is saved with another image, its own alt text and another date, wherever the post and the image are kept', async () => {
+    const LIBRARY = { '@type': 'ImageObject', '@id': 'u9abc', contentUrl: '/media/2026/12/row-u9abc.png', description: 'A row' };
+    const post = '---\nid: p9\ntitle: News\ndate: "2026-12-01"\nimage: /images/old.png\nimageAlt: Old\n---\n\nHello\n';
+    const other = '---\nid: p8\ntitle: Other\ndate: "2026-12-01"\nimage: /images/file.png\n---\n\nHi\n';
+    const made = async ({ database, inFile }) => {
+      const files = repository({ 'src/content/blog/other.md': other, ...(inFile ? { 'src/content/blog/news.md': post } : {}) });
+      const storage = database ? openStorage(sqliteConnection(':memory:')) : undefined;
+      await storage?.setup();
+      const router = database ? withFallback(storage, githubProvider(files)) : githubProvider(files);
+      const gateway = { ...gatewayStorage(router), schedule: gatewaySchedule(router) };
+      if (database) await gateway.save(writer, [{ document: { ...LIBRARY, creativeWorkStatus: 'Draft' }, openedAt: null }]);
+      const document = { '@type': 'BlogPosting', '@id': 'p9', name: 'News', url: '/news/', text: 'Hello', datePublished: '2026-12-01' };
+      if (!inFile) await gateway.save(writer, [{ document, openedAt: null }]);
+      const holder = inFile ? gateway : gatewayStorage(storage);
+      return { gateway, files, holder, list: pageList(gateway, { writer }) };
+    };
+    for (const where of [
+      { database: true, inFile: false },
+      { database: true, inFile: true },
+      { database: false, inFile: true },
+    ]) {
+      const { gateway, files, holder, list } = await made(where);
+      const change = async (fields) => {
+        const { page } = await list.open({ url: '/news/' });
+        await list.save({ page: { ...page, ...fields(page) }, openedAt: page.dateModified });
+        const saved = await list.open({ url: '/news/' });
+        await list.publish({ id: 'p9', openedAt: saved.page.dateModified });
+        const live = (await gateway.get({ kind: 'visitor' }, { id: 'p9' })).value;
+        const record = (await holder.get({ kind: 'visitor' }, { id: live.image['@id'] })).value;
+        const { contentUrl, description, decorative } = { ...record, ...live.image };
+        assert.deepEqual(saved.rows.find((row) => row['@id'] === saved.page.image['@id'])?.contentUrl, contentUrl);
+        return [live.datePublished, contentUrl, description || undefined, decorative];
+      };
+      const own = { contentUrl: '/images/file.png', description: 'For this post' };
+      assert.deepEqual(await change(() => ({ image: own, datePublished: '2026-12-24' })), [
+        '2026-12-24',
+        '/images/file.png',
+        'For this post',
+        undefined,
+      ]);
+      const use = (fields) => (page) => ({ image: { ...page.image, ...fields } });
+      assert.equal((await change(use({ description: 'Another text' })))[2], 'Another text');
+      assert.equal((await change(use({ description: '' })))[2], undefined);
+      assert.equal((await change(use({ decorative: true })))[3], true);
+      if (where.database) {
+        const [, address, alt] = await change(() => ({ image: { contentUrl: LIBRARY.contentUrl } }));
+        assert.deepEqual([address, alt], [LIBRARY.contentUrl, 'A row']);
+      }
+      assert.ok(!files.store.get('src/content/blog/other.md').includes('For this post'));
+    }
+  });
+
   test('on GitHub, a page does not get a line for the block of an archived page', async () => {
     const files = repository({
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',

@@ -6,8 +6,8 @@ import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/mar
 import { recordsIn } from '../../fileRecords.mjs';
 import { choose } from '../../ask';
 import { t } from '../../i18n';
-import { libraryAltOf } from '../../imageAlt.mjs';
-import { documentHtml, pageDocument, partNodes, siteShell } from '../../pagePreview';
+import { libraryAltOf, resolveAlt } from '../../imageAlt.mjs';
+import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
 import { ScheduleDialog } from '../../ScheduleDialog';
@@ -32,10 +32,13 @@ import { collectionsFor } from '../data/settings/site';
 import { useFocusWhile } from '../hooks/focus';
 import { useAtLeast } from '../hooks/useAtLeast';
 import type { Env } from '../shell/App';
+import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
-import type { Typed, Typing } from './pageTyping';
+import { PostTopPopover } from './PostTopPopover';
+import { altOf } from './imageUse.mjs';
+import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
 
@@ -56,6 +59,9 @@ type MenuOf = 'save' | 'publish' | 'status';
 type Work = { is: 'ready'; close?: boolean } | { is: 'saving' } | { is: 'failed'; text: string; again?: () => void };
 
 const rowsById = ({ rows = [] }: OpenedPage) => new Map(rows.map((row) => [row['@id'], row]));
+
+const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
+const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
 
 function blockData({ url }: Record<string, any>, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
@@ -90,6 +96,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
     post: page['@type'] === 'BlogPosting',
+    date: page.datePublished ?? page.dateModified,
     image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true } : null,
     body,
     data: blockData(page, env),
@@ -114,11 +121,12 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     nowTyped.current = now;
     setTyped(now);
   };
+  const { pickImage, picker, keepPicked } = useImagePick(env);
   const open = async (from: Typed | null = null) => {
     const found = await openPage(url);
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
-    if (from && (nowTyped.current?.name !== from.name || nowTyped.current.text !== from.text)) return;
+    if (from && !sameEdits(from, nowTyped.current!)) return;
     setOpened(found);
     setDrawing(({ times }) => ({ html, times: times + 1 }));
   };
@@ -132,10 +140,21 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const data = blockData(page, env);
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const isPlaced = (id: string) => isHeldRow(byId.get(id));
+    let shown: PostTop;
+    const showTop = async (top: PostTop) => {
+      shown = top;
+      const doc = frame.contentDocument!;
+      drawPostDate(doc, top.datePublished ?? page.dateModified);
+      const record = byId.get(top.image?.['@id']);
+      const src = top.image?.contentUrl ?? record?.contentUrl;
+      if (!src) return;
+      const here = await inline(src);
+      if (shown === top) drawPostImage(doc, here, resolveAlt(altOf(top.image!, record), data.libraryAlt(src)).alt);
+    };
     let left = false;
     let started: Typing | undefined;
     import('./pageTyping')
-      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, draw, keepTyped))
+      .then(({ startTyping }) => startTyping(frame.contentDocument!, page, isPlaced, draw, showTop, keepTyped))
       .then((it) => {
         if (left) return it.destroy();
         started = it;
@@ -151,7 +170,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const post = page?.['@type'] === 'BlogPosting';
   const list = post ? 'blog' : 'pages';
   const back = `#list/${list}`;
-  const isDirty = (now: Typed | null) => !!now && (now.name !== page!.name || now.text !== page!.text);
+  const isDirty = (now: Typed | null) => !!now && !sameEdits(now, page!);
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
@@ -160,18 +179,21 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, close = false) => {
     const now = nowTyped.current;
     if (saving || !page || !now) return false;
-    const { name, text } = now;
+    const edits = editsOf(now);
     setWork({ is: 'saving' });
     try {
       let current = page;
       let copied = false;
       const keep = (saved: SavedPage) => {
-        copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf({ text })}`;
-        current = { ...saved.page, name, text };
+        copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
+        current = { ...saved.page, ...edits };
         setOpened({ ...opened, ...saved, page: current });
         changed.current = true;
       };
-      if (isDirty(now)) keep(await savePage({ ...page, name, text }));
+      if (isDirty(now)) {
+        await keepPicked(edits);
+        keep(await savePage({ ...page, ...edits }));
+      }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});
       setWork({ is: 'ready', close });
@@ -325,6 +347,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       {drawing.times ? (
         <PageFrame key={drawing.times} html={drawing.html} width={width} title={page!.name} onReady={setFrame}>
           {typing && typed && <TextToolbar selected={typed.selected} frame={frame!} typing={typing} />}
+          {typing && typed?.picked && (
+            <PostTopPopover
+              key={typed.picked.mark}
+              typed={typed}
+              picked={typed.picked}
+              record={rowsById(opened!).get(typed.image?.['@id'])}
+              library={(src) => blockData(page!, env).libraryAlt(src)}
+              frame={frame!}
+              typing={typing}
+              pickImage={pickImage}
+            />
+          )}
         </PageFrame>
       ) : (
         <EmptyNote busy={!problem}>{problem || t.app.loading}</EmptyNote>
@@ -339,6 +373,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <SiteIconButton icon="redo" label={t.text.redo} disabled={!typed?.canRedo} onClick={typing?.redo} />
         <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
       </SiteToolbar>
+      {picker}
       {scheduling && (
         <ScheduleDialog
           times={opened!.times ?? {}}

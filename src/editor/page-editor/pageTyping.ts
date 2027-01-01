@@ -12,28 +12,46 @@ import checkIcon from 'virtual:icon/check';
 import { checkMarks } from '../../checkMarks.mjs';
 import { markdownNow } from '../../../lib/markdown';
 import { parseMarker } from '../../../lib/section-marker.mjs';
+import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
 import { keptIn, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { editLink, hasMark, linkAt } from './textLink';
 
 type Mark = 'strong' | 'emphasis';
 type Region = ReturnType<typeof pageText>['regions'][number];
-export type Typed = {
+/** The post's featured image and date, which are changed where they stand. */
+export type PostTop = { image?: Record<string, any>; datePublished?: string };
+export type Typed = PostTop & {
   name: string;
   text: string | undefined;
   canUndo: boolean;
   canRedo: boolean;
   /** What is selected, in the frame's window, and which marks it has; null when nothing is. */
-  selected: { top: number; bottom: number; left: number; right: number; marks: string[] } | null;
+  selected: (Place & { marks: string[] }) | null;
+  /** The image or the date that is being changed, in the frame's window. */
+  picked: { mark: Picked; place: Place } | null;
 };
-export type Typing = { undo: () => void; redo: () => void; toggle: (mark: Mark) => void; link: () => void; destroy: () => void };
+export type Typing = {
+  undo: () => void;
+  redo: () => void;
+  toggle: (mark: Mark) => void;
+  link: () => void;
+  /** Changes the post's image or date. With `joins`, changes in a row are undone as one. */
+  edit: (change: PostTop, joins?: boolean) => void;
+  closePicked: () => void;
+  destroy: () => void;
+};
 
 const PLACES = ['heading', 'lead', 'intro', 'text', 'end'] as const;
+type Picked = 'image' | 'date';
+type Step = { undo: () => void; redo: () => void; joins?: boolean };
+
 const FRAME_STYLE = `
 [contenteditable] { outline: none; white-space: pre-wrap; overflow-wrap: break-word; }
 [contenteditable='false']:not(pre) { white-space: normal; }
 [contenteditable] :is(ol, ul):not([data-spread='true'], :has(> [data-spread='true'])) > li > p { margin-block: 0; }
 [contenteditable] img:not([src]) { display: inline; margin: 0; }
+[data-editor='image'], [data-editor='date'] { cursor: pointer; }
 `;
 
 function leaveOnly(el: Element, open: Element[]) {
@@ -61,12 +79,14 @@ const lowerHeadings = (level: number) =>
   });
 
 /** Makes the texts of the drawn page editable. `draw` gives what the site shows for a part of the text that isn't typed in,
- * `isPlaced` whether the page has the block with an ID, and `onChange` hears the page's name and text after each change. */
+ * `isPlaced` whether the page has the block with an ID, `showTop` draws a post's image and date, and `onChange` hears what the page
+ * holds after each change. */
 export async function startTyping(
   doc: Document,
   page: Record<string, any>,
   isPlaced: (id: string) => boolean,
   draw: (source: string) => Promise<DocumentFragment>,
+  showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
 ): Promise<Typing> {
   const editor = textEditor().use(checkMarks(checkIcon));
@@ -123,12 +143,14 @@ export async function startTyping(
       : [quotes(), ...shared, ...(mark === 'lead' ? [] : [...shortcuts, lowerHeadings(topLevel), sectionImages]), history()];
 
   const views: EditorView[] = [];
-  const done: EditorView[] = [];
-  const undone: EditorView[] = [];
+  const done: Step[] = [];
+  const undone: Step[] = [];
   let active: EditorView | null = null;
   let replays = false;
   let selected: Typed['selected'] = null;
+  let picked: Picked | null = null;
   let now: { name: string; text: string | undefined };
+  let top: PostTop = { image: page.image, datePublished: page.datePublished };
 
   const selectedIn = (view: EditorView) => {
     const { selection } = view.state;
@@ -157,7 +179,14 @@ export async function startTyping(
   };
   const tell = () => {
     selected = active && selectedIn(active);
-    onChange({ ...now, canUndo: done.length > 0, canRedo: undone.length > 0, selected });
+    onChange({
+      ...now,
+      ...top,
+      canUndo: done.length > 0,
+      canRedo: undone.length > 0,
+      selected,
+      picked: picked && { mark: picked, place: placeOf(picked)!.getBoundingClientRect() },
+    });
   };
   const change = (view: EditorView, allows: Region['allows'], tr: Transaction) => {
     const { state } = view.state.applyTransaction(tr);
@@ -166,32 +195,59 @@ export async function startTyping(
     view.updateState(state);
     if (views.length < regions.length) return;
     if (!replays && undoDepth(state) !== undoDepth(before)) {
-      done.push(view);
+      done.push({ undo: () => replay(view, undo), redo: () => replay(view, redo) });
       undone.length = 0;
     }
     if (!state.doc.eq(before.doc)) read();
     tell();
   };
-  const replay = (from: EditorView[], to: EditorView[], run: typeof undo) => {
-    const view = from.pop();
-    if (!view) return;
+  const replay = (view: EditorView, run: typeof undo) => {
     replays = true;
     run(view.state, view.dispatch);
     replays = false;
-    to.push(view);
     view.focus();
+  };
+  const step = (from: Step[], to: Step[], run: 'undo' | 'redo') => {
+    const last = from.pop();
+    if (!last) return;
+    last[run]();
+    to.push(last);
     tell();
   };
-  const onUndo = () => replay(done, undone, undo);
-  const onRedo = () => replay(undone, done, redo);
+  const onUndo = () => step(done, undone, 'undo');
+  const onRedo = () => step(undone, done, 'redo');
+  const undoes = (e: KeyboardEvent) => {
+    const redoes = pressed(e, 'Mod+Shift+Z') || pressed(e, 'Mod+Y');
+    if (!redoes && !pressed(e, 'Mod+Z')) return false;
+    e.preventDefault();
+    if (redoes) onRedo();
+    else onUndo();
+    return true;
+  };
+  const putTop = (next: PostTop) => {
+    top = next;
+    showTop(top);
+  };
+  const edit = (change: PostTop, joins = false) => {
+    const before = top;
+    const redoes = () => putTop({ ...before, ...change });
+    const last = done.at(-1);
+    if (joins && last?.joins) last.redo = redoes;
+    else done.push({ joins, undo: () => putTop(before), redo: redoes });
+    undone.length = 0;
+    redoes();
+    tell();
+  };
+  const pick = (mark: Picked | null) => {
+    if (picked === mark) return;
+    picked = mark;
+    const last = done.at(-1);
+    if (last) last.joins = false;
+    tell();
+  };
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {
-    const redoes = pressed(e, 'Mod+Shift+Z') || pressed(e, 'Mod+Y');
-    if (redoes || pressed(e, 'Mod+Z')) {
-      if (redoes) onRedo();
-      else onUndo();
-      return true;
-    }
+    if (undoes(e)) return true;
     const { mark } = regions[at];
     const enters = e.key === 'Enter' && !e.isComposing && (mark === 'heading' || mark === 'lead');
     const by = e.key === 'ArrowUp' ? -1 : enters || e.key === 'ArrowDown' ? 1 : 0;
@@ -214,7 +270,8 @@ export async function startTyping(
   style.textContent = FRAME_STYLE;
   doc.head.append(style);
   const mounts = regions.map(({ mark }) => (mark === 'lead' ? (placeOf(mark)!.firstElementChild as HTMLElement) : placeOf(mark)!));
-  leaveOnly(doc.body, mounts);
+  const picks = (['image', 'date'] as const).filter(placeOf);
+  leaveOnly(doc.body, [...mounts, ...picks.map((mark) => placeOf(mark)!)]);
   const plain = () => ({ dom: doc.createElement('span') });
   regions.forEach((region, at) => {
     const view: EditorView = new EditorView(
@@ -245,7 +302,13 @@ export async function startTyping(
     );
     views.push(view);
   });
-  doc.addEventListener('scroll', () => selected && tell(), { passive: true });
+  for (const mark of picks) placeOf(mark)!.addEventListener('click', () => pick(mark));
+  doc.addEventListener('pointerdown', ({ target }) => picked && !placeOf(picked)!.contains(target as Element) && pick(null));
+  const moved = () => (selected || picked) && tell();
+  doc.addEventListener('scroll', moved, { passive: true });
+  doc.addEventListener('load', moved, { capture: true });
+  const onKey = (e: KeyboardEvent) => !e.defaultPrevented && !(e.target as Element).closest('input, textarea, dialog') && undoes(e);
+  for (const place of [doc, document]) place.addEventListener('keydown', onKey);
   read();
   tell();
 
@@ -258,7 +321,10 @@ export async function startTyping(
       active.focus();
     },
     link: () => void (active && editLink(active)),
+    edit,
+    closePicked: () => pick(null),
     destroy: () => {
+      document.removeEventListener('keydown', onKey);
       views.forEach((view) => view.destroy());
       void editor.destroy();
     },

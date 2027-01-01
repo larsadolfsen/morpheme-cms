@@ -1,11 +1,8 @@
-import { config } from '@site/config';
 import { useEffect, useMemo, useState } from 'react';
 import { hasMoment, showsByItself, type PromotionEntry } from '../../../../lib/promotions.mjs';
-import { isUploadPath } from '../../../../lib/storage/pagePaths.mjs';
 import { ask } from '../../../ask';
 import type { SiteBlock } from '../../../blocks';
-import { creditChanges, recordsIn } from '../../../fileRecords.mjs';
-import { siteT, t } from '../../../i18n';
+import { t } from '../../../i18n';
 import { ScheduleDialog } from '../../../ScheduleDialog';
 import type { ChangedTimes, Draft } from '../../../scheduleTimes.mjs';
 import { LoadingIndicator, Notice, ProblemNote } from '../../../ui';
@@ -14,13 +11,12 @@ import { Fields, type FieldContext } from '../../blocks/fields/context';
 import { FieldList } from '../../blocks/fields/FieldList';
 import { hrefOf } from '../../blocks/fields/LinkSheet';
 import { useWrongField, WrongField } from '../../blocks/fields/wrongField';
-import { creditedIn, useUploads } from '../../data/files/uploads';
 import { clean, newValue, problemAt } from '../../data/save/check';
-import { changePromotions, loadPromotions, takesUploads, type PromotionList } from '../../data/save/github';
+import { changePromotions, loadPromotions, type PromotionList } from '../../data/save/github';
 import type { Env } from '../../shell/App';
 import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
-import { useMediaPicker } from '../files/useMediaPicker';
+import { useImagePick } from '../files/useImagePick';
 import { stateLine } from '../menus/Menu';
 import { blockOf, conflictTexts, nameOf, openedOptions, promotionBlocks } from './promotionTexts';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
@@ -86,12 +82,7 @@ function Form({ block, opened, first, env }: FormProps) {
   const dirty = JSON.stringify([own, shown]) !== JSON.stringify([before.own, before.shown]);
 
   const wrongField = useWrongField((text) => env.notify({ text, error: true }));
-  const images = useUploads(env);
-  const [pickImage, picker] = useMediaPicker(
-    takesUploads() ? env.media : env.media.filter(({ path }) => !isUploadPath(path)),
-    images,
-    env.files,
-  );
+  const { pickImage, picker, keepPicked } = useImagePick(env);
   const context: FieldContext = {
     relations: {
       ...env.relations,
@@ -138,14 +129,7 @@ function Form({ block, opened, first, env }: FormProps) {
   const send = async (action: string, input: object = {}) => {
     if (wrongField.stop(problemAt(block.fields, own) ?? problemAt(fields, shown))) return false;
     return run(action, async () => {
-      const used = images.usedIn(JSON.stringify(row));
-      if (used.length) {
-        const records = creditChanges([], recordsIn(env.files, config.fileRecords), config.fileRecords, creditedIn(used));
-        const changes = [...used.map(({ path, bytes }) => ({ path, content: bytes, oid: null })), ...records];
-        const oids = await env.commit(siteT.promotions.commitImage, changes, say.addedImage);
-        for (const { path, content } of records) if (typeof content === 'string') env.onSaved({ path, oid: oids[path], text: content });
-        images.markSaved(used);
-      }
+      await keepPicked(row);
       const change = { promotion: row, openedAt: promotion.dateModified ?? null };
       if (id || action !== 'schedule') return { ...change, ...input };
       const saved = show(await changePromotions('save', change));

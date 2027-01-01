@@ -18,6 +18,7 @@ import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
+import { formatDate } from '../site/format';
 import { announce } from '../lib/announce';
 import { PreviewScreen } from './PreviewScreen';
 import Screen from './editor/shell/Screen';
@@ -32,6 +33,7 @@ export type PageDraft = {
   heading?: string;
   headingHtml?: string;
   image?: { src: string; alt: string; decorative?: boolean } | null;
+  date?: string;
   post?: boolean;
   body?: string;
   data: BlockData;
@@ -82,7 +84,8 @@ export function htmlOf(drawn: ReactNode) {
 const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
   htmlOf(drawBlock(type, props, data, true, headingId));
 
-async function inline(src: string) {
+/** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
+export async function inline(src: string) {
   const here = shownAt(src);
   if (here === src) return src;
   const blob = await (await fetch(here)).blob();
@@ -183,6 +186,25 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   return box.content;
 }
 
+/** Shows another featured image on a drawn post. */
+export function drawPostImage(doc: Document, src: string, alt: string) {
+  const img = doc.querySelector<HTMLImageElement>('[data-editor="image"] img');
+  if (!img) return;
+  img.parentElement!.querySelectorAll('source').forEach((source) => source.remove());
+  img.closest<HTMLElement>('.mo-image-frame')?.style.removeProperty('aspect-ratio');
+  for (const name of ['srcset', 'sizes', 'width', 'height']) img.removeAttribute(name);
+  img.src = src;
+  img.alt = alt;
+}
+
+/** Shows another date on a drawn post. */
+export function drawPostDate(doc: Document, date: string) {
+  const time = doc.querySelector<HTMLTimeElement>('time[data-editor="date"]');
+  if (!time) return;
+  time.dateTime = new Date(date).toISOString();
+  time.textContent = formatDate(new Date(date));
+}
+
 export async function pageDocument(draft: PageDraft): Promise<string> {
   const doc = await siteShell(draft.shell, '[data-editor="text"]');
 
@@ -195,15 +217,10 @@ export async function pageDocument(draft: PageDraft): Promise<string> {
     const { src } = splitPicture(draft.image?.src ?? '');
     if (!src || (draft.body ?? '').includes(src)) top.remove();
     else {
-      top.querySelectorAll('source').forEach((s) => s.remove());
-      const img = top.querySelector('img');
-      if (img) {
-        for (const a of ['srcset', 'sizes', 'width', 'height']) img.removeAttribute(a);
-        img.src = src;
-        img.alt = resolveAlt({ alt: draft.image!.alt, decorative: draft.image!.decorative }, draft.data.libraryAlt?.(src)).alt;
-      }
+      drawPostImage(doc, src, resolveAlt({ alt: draft.image!.alt, decorative: draft.image!.decorative }, draft.data.libraryAlt?.(src)).alt);
     }
   }
+  if (draft.date) drawPostDate(doc, draft.date);
 
   if (draft.body !== undefined) {
     const self = typeof draft.shell === 'string' ? draft.shell : '';
