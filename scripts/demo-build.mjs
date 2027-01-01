@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { binOf } from './bin.mjs';
@@ -32,6 +32,11 @@ const { demoSite } = await import('./demo-site.mjs');
 const site = join(root, '.morpheme/demo/site');
 rmSync(site, { recursive: true, force: true });
 renameSync(demoSite(), site);
+if (process.env.WORKERS_CI) {
+  const edit = (file, from, to) => writeFileSync(join(site, file), readFileSync(join(site, file), 'utf8').replace(from, to));
+  edit('wrangler.jsonc', '{ "binding": "CONTENT" }', '{ "binding": "CONTENT", "database_id": "0e209a14-e461-49b4-aa83-b43284e58e64" }');
+  edit('src/site/config.ts', "pages: 'cached'", "pages: 'html'");
+}
 
 const run = (args) => execFileSync(process.execPath, args, { cwd: site, stdio: 'inherit' });
 console.log(`Developer manual: ${addManual(site)} pages`);
