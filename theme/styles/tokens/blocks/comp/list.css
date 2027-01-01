@@ -12,7 +12,7 @@
 /* The color of an icon in a row or a card (`iconColor`, src/iconColor.ts): one of the theme's color roles; without one, the text colour (Text in the editor). */
 @layer components {
   [data-icon-color='primary'] {
-    --mo-comp-list-list-item-leading-icon-color: var(--mo-sys-color-primary, var(--mo-comp-block-accent));
+    --mo-comp-list-list-item-leading-icon-color: var(--mo-comp-block-accent);
   }
 }
 @layer components {

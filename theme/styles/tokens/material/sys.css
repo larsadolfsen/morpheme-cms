@@ -252,6 +252,8 @@
   --mo-comp-card-icon-color: var(--mo-sys-color-primary);
 }
 /* The card's own text, muted text and accent take those roles, unless the card has a colour pair of its own (a cards block on a container color). */
+:where(.mo-text-section).mo-is-colored:not(.mo-has-image) .mo-is-segmented,
+.mo-editor-text .ProseMirror > [data-section-color]:not([data-section-color='surface'], [data-section-picture]) .mo-is-segmented,
 :where(.mo-text-section).mo-is-colored
   :is(.mo-elevated-card, .mo-filled-card, .mo-outlined-card):not(:is(.mo-block-cards, .mo-block-carousel).mo-is-colored *),
 .mo-editor-text

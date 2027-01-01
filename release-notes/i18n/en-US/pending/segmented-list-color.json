@@ -1,0 +1,6 @@
+{
+  "id": "segmented-list-color",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "The rows of a segmented list now have a background you can see, and the editor's headings line up with its lists"
+}

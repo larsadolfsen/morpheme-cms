@@ -22,6 +22,9 @@
        Progress indicators guidelines); a shorter load shows no skeleton. */
     --mo-comp-skeleton-delay: 200ms;
   }
+  .mo-is-segmented .mo-skeleton {
+    --mo-comp-skeleton-container-color: var(--mo-sys-color-surface-container-high);
+  }
   /* Right to left: the pulse starts at the top right and moves down to the bottom left. */
   :dir(rtl) {
     --mo-comp-skeleton-pulse-direction: to bottom left;
