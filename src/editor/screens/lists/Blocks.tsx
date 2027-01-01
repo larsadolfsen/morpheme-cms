@@ -1,6 +1,6 @@
 import type { RepoFile } from '../../data/save/github';
 import { useKept, SearchRow, Choice, Filters, SupportingText } from '../../../ui';
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { blockParts, blockGroups } from '../../data/settings/site';
 import { useBlockUses } from '../../../blockUses';
 import { type Part, byText } from '../../../schema';
@@ -33,8 +33,8 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   const [group, setGroup] = useKept('blocks-group', '');
   const [use, setUse] = useKept<Use>('blocks-use', '');
   const { uses, known, problem } = useBlockUses(files);
-  const used = useMemo(() => new Set(blockParts.filter((p) => uses.get(p.id)?.length).map((p) => p.id)), [uses]);
-  const bothUses = known && blockParts.some((p) => used.has(p.id)) && blockParts.some((p) => !used.has(p.id));
+  const isUsed = (part: Part) => !!uses.get(part.id)?.length;
+  const bothUses = known && blockParts.some(isUsed) && !blockParts.every(isUsed);
   const shownUse = bothUses ? use : '';
   const shownGroup = blockGroups.some((g) => g.title === group) ? group : '';
 
@@ -46,8 +46,7 @@ export function Blocks({ files }: { files: RepoFile[] }) {
   }
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const fits = (p: Part) =>
-    words.every((w) => p.label.toLowerCase().includes(w)) && (!shownUse || used.has(p.id) === (shownUse === 'used'));
+  const fits = (p: Part) => words.every((w) => p.label.toLowerCase().includes(w)) && (!shownUse || isUsed(p) === (shownUse === 'used'));
   const inGroups = blockGroups
     .filter((g) => !shownGroup || g.title === shownGroup)
     .map((g) => ({ title: g.title, parts: g.parts.filter(fits) }))

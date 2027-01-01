@@ -983,14 +983,19 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
   const keys = useAppKeys(on ? undefined : app.identifier, app.label, () => installedNow(env, app.id));
   const data = savedSettings(app.identifier, files);
 
-  async function install(yes: boolean) {
-    if (!yes) {
-      try {
-        if (usesOf(app, await blockUses.usesNow()).length) return notify({ text: t.apps.stuck, error: true });
-      } catch (e) {
-        return notify({ text: (e as Error).message, error: true });
-      }
+  async function uninstallUnused() {
+    setToggling('uninstall');
+    try {
+      if (usesOf(app, await blockUses.usesNow()).length) throw new Error(t.apps.stuck);
+    } catch (e) {
+      return notify({ text: (e as Error).message, error: true });
+    } finally {
+      setToggling(null);
     }
+    return install(false);
+  }
+
+  async function install(yes: boolean) {
     if (!yes && !(await ask(t.apps.askUninstall(app.label), t.apps.uninstall))) return;
     if (!yes && app.store) return store.uninstall(app.id, app.label, asWritten(app).label);
     const file = files.find((f) => f.path === config.apps.installed);
@@ -1093,7 +1098,7 @@ function AppContent({ app, env, files, tab, fields }: AppProps & { tab: AppTab; 
             kind="outlined"
             disabled={saving || stuck}
             busy={toggling === 'uninstall' || store.busy(app.id, 'uninstall')}
-            onClick={() => install(false)}
+            onClick={uninstallUnused}
           >
             {t.apps.uninstall}
           </Button>

@@ -9,26 +9,33 @@ import { byText } from './schema';
 
 type PromotionUses = Awaited<ReturnType<typeof promotionUses>>['promotions'];
 
-export type BlockUse = { href: string; title: string };
+/** A page or a promotion that uses a block. `path` is the page's file. */
+export type BlockUse = { href: string; title: string; path?: string };
 
 const HTML_LINE = /^<(?!div data-block)(iframe|table|div|figure|script|section|details|video|audio|form|style|center|blockquote)\b/m;
 
-function pagesWith(type: string, files: RepoFile[]): { path: string; title: string }[] {
-  return files
-    .filter(
-      (f) =>
-        f.path.endsWith('.md') && (type === HTML ? HTML_LINE.test(splitFrontmatter(f.text).body) : f.text.includes(`data-block="${type}"`)),
-    )
-    .map((f) => ({ path: f.path, title: String(readFields(splitFrontmatter(f.text).yaml).title ?? f.path) }))
-    .sort((a, b) => byText(a.title, b.title));
+function typesOn({ text }: RepoFile): string[] {
+  const types = [...text.matchAll(/data-block="([^"]+)"/g)].map(([, type]) => type).filter((type) => type !== HTML);
+  return HTML_LINE.test(splitFrontmatter(text).body) ? [...types, HTML] : types;
 }
 
-const usesIn = (files: RepoFile[], promotions: PromotionUses = []) =>
+function pageUses(files: RepoFile[]) {
+  const pages = files
+    .filter(({ path }) => path.endsWith('.md'))
+    .map((file) => ({
+      types: typesOn(file),
+      use: { href: `#${file.path}`, title: String(readFields(splitFrontmatter(file.text).yaml).title ?? file.path), path: file.path },
+    }))
+    .sort((a, b) => byText(a.use.title, b.use.title));
+  return (type: string): BlockUse[] => pages.filter(({ types }) => types.includes(type)).map(({ use }) => use);
+}
+
+const withPromotions = (pagesWith: (type: string) => BlockUse[], promotions: PromotionUses = []) =>
   new Map<string, BlockUse[]>(
     siteBlocks.map(({ type }) => [
       type,
       [
-        ...pagesWith(type, files).map(({ path, title }) => ({ href: `#${path}`, title })),
+        ...pagesWith(type),
         ...promotions
           .filter(({ blocks }) => blocks.includes(type))
           .map(({ promotion }) => ({ href: `#promotions/${promotion['@id']}`, title: nameOf(promotion) })),
@@ -58,6 +65,7 @@ export function useBlockUses(files: RepoFile[]) {
     readPromotions().catch(() => {});
   }, []);
 
-  const uses = useMemo(() => usesIn(files, promotions), [files, promotions]);
-  return { uses, known: !!promotions, problem, usesNow: async () => usesIn(files, await readPromotions()) };
+  const pagesWith = useMemo(() => pageUses(files), [files]);
+  const uses = useMemo(() => withPromotions(pagesWith, promotions), [pagesWith, promotions]);
+  return { uses, known: !!promotions, problem, usesNow: async () => withPromotions(pagesWith, await readPromotions()) };
 }

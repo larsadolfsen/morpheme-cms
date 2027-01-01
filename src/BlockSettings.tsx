@@ -31,8 +31,8 @@ const siteLabel = (b: SiteBlock) =>
   (b.standard ? (siteT.blocks as Record<string, { label?: string }>)[b.type]?.label : undefined) ?? asWritten(b).label;
 
 function example(block: SiteBlock, uses: BlockUse[], files: RepoFile[], data: BlockData): { props: BlockProps; on?: string } {
-  const copies = uses.flatMap(({ href, title }) => {
-    const text = files.find((f) => `#${f.path}` === href)?.text ?? '';
+  const copies = uses.flatMap(({ path, title }) => {
+    const text = (path && files.find((f) => f.path === path)?.text) || '';
     return blocksIn(text)
       .filter((b) => b.type === block.type)
       .map((b) => ({ props: b.props as BlockProps, on: title }));
