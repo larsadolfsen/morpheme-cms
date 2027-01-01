@@ -38,7 +38,6 @@ export default function SectionsField({ field, value, intro, page, off = [], onC
         value={markdown}
         blocks={ask}
         addImage={context.pickImage}
-        libraryAlt={context.libraryAlt}
         looks={(items) => looksOf(items, { file: page?.file, leads, sectionLooks, headingLooks })}
         sections
         onChange={() => {

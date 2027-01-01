@@ -134,7 +134,6 @@ type Props = {
   value: string;
   onChange: () => void;
   addImage?: () => Promise<string | null>;
-  libraryAlt?: BlockData['libraryAlt'];
   blocks?: BlockAsk;
   sheet?: BlockAsk;
   short?: boolean;
@@ -2483,23 +2482,7 @@ function blockCard(
 }
 
 export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
-  {
-    value,
-    onChange,
-    addImage,
-    libraryAlt,
-    blocks,
-    sheet: sheetProp,
-    short,
-    h1,
-    startFocused,
-    onH1,
-    looks,
-    sections,
-    frame,
-    onPreview,
-    viewOnSite,
-  },
+  { value, onChange, addImage, blocks, sheet: sheetProp, short, h1, startFocused, onH1, looks, sections, frame, onPreview, viewOnSite },
   ref,
 ) {
   const spaced = !!blocks;
@@ -2523,7 +2506,7 @@ export default forwardRef<MarkdownHandle, Props>(function MarkdownEditor(
     addImage &&
     (async () => {
       const src = await addImage();
-      return src ? { src, ...copiedAlt(libraryAlt?.(src)) } : null;
+      return src ? { src, ...copiedAlt(sheeted.current?.data.libraryAlt?.(src)) } : null;
     });
   const picking = useRef(pickImage);
   picking.current = pickImage;

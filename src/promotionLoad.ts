@@ -1,7 +1,7 @@
 import { buttonsOfActions } from '../lib/itemList.mjs';
 import type { ButtonView } from './buttons';
 import { loadButtons } from './buttonsLoad';
-import { resolveAlt } from './imageAlt.mjs';
+import { altInUse, resolveAlt } from './imageAlt.mjs';
 import { imageOf } from './standard/load';
 import type { Image, Load } from './standard/view';
 
@@ -14,7 +14,7 @@ export const loadMessage: Load<MessageView> = async ({ '@id': id, name, descript
   supportingText: description,
   image: image?.contentUrl && {
     ...imageOf(image.contentUrl),
-    alt: resolveAlt({ alt: image.description, decorative: image.decorative }).alt,
+    alt: resolveAlt(altInUse(image)).alt,
   },
   buttons: await loadButtons(buttonsOfActions(potentialAction)),
 });

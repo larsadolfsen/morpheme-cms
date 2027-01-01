@@ -44,7 +44,6 @@ export function MarkdownWithBlocks({ value, template, onChange }: { value: strin
         value={value}
         blocks={blocks}
         addImage={images ? context.pickImage : undefined}
-        libraryAlt={context.libraryAlt}
         onChange={() => {
           const markdown = editor.current?.markdown();
           if (markdown != null) onChange(markdown.trimEnd());

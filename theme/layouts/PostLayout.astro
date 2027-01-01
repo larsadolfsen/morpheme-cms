@@ -26,10 +26,7 @@ interface Props {
 }
 const { post } = Astro.props;
 const { title, description, date, updated, categories } = post.data;
-// A decorative image (imageDecorative) has no alternative text.
-const imageAlt = post.data.image
-  ? imageFor(post.data.image, { alt: post.data.imageAlt, decorative: post.data.imageDecorative }).alt || undefined
-  : undefined;
+const view = postViewOf(post);
 // The tags in the byline: only the blog categories (the others have no page).
 const onBlog = categories.filter(isBlogCategory);
 // Some posts also have their featured image (or another version of it) inside the text; never show it twice.
@@ -66,7 +63,7 @@ const related = (await getPosts())
   image={post.data.image || firstImage(post.body)}
   hero={hero}
   pictures={[post.data.image, ...picturesOf(post.body)]}
-  imageAlt={post.data.image ? imageAlt : undefined}
+  imageAlt={view.imageAlt}
   shareImage={post.data.shareImage}
   shareTitle={post.data.shareTitle}
   shareDescription={post.data.shareDescription}
@@ -91,7 +88,7 @@ const related = (await getPosts())
   <article>
     <PostHeader
       title={title}
-      post={postViewOf(post)}
+      post={view}
       tags={onBlog.map((c) => ({ label: categoryName(c), href: `/blog/tags/${c}/` }))}
       share={{ url: site.url + postPath(post), title, picture, share: site.social.share }}
     />
@@ -102,7 +99,7 @@ const related = (await getPosts())
       <div data-editor="image" class="mo-post__image">
         <Image
           id={HERO_ID}
-          image={imageFor(image, { alt: imageAlt ?? '', decorative: post.data.imageDecorative })}
+          image={imageFor(image, { alt: view.imageAlt, decorative: post.data.imageDecorative })}
           crop={post.data.imageCrop}
           fetchPriority="high"
           className="mo-post__picture"

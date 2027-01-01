@@ -10,7 +10,7 @@ import { processor } from '../lib/markdown';
 import { rehypeHeadingIds } from '../lib/rehype-heading-ids.mjs';
 import { autoLinkTree, linkPattern } from '../lib/autolink-tree.mjs';
 import { decorativeOf, splitPicture } from '../lib/crop.mjs';
-import { resolveAlt } from './imageAlt.mjs';
+import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { shownAt } from './images';
@@ -158,7 +158,7 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 
 const sectionImage = ({ image, alt }: { image?: string; alt?: string }) =>
   image
-    ? frameHtml(`<img src="${attr(shownAt(image))}" alt="${attr(resolveAlt({ alt, decorative: decorativeOf(image).decorative }).alt)}">`, {
+    ? frameHtml(`<img src="${attr(shownAt(image))}" alt="${attr(altAt(image, alt))}">`, {
         className: 'mo-text-section__image',
         sized: false,
       })

@@ -21,7 +21,7 @@ async function theirStill(video: NonNullable<ReturnType<typeof videoOf>>): Promi
   }
 }
 
-export const viewOf: ViewOf<VideoView> = (props, data) => {
+export const viewOf: ViewOf<VideoView> = (props) => {
   const video = videoOf(String(props.url ?? ''));
   const title = String(props.title || 'Video');
   if (!video) return { href: '', player: '', title, still: null };

@@ -1305,7 +1305,6 @@ function Form({
                         value={(restoredBody?.era === era ? restoredBody.body : undefined) ?? shown?.body ?? parts.body}
                         onChange={onText}
                         addImage={pickImage}
-                        libraryAlt={libraryAlt}
                         blocks={collection.blocks ? blockAsk : undefined}
                         h1={!!collection.blocks}
                         startFocused={isNew}

@@ -67,7 +67,7 @@ const KINDS = ['avatar', 'square', 'landscape'] as const;
 export const leadingOf = (
   row: ListRowProps,
   title: string,
-  imageOf: (src: string) => { src: string; alt?: string },
+  imageOf: (src: string) => { src: string },
 ): Pick<ListRow, 'leading' | 'image' | 'letter'> => {
   const leading = KINDS.find((k) => k === row.leading);
   if (!leading) return {};
@@ -85,7 +85,7 @@ export const listOf = (
   props: Record<string, any>,
   titleOf: (href: string) => string | undefined,
   showMore: string = listShared.values.showMore as string,
-  imageOf: (src: string) => { src: string; alt?: string } = (src) => ({ src }),
+  imageOf: (src: string) => { src: string } = (src) => ({ src }),
 ): ListView => ({
   ...columnSpanOf(props),
   ...listSettings(props),

@@ -110,7 +110,7 @@ export function images(body: string, { image, imageAlt, imageDecorative }: Props
   for (const p of paragraphs(body)) {
     for (const line of p.split('\n')) {
       const marker = parseMarker(line);
-      if (marker?.image) found.push({ alt: marker.alt ?? '', decorative: decorativeOf(marker.image).decorative });
+      found.push(...useOf(marker?.image, marker?.alt));
     }
     for (const block of blocksIn(p, true)) {
       const props = block.props.entryMode === 'dynamic' ? { ...block.props, items: undefined } : block.props;
