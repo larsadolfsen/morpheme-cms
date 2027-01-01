@@ -19,6 +19,7 @@ import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
 import { formatDate } from '../site/format';
+import { inUtc } from './postDate.mjs';
 import { announce } from '../lib/announce';
 import { PreviewScreen } from './PreviewScreen';
 import Screen from './editor/shell/Screen';
@@ -197,12 +198,15 @@ export function drawPostImage(doc: Document, src: string, alt: string) {
   img.alt = alt;
 }
 
+/** Where a drawn post shows its date. */
+export const postDateOf = (doc: Document) => doc.querySelector<HTMLTimeElement>('time[data-editor="date"]');
+
 /** Shows another date on a drawn post. */
 export function drawPostDate(doc: Document, date: string) {
-  const time = doc.querySelector<HTMLTimeElement>('time[data-editor="date"]');
+  const time = postDateOf(doc);
   if (!time) return;
-  time.dateTime = new Date(date).toISOString();
-  time.textContent = formatDate(new Date(date));
+  time.dateTime = inUtc(date).toISOString();
+  time.textContent = formatDate(inUtc(date));
 }
 
 export async function pageDocument(draft: PageDraft): Promise<string> {

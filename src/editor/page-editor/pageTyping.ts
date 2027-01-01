@@ -240,6 +240,7 @@ export async function startTyping(
   };
   const pick = (mark: Picked | null) => {
     if (picked === mark) return;
+    if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
     picked = mark;
     const last = done.at(-1);
     if (last) last.joins = false;

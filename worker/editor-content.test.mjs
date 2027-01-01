@@ -1050,9 +1050,13 @@ describe('/api/content', () => {
       assert.equal((await change(use({ description: 'Another text' })))[2], 'Another text');
       assert.equal((await change(use({ description: '' })))[2], undefined);
       assert.equal((await change(use({ decorative: true })))[3], true);
+      assert.ok(!(await change(use({ decorative: false })))[3]);
       if (where.database) {
         const [, address, alt] = await change(() => ({ image: { contentUrl: LIBRARY.contentUrl } }));
         assert.deepEqual([address, alt], [LIBRARY.contentUrl, 'A row']);
+        await change(use({ description: 'A row', decorative: false }));
+        const { page } = await list.open({ url: '/news/' });
+        if (!where.inFile) assert.deepEqual(Object.keys(page.image), ['@id']);
       }
       assert.ok(!files.store.get('src/content/blog/other.md').includes('For this post'));
     }

@@ -1,10 +1,11 @@
 import { useId, type ChangeEvent } from 'react';
 import { t } from '../../i18n';
-import { shownLibraryAlt } from '../../imageAlt.mjs';
+import { altInUse, shownLibraryAlt } from '../../imageAlt.mjs';
+import { postDateOf } from '../../pagePreview';
+import { inUtc } from '../../postDate.mjs';
 import { SiteButton, SiteDatePicker, SiteSwitch, SiteTextField } from '../../themeUi';
 import { editorDatePickerTexts } from '../components/DateTimeField';
 import { PagePopover } from '../components/PagePopover';
-import { altOf, withAlt } from './imageUse.mjs';
 import type { Typed, Typing } from './pageTyping';
 
 type Alt = { alt?: string; decorative?: boolean };
@@ -31,8 +32,7 @@ export function PostTopPopover({
   const id = useId();
   const box = { place, frame, onClose: typing.closePicked };
   if (mark === 'date') {
-    const at = datePublished && new Date(datePublished).toISOString();
-    const time = datePublished && datePublished.length > 10 ? at!.slice(10) : '';
+    const time = datePublished && datePublished.length > 10 ? inUtc(datePublished).toISOString().slice(10) : '';
     return (
       <PagePopover {...box} title={t.common.datePicker.date}>
         <SiteDatePicker
@@ -40,7 +40,7 @@ export function PostTopPopover({
           name={id}
           label={t.common.datePicker.date}
           kind="modal"
-          value={at?.slice(0, 10)}
+          value={postDateOf(frame.contentDocument!)!.dateTime.slice(0, 10)}
           texts={editorDatePickerTexts}
           onChange={(day: string) => day && typing.edit({ datePublished: day + time })}
         />
@@ -49,9 +49,9 @@ export function PostTopPopover({
   }
   if (!image) return null;
   const inLibrary = library(image.contentUrl ?? record?.contentUrl);
-  const base = record ?? { description: inLibrary?.alt, decorative: inLibrary?.decorative };
-  const { alt, decorative } = altOf(image, base);
-  const change = (changed: Alt, joins?: boolean) => typing.edit({ image: withAlt(image, base, changed) }, joins);
+  const { alt, decorative } = altInUse(image, record);
+  const change = (changed: { description?: string; decorative?: boolean }, joins?: boolean) =>
+    typing.edit({ image: { ...image, description: alt, decorative, ...changed } }, joins);
   return (
     <PagePopover {...box} title={t.text.image}>
       <SiteButton
@@ -59,7 +59,9 @@ export function PostTopPopover({
         icon="image"
         onClick={async () => {
           const contentUrl = await pickImage();
-          if (contentUrl) typing.edit({ image: { contentUrl } });
+          if (!contentUrl) return;
+          const held = library(contentUrl);
+          typing.edit({ image: { contentUrl, description: held?.alt ?? '', decorative: held?.decorative ?? false } });
         }}
       >
         {t.forms.changeImage}
@@ -71,7 +73,7 @@ export function PostTopPopover({
         placeholder={shownLibraryAlt(inLibrary, alt)}
         autoComplete="off"
         disabled={decorative}
-        onChange={(e: ChangeEvent<HTMLInputElement>) => change({ alt: e.target.value }, true)}
+        onChange={(e: ChangeEvent<HTMLInputElement>) => change({ description: e.target.value }, true)}
       />
       <SiteSwitch
         label={t.media.decorative}

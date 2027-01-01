@@ -43,6 +43,7 @@ export function PagePopover({
         margin: 'var(--mo-ref-space-200)',
         inlineSize: 'max-content',
         maxInlineSize: 'calc(100% - 2 * var(--mo-ref-space-200))',
+        maxBlockSize: 'calc(100% - 2 * var(--mo-ref-space-200))',
       }}
       onKeyDown={(e: KeyboardEvent) => e.key === 'Escape' && !inDialog(e.target) && onClose()}
     >

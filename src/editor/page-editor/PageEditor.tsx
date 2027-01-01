@@ -6,8 +6,8 @@ import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/mar
 import { recordsIn } from '../../fileRecords.mjs';
 import { choose } from '../../ask';
 import { t } from '../../i18n';
-import { libraryAltOf, resolveAlt } from '../../imageAlt.mjs';
-import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, siteShell } from '../../pagePreview';
+import { altInUse, libraryAltOf, resolveAlt } from '../../imageAlt.mjs';
+import { documentHtml, drawPostDate, drawPostImage, inline, pageDocument, partNodes, postDateOf, siteShell } from '../../pagePreview';
 import { pageH1 } from '../../sections.mjs';
 import type { ChangedTimes } from '../../scheduleTimes.mjs';
 import { ScheduleDialog } from '../../ScheduleDialog';
@@ -37,7 +37,6 @@ import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
 import { PostTopPopover } from './PostTopPopover';
-import { altOf } from './imageUse.mjs';
 import type { PostTop, Typed, Typing } from './pageTyping';
 
 const say = t.forms.versions;
@@ -96,7 +95,7 @@ async function frontendHtml(page: Record<string, any>, opened: OpenedPage, env: 
     heading: h1.heading ?? page.name,
     headingHtml: h1.html,
     post: page['@type'] === 'BlogPosting',
-    date: page.datePublished ?? page.dateModified,
+    date: page.datePublished ?? (opened.status === 'changed' ? undefined : page.dateModified),
     image: image ? { src: image, alt: imageDecorative ? '' : (imageAlt ?? ''), decorative: imageDecorative === true } : null,
     body,
     data: blockData(page, env),
@@ -140,16 +139,17 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const data = blockData(page, env);
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const isPlaced = (id: string) => isHeldRow(byId.get(id));
+    const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
     let shown: PostTop;
     const showTop = async (top: PostTop) => {
       shown = top;
       const doc = frame.contentDocument!;
-      drawPostDate(doc, top.datePublished ?? page.dateModified);
+      if (firstDate) drawPostDate(doc, top.datePublished ?? firstDate);
       const record = byId.get(top.image?.['@id']);
       const src = top.image?.contentUrl ?? record?.contentUrl;
       if (!src) return;
       const here = await inline(src);
-      if (shown === top) drawPostImage(doc, here, resolveAlt(altOf(top.image!, record), data.libraryAlt(src)).alt);
+      if (shown === top) drawPostImage(doc, here, resolveAlt(altInUse(top.image!, record), data.libraryAlt(src)).alt);
     };
     let left = false;
     let started: Typing | undefined;
@@ -223,6 +223,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const onKey = (e: KeyboardEvent) => {
       if (!pressed(e, 'Mod+S')) return;
       e.preventDefault();
+      const field = document.activeElement;
+      if (field instanceof HTMLInputElement) {
+        field.blur();
+        field.focus();
+      }
       if (!e.repeat && !document.querySelector('dialog:modal')) void latest.current();
     };
     const places = [document, frame?.contentDocument];
