@@ -1,35 +1,43 @@
-import { carouselLayout, scrollFor, shownItem, trackSteps } from '@theme/ui/carouselLayout';
+import { carouselLayout, scrollFor, shownItem, trackSteps, widen } from '@theme/ui/carouselLayout';
 import { closePageView, openPageView } from '@theme/ui/pageView';
 
+/** Lays out one carousel, and shows its dots and arrows. */
+export function startCarousel(carousel: HTMLElement) {
+  const view = carousel.ownerDocument.defaultView!;
+  const reduce = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const indicator = carousel.querySelector<HTMLElement>('[data-carousel-indicator]');
+  const row = carousel.querySelector<HTMLElement>('[data-carousel-items]')!;
+  const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
+  if (indicator) indicator.hidden = false;
+  let stop: (() => void) | undefined = carouselLayout(carousel);
+  trackSteps(carousel);
+  if (carousel.dataset.carouselLayout === 'multi-aspect-ratio')
+    for (const img of carousel.querySelectorAll<HTMLImageElement>('.mo-carousel-item__media > img:not([width])')) {
+      if (img.complete) widen(img);
+      else img.addEventListener('load', () => widen(img), { once: true });
+    }
+  const frame = carousel.closest<HTMLElement>('[data-carousel-frame]');
+  if (frame)
+    new MutationObserver(() => {
+      stop?.();
+      stop = frame.hasAttribute('data-view') ? undefined : carouselLayout(carousel);
+    }).observe(frame, { attributes: true, attributeFilter: ['data-view'] });
+
+  const go = (i: number) => row.scrollTo({ left: scrollFor(row, i), behavior: reduce ? 'auto' : 'smooth' });
+  const update = () => {
+    if (!dots.length) return;
+    const active = shownItem(row);
+    dots.forEach((d, n) => d.setAttribute('aria-current', String(n === active)));
+  };
+
+  row.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+  view.addEventListener('resize', update, { passive: true });
+  dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+  update();
+}
+
 export default function carousel() {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((carousel) => {
-    const indicator = carousel.querySelector<HTMLElement>('[data-carousel-indicator]');
-    const row = carousel.querySelector<HTMLElement>('[data-carousel-items]')!;
-    const dots = [...carousel.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]')];
-    if (indicator) indicator.hidden = false;
-    let stop: (() => void) | undefined = carouselLayout(carousel);
-    trackSteps(carousel);
-    const frame = carousel.closest<HTMLElement>('[data-carousel-frame]');
-    if (frame)
-      new MutationObserver(() => {
-        stop?.();
-        stop = frame.hasAttribute('data-view') ? undefined : carouselLayout(carousel);
-      }).observe(frame, { attributes: true, attributeFilter: ['data-view'] });
-
-    const go = (i: number) => row.scrollTo({ left: scrollFor(row, i), behavior: reduce ? 'auto' : 'smooth' });
-    const update = () => {
-      if (!dots.length) return;
-      const active = shownItem(row);
-      dots.forEach((d, n) => d.setAttribute('aria-current', String(n === active)));
-    };
-
-    row.addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
-    addEventListener('resize', update, { passive: true });
-    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
-    update();
-  });
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach(startCarousel);
 
   document.addEventListener('click', (e) => {
     const target = e.target as Element | null;

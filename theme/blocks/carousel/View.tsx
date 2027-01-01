@@ -7,28 +7,9 @@ import { loadingOf, sizesOf } from '@theme/blocks/carousel/logic.mjs';
 import Video from '@theme/ui/Video';
 import Card, { CardMedia as MediaBox, cardKinds, type CardKind } from '@theme/ui/Card';
 import Carousel, { CarouselFrame, CarouselItem } from '@theme/ui/Carousel';
-import { aspectOf } from '@theme/ui/carouselLayout';
+import { widen } from '@theme/ui/carouselLayout';
 import Lightbox from '@theme/ui/Lightbox';
 import Image from '@theme/ui/Image';
-
-const widen = (img: HTMLImageElement) => {
-  if (!img.naturalWidth || !img.naturalHeight) return;
-  const item = img.closest<HTMLElement>('[data-carousel-item]');
-  item?.style.setProperty('--mo-comp-carousel-item-aspect', String(aspectOf(img.naturalWidth / img.naturalHeight)));
-  const row = item?.closest<HTMLElement>('[data-carousel-items]');
-  if (row)
-    row.style.setProperty(
-      '--mo-comp-carousel-widest',
-      String(
-        Math.max(
-          1,
-          ...[...row.querySelectorAll<HTMLElement>('[data-carousel-item]')].map(
-            (li) => Number(li.style.getPropertyValue('--mo-comp-carousel-item-aspect')) || 1,
-          ),
-        ),
-      ),
-    );
-};
 
 function Picture({
   item,
