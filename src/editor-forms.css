@@ -153,18 +153,6 @@
   .mo-editor-field-add-text {
     margin-block-start: var(--mo-ref-space-50);
   }
-  /* BrandForm.tsx */
-  .mo-editor-brand-icon-box {
-    display: grid;
-    place-items: center;
-    inline-size: var(--mo-ref-space-800);
-    block-size: var(--mo-ref-space-800);
-  }
-  .mo-editor-brand-icon {
-    inline-size: var(--mo-ref-space-800);
-    block-size: var(--mo-ref-space-800);
-    border-radius: var(--mo-sys-shape-corner-large);
-  }
   /* SearchPreview.tsx. Its tab row's divider runs the width of this container (the theme's fixed tabs, tabs.css). */
   .mo-editor-search-preview {
     overflow-x: clip;
