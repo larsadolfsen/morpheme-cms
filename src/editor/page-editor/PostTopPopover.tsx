@@ -65,7 +65,7 @@ export function PostTopPopover({
   };
   if (!isSetting)
     return (
-      <PageToolbar place={place} frame={frame} label={t.text.image}>
+      <PageToolbar place={place} frame={frame} label={t.text.image} onScroll={typing.closePicked}>
         <Tooltip text={t.forms.changeImage}>
           <SiteIconButton icon="replace_image" label={t.forms.changeImage} onClick={replace} />
         </Tooltip>

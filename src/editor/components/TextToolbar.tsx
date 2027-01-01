@@ -1,13 +1,15 @@
 import Tooltip from '@theme/ui/Tooltip';
 import { t } from '../../i18n';
 import { SiteIconButton } from '../../themeUi';
+import { useAtLeast } from '../hooks/useAtLeast';
 import type { Typed, Typing } from '../page-editor/pageTyping';
 import { PageToolbar } from './PageToolbar';
 
 export function TextToolbar({ selected, frame, typing }: { selected: Typed['selected']; frame: HTMLIFrameElement; typing: Typing }) {
   const has = (mark: string) => !!selected?.marks.includes(mark);
+  const beside = useAtLeast('medium');
   return (
-    <PageToolbar place={selected} frame={frame} label={t.text.textTools}>
+    <PageToolbar place={selected} frame={frame} label={t.text.textTools} docked={!beside}>
       <Tooltip text={t.text.bold}>
         <SiteIconButton icon="format_bold" label={t.text.bold} selected={has('strong')} onClick={() => typing.toggle('strong')} />
       </Tooltip>

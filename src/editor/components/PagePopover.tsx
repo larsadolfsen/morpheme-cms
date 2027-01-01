@@ -23,7 +23,7 @@ export function PagePopover({
   const headline = useId();
   const { part, shown } = useBeside(place, frame, 'below');
   useEffect(() => {
-    part.current?.querySelector('button')?.focus({ preventScroll: true });
+    part.current?.querySelector('button')?.focus({ preventScroll: true, focusVisible: false });
     const onDown = ({ target }: PointerEvent) => {
       if (!part.current?.contains(target as Node) && !inDialog(target)) onClose();
     };
