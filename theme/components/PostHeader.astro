@@ -29,7 +29,7 @@ const { title, post, tags, share } = Astro.props;
   <div class="mo-post-header__author">
     <PostAuthor name={site.name} role={site.role} portrait={site.portrait} />
   </div>
-  <PostMeta post={post} tags={tags} className="mo-post-header__meta" />
+  <PostMeta post={post} tags={tags} className="mo-post-header__meta" editable />
   <div class="mo-post-header__share">
     <ShareRow {...share} />
   </div>

@@ -7,16 +7,18 @@ export default function Banner({
   label,
   closeLabel,
   closes,
+  containerColor,
   children,
 }: {
   text: string;
   label: string;
   closeLabel: string;
   closes?: string;
+  containerColor?: string;
   children?: ReactNode;
 }) {
   return (
-    <section className="mo-banner" aria-label={label}>
+    <section className="mo-banner" aria-label={label} data-container-color={containerColor}>
       <Svg name="info" />
       <p className="mo-banner__text">{text}</p>
       {children}

@@ -2,7 +2,7 @@ import { itemTypeNames } from '../itemTypeFields';
 import { defineBlock } from '../../blocks';
 import { iconOptions, materialIcon } from '../../icon';
 import { iconColorField } from '../../iconColor';
-import { containerColorField } from '../../containerColor';
+import { cardColorField } from '../../containerColor';
 import { t } from '../../i18n';
 import { FORMATS } from '../../../lib/crop.mjs';
 import { entriesDetail, entryFields, entryMediaFields, mediaPlacementField } from '../cardItems/fields';
@@ -49,7 +49,7 @@ export default defineBlock({
         { label: t.blocks.cards.designElevated, value: 'elevated', icon: materialIcon('shapes') },
       ],
     },
-    containerColorField,
+    cardColorField,
     columnSpanField('--mo-comp-card-column-span'),
     {
       name: 'media',

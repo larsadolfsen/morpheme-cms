@@ -1,0 +1,6 @@
+{
+  "id": "page-editor-post-image-date",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A text field at the top of a dialog shows its whole label, and a post's date is the same wherever the site is built."
+}

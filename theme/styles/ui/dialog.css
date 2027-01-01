@@ -216,6 +216,10 @@
     padding-inline: var(--mo-comp-dialog-padding, 1.5rem);
     overflow-y: auto;
   }
+  .mo-dialog__headline + .mo-dialog__content {
+    margin-block-start: calc(-1 * var(--mo-ref-space-100));
+    padding-block-start: var(--mo-ref-space-100);
+  }
   .mo-dialog__supporting-text + .mo-dialog__content {
     padding-top: var(--mo-ref-space-200);
   }

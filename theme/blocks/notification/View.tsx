@@ -5,7 +5,13 @@ import type { NotificationView } from '@morphemecms/cms/src/standard/notificatio
 
 export default function Notification({ view }: { view: NotificationView }) {
   return (
-    <Banner text={view.text} label={siteT.theme.notice} closeLabel={siteT.theme.close} closes={view.id}>
+    <Banner
+      text={view.text}
+      label={siteT.theme.notice}
+      closeLabel={siteT.theme.close}
+      closes={view.id}
+      containerColor={view.containerColor}
+    >
       <Buttons buttons={view.buttons} />
     </Banner>
   );

@@ -257,6 +257,11 @@ export default function CommunicationParts() {
                 <SiteButton kind="text">{say.seeHours}</SiteButton>
               </SiteBanner>
             </Example>
+            <Example label={eg(3)} flat>
+              <SiteBanner text={say.closedText} label={say.notice} closeLabel={say.close} containerColor="surface-container">
+                <SiteButton kind="text">{say.seeHours}</SiteButton>
+              </SiteBanner>
+            </Example>
           </div>
         </Preview>
       </Part>
