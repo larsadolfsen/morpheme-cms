@@ -104,7 +104,13 @@ With `pages: 'html'`, the build writes the same pages and files as HTML, so a vi
 - **A binding without an ID or a name:** the build looks for the database that Cloudflare makes for the Worker. When there is none yet, the build draws the pages from the site's files only, and says so in its log. Give the binding its `database_id` when the database has another name
 - **When the database can't be read:** the build stops, and the live site stays as it was. The same happens when `wrangler.jsonc` has no `CONTENT` binding
 - **Access:** the token that builds the site needs to read D1
-- **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when its address has `..`, an empty part, a part over 255 bytes, or a `%`, `?`, `#`, or `\`. So is the page of a tag with a `/`. The other pages are built
+- **An address that can't be built:** a page or a tag page is left out, and the build's log names it, when it can't be a file of its own. The other pages are built, and the sitemap lists only those. These can't be built:
+  - an address that doesn't end with `/`
+  - an address over 1,024 bytes, or with a part over 255 bytes
+  - an address with `..`, an empty part, a `%`, `?`, `#`, `\`, or a control character
+  - an address with a part that ends with `.html`, or that is the address of a file in `public/`, like `/favicon.svg/`
+  - an address with an accent stored apart from its letter, instead of as one character
+  - a tag with a `/`
 - **The cookie list:** the build writes `/cookie-list.json` too, so a change to the list shows after the next build
 - **No page at an address:** the Worker looks the address up in the database, and redirects when a page has moved from it, or answers 404
 
