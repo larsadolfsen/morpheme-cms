@@ -83,9 +83,8 @@ export async function uploadImage(file: File): Promise<RepoFile[]> {
   const bitmap = await openImage(file);
   const { blob, width, height } = await encodeImage(bitmap);
   const sizes = [];
-  if (blob.type === 'image/webp')
-    for (const w of IMAGE_WIDTHS.filter((each) => each < width))
-      sizes.push(await encode(bitmap, w, Math.max(1, Math.round((w * height) / width)), 'image/webp'));
+  for (const w of IMAGE_WIDTHS.filter((each) => each < width))
+    sizes.push(await encode(bitmap, w, Math.max(1, Math.round((w * height) / width)), blob.type));
   bitmap.close();
   return send(
     file.name,

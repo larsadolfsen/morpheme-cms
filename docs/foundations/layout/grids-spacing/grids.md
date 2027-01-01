@@ -39,6 +39,28 @@ A block that covers fewer columns than its pane counts the fewer, like a block o
 - **In the editor:** a writer chooses how many entries sit in a row, and the CMS stores the width that gives it
 - **Filter chips:** a block on the grid can show its entries' tags or categories as [filter chips](../../../components/chip/filter.md) above the entries. Choosing one narrows the block to the entries with that tag or category, on the same page. `filterBy` sets which: `keywords` or `category`. Without it, the block shows no filter chips. Filtering by tag and category is core
 
+## Staggered grid
+
+The column grid places entries in rows. A staggered grid places cards in columns instead, and each card keeps its own height. Choose the grid by what the entries look like:
+
+| Grid | Use it when | How it fills |
+| :--- | :--- | :--- |
+| Column grid | The entries have the same shape, or their order matters | Across, row by row |
+| Staggered grid | The height of each card comes from its content, like portrait and landscape images together | Down each column, then the next column |
+
+- **Class:** `mo-staggered-grid` on the list, with one card in each `li`
+- **Columns:** 2 on compact, 3 on medium and expanded, and 4 on large and extra-large. Inside a CSS query container narrower than 600px, it has 2 at every window size
+- **Gap:** `--mo-comp-card-gap`, the same between columns and between cards
+- **Card width:** one column. It ignores `columnSpan`. A card with the class `mo-staggered-grid__span-full` fills all the columns, and one with `mo-staggered-grid__span-compact` does so only on compact
+- **More entries:** put each new batch in a staggered grid of its own, below the first, so the cards already there stay in place
+
+```html
+<ul class="mo-staggered-grid">
+  <li><!-- a card with a portrait image --></li>
+  <li><!-- a card with a landscape image --></li>
+</ul>
+```
+
 ## Margins and spacer
 
 | Breakpoint | Margin | Spacer between panes |

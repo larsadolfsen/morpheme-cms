@@ -29,6 +29,7 @@ import { ProblemNote, ImagePick } from '../../../ui';
 import SingleSelectList from '@theme/ui/SingleSelectList';
 import { IconField } from './IconField';
 import { Select } from '../../components/Select';
+import { ThemeColorField } from '../../components/color-picker/ThemeColorField';
 import { MultiRelation } from './MultiRelation';
 import PagePicker from './PagePicker';
 import { pageGroups } from './pageGroups';
@@ -212,6 +213,21 @@ export function FieldControl({ field, value, onChange }: Props) {
               trailing: Glyph && <Glyph size={24} aria-hidden="true" />,
               disabled,
             }))}
+            onChange={onChange}
+          />
+        );
+        break;
+      }
+      if (field.defaultColor) {
+        inside = true;
+        control = (
+          <ThemeColorField
+            id={id}
+            {...inField}
+            title={field.label}
+            value={text}
+            options={offered}
+            defaultColor={field.defaultColor}
             onChange={onChange}
           />
         );
