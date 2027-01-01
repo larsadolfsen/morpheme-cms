@@ -236,6 +236,11 @@ test('the parts that meet when a block moves away stay apart', () => {
     moving('- ![a](/a.png)\n\n::block{#b1}\n\n- ![b](/b.png)\n\n* c', ['b1'], -1),
     '::block{#b1}\n\n- ![a](/a.png)\n\n* ![b](/b.png)\n\n- c',
   );
+  assert.equal(moving('Hi\n\n::block{#b1}\n\n  - p\n  - q\n\nBye', ['b1'], -1), '::block{#b1}\n\nHi\n\n  - p\n  - q\n\nBye');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n  - p\n  - q', ['b1'], -1), '::block{#b1}\n\n- a\n\n* p\n* q');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n  <p>h</p>', ['b1'], -1), '::block{#b1}\n\n- a\n\n<p>h</p>');
+  assert.equal(moving('    one\n\n::block{#b1}\n\n    two', ['b1'], -1), '::block{#b1}\n\n    one\n\n```\ntwo\n```');
+  assert.equal(moving('- a\n\n::block{#b1}\n\n- * *\n\n+ z', ['b1'], -1), '::block{#b1}\n\n- a\n\n+ * *\n\n- z');
   const aligned = '- a\n\n<div data-align="center"></div>\n\n- b\n\nText';
   assert.equal(typing(open({ name: 'About', text: aligned }), 'Text', 'Hi').text, aligned.replace('Text', 'Hi'));
 });

@@ -127,9 +127,27 @@ export function apartFrom(beside, list) {
   if (!beside.length) return list;
   const signs = beside.map(signOf);
   const own = signOf(list);
-  const sign = [own, ...('.)'.includes(own) ? '.)' : '-*+')].find((each) => !signs.includes(each)) ?? own;
-  return signsIn(list).reduce((text, at) => text.slice(0, at) + sign + text.slice(at + 1), list);
+  const places = signsIn(list);
+  return (
+    [own, ...('.)'.includes(own) ? '.)' : '-*+')]
+      .filter((sign) => !signs.includes(sign))
+      .map((sign) => places.reduce((text, at) => text.slice(0, at) + sign + text.slice(at + 1), list))
+      .find((text) => MARKDOWN.parse(text).children[0].type === 'list') ?? list
+  );
 }
+
+/** The spaces a part's first line starts with. @param {{ gap: string }} part */
+export const indentOf = ({ gap }) => / *$/.exec(gap)[0];
+/** A part's Markdown without the spaces its lines start with, which would put it in a list or a footnote above it.
+ * @param {{ source: string, gap: string }} part */
+export const fromTheEdge = ({ source, gap }) => {
+  const [first, ...lines] = source.replace(/^ {1,3}(?=<)/, '').split('\n');
+  const indent = indentOf({ gap });
+  return [
+    first,
+    ...(lines.every((line) => !line || line.startsWith(indent)) ? lines.map((line) => line.slice(indent.length)) : lines),
+  ].join('\n');
+};
 
 /** Indented code as fenced code, which a list or a footnote above it can't take in. */
 const fenced = ({ value }) => {
@@ -310,12 +328,14 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     parts.forEach((part, i) => {
       const [before, after] = [parts[i - 1], parts[i + 1]];
       const follows = before?.found >= 0 && part.found === before.found + 1;
+      const isCode = (/** @type {typeof part | undefined} */ each) => each?.found >= 0 && isIndented(units[each.found]);
+      const takesIn = before && !follows && (before.isList || before.text.startsWith('[^') || isCode(before));
+      if (takesIn && part.found >= 0) part.text = isCode(part) ? fenced(units[part.found].nodes[0]) : fromTheEdge(units[part.found]);
       const isAsItWas = follows && before.text === units[before.found].source;
       const lists = [before, part.found < 0 && after?.found >= 0 && after].flatMap((each) => (each && each.isList ? [each.text] : []));
       if (part.isList && !isAsItWas) part.text = apartFrom(lists, part.text);
-      const takesIn = before && !follows && (before.isList || before.text.startsWith('[^'));
-      if (takesIn && part.found >= 0 && isIndented(units[part.found])) part.text = fenced(units[part.found].nodes[0]);
-      out += `${before ? (follows ? units[part.found].gap : '\n\n') : ''}${part.text}`;
+      const indent = part.found >= 0 && !takesIn ? indentOf(units[part.found]) : '';
+      out += `${follows ? units[part.found].gap : `${before ? '\n\n' : ''}${indent}`}${part.text}`;
     });
     return out && out + text.slice(tail.length);
   };
