@@ -527,7 +527,14 @@ export async function chooseKind(page, name) {
     await radio.click();
 }
 
-export const MIN_LIST = 240;
+const MIN_LIST = 240;
+
+export function equalPanes(panes, label) {
+  if (panes.list < MIN_LIST) problems.push(`${label}: the list is squeezed to ${panes.list} px beside the details`);
+  if (Math.abs(panes.list - panes.detail) > 1)
+    problems.push(`${label}: the list is ${panes.list} px wide and the details ${panes.detail} px`);
+  if (panes.spacer !== 24) problems.push(`${label}: ${panes.spacer} px between the list and the details`);
+}
 
 export async function menuOverPanes(page, label) {
   const menu = page.locator('.mo-editor-main-rail-frame button').first();
@@ -545,12 +552,15 @@ export async function menuOverPanes(page, label) {
 
 export const panesOf = (page) =>
   page.evaluate(() => {
-    const pane = document.querySelector('.mo-editor-split > .mo-fill:not([hidden]) + aside.mo-sheet__container.mo-is-side');
+    const pane = document.querySelector('.mo-editor-split > :first-child:not([hidden]) + section');
     const list = document.querySelector('.mo-editor-split > :first-child');
+    const at = (e) => e?.getBoundingClientRect();
     return {
       pane: !!pane,
-      text: pane?.querySelector('.mo-sheet__content').textContent ?? '',
-      list: Math.round(list?.getBoundingClientRect().width ?? 0),
+      text: pane?.textContent ?? '',
+      list: Math.round(at(list)?.width ?? 0),
+      detail: Math.round(at(pane)?.width ?? 0),
+      spacer: Math.round((at(pane)?.left ?? 0) - (at(list)?.right ?? 0)),
       marked: list?.querySelectorAll('[data-media-tile][aria-pressed=true], li > .mo-list__item-selected[aria-haspopup]').length ?? 0,
     };
   });
