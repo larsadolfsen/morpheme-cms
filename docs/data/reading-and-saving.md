@@ -26,7 +26,7 @@ A reference points to another document by its `@id`. Each layer has one job, so 
 
 ### How a page reaches a visitor
 
-The host's [`pages` setting](../gateway/deploy.md#cached-or-html) decides. With `'cached'`, the default, a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. The host's adapter renders the pages. See [Rendering pages on a host](../gateway/deploy.md#rendering-pages-on-a-host).
+The host's [`pages` setting](../gateway/deploy.md#cached-or-html) decides. With `'html'`, the default, the host builds every page as HTML before anyone visits, and a publish starts a build. With `'cached'`, a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. The host's adapter renders the pages. See [Rendering pages on a host](../gateway/deploy.md#rendering-pages-on-a-host).
 
 ## Saving
 

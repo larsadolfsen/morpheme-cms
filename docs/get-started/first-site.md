@@ -6,13 +6,15 @@ Before you deploy, add [R2](https://developers.cloudflare.com/r2/get-started/), 
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/larsadolfsen/morpheme-cms/tree/main/starter)
 
-The button copies the starter into a new GitHub repository and deploys it to Cloudflare Workers. The repository holds your site's code, and the site's database holds its content. Database sites on Cloudflare need [Workers Paid](https://developers.cloudflare.com/workers/platform/pricing/), at least $5 a month.
+The button copies the starter into a new GitHub repository and deploys it to Cloudflare Workers. The repository holds your site's code, and the site's database holds its content. The site runs on Cloudflare's [free plan](https://developers.cloudflare.com/workers/platform/pricing/).
+
+After the first deploy, [add a deploy hook](../gateway/deploy.md#starting-a-build), so that publishing in the editor starts a build. Until then, what you publish is stored but doesn't show on the site.
 
 ## How it works
 
 - **Starter:** every site is made from the starter, an Astro project that uses the `@morphemecms/cms` package for the editor, the base theme and the site's Worker
 - **Content:** a site's content is one SQLite database, D1 on Cloudflare, with one row for each page, post, block, global and media record. Images and videos live in the host's file storage, like R2. See [Data](../data/overview.md)
-- **Pages:** a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. Your host can also [build pages as HTML](../gateway/deploy.md#cached-or-html)
+- **Pages:** your host builds every page as HTML, so a visitor never waits for a page to be drawn. Publishing starts a build, and the change shows when it's done. A site can also [draw its pages on the first visit](../gateway/deploy.md#cached-or-html), which shows a change within seconds
 - **Editor:** the editor runs at `/editor/` on the site. A proven sign-in provider handles sign-in, through the [auth contract](../gateway/auth.md#the-auth-contract), and Morpheme has its own accounts and roles but never its own passwords
 - **Names:** content uses schema.org names, and the site publishes it as schema.org JSON-LD. See [Data model](../data/overview.md)
 - **Look:** every component reads the same design tokens, and a theme changes the look by filling them. See [Themes](../develop/themes.md)

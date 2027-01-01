@@ -6,7 +6,7 @@ The site's `src/site/config.ts` names the providers it uses:
 
 ```ts
 storage: { content: 'd1', media: 'r2' },
-deploy: { provider: 'cloudflare', pages: 'cached' },
+deploy: { provider: 'cloudflare', pages: 'html' },
 signIn: 'github',
 ```
 

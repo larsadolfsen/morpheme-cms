@@ -2,10 +2,10 @@
 
 New code and new content reach visitors through one contract, on any host
 
-This site runs on Cloudflare and draws each page on its first visit, named in `src/site/config.ts`:
+This site runs on Cloudflare and builds its pages as HTML, named in `src/site/config.ts`:
 
 ```ts
-deploy: { provider: 'cloudflare', pages: 'cached' },
+deploy: { provider: 'cloudflare', pages: 'html' },
 ```
 
 ## The deploy contract
@@ -56,9 +56,10 @@ The Cloudflare host app has one setting, `pages`, for how a page reaches a visit
 
 | `pages` | A page | A change to one page | A change to a global, like the header or the colors |
 | :--- | :--- | :--- | :--- |
-| `'cached'`, the default | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
-| `'html'` | Built as HTML before anyone visits | Builds that page and the pages that show it, and `update` returns `building` | Builds every page, and `update` returns `building` |
+| `'cached'` | Drawn on its first visit, then kept at the edge, close to visitors | Clears the kept copies of the pages that show it | Clears every kept copy |
+| `'html'`, the default | Built as HTML before anyone visits | Builds that page and the pages that show it, and `update` returns `building` | Builds every page, and `update` returns `building` |
 
+- **Which to choose:** `'html'` works on Cloudflare's free plan, because a visit runs no code to draw a page. `'cached'` shows a change within seconds, without a build, and needs Workers Paid
 - **Waiting:** with `'cached'`, a visitor who finds no kept copy waits while the page is drawn
 - **GitHub provider:** a save is a commit that the host builds, so a page is built whatever the setting
 

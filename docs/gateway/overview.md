@@ -89,7 +89,7 @@ A provider is the place or service behind a contract. There are two kinds:
 What both kinds share:
 
 - **Adding one never changes the rest:** a new provider fills in the same contract, so nothing that calls the gateway changes. A new sign-in option, host, or backup destination is a new app
-- **Choosing:** the site's `src/site/config.ts` names the providers the site runs on, like `storage: { content: 'd1', media: 'r2' }` and `deploy: { provider: 'cloudflare', pages: 'cached' }`. The choice is in code, because the site reads it before the database exists. See [Choose the services](../data/overview.md#choose-the-services)
+- **Choosing:** the site's `src/site/config.ts` names the providers the site runs on, like `storage: { content: 'd1', media: 'r2' }` and `deploy: { provider: 'cloudflare', pages: 'html' }`. The choice is in code, because the site reads it before the database exists. See [Choose the services](../data/overview.md#choose-the-services)
 - **Any host:** the contracts say nothing about a host. A site runs on Cloudflare, a server, Firebase, Azure, or AWS by choosing a database and a file storage that work there, and installing the apps that fill in the other contracts
 
 ## Why one gateway
