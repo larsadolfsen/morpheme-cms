@@ -168,6 +168,7 @@ async function checkReopening(page, label) {
   const again = page.locator(`[data-reopens="${POPUP}"]`);
   const field = popup.locator('input[name="email"]');
   const inCorner = async (wanted, when) => {
+    if (wanted) await again.waitFor({ timeout: 5000 }).catch(() => {});
     const shown = [await again.isVisible(), await page.locator(`#${BUTTON}`).isVisible()];
     if (shown[0] !== wanted || shown[1] === wanted)
       problems.push(`${label}: ${wanted ? 'the button that opens it again' : 'the action button'} is not alone in the corner ${when}`);
@@ -181,7 +182,6 @@ async function checkReopening(page, label) {
   await inCorner(false, 'before a visitor closes it');
   await field.fill('ada@example.com');
   await page.keyboard.press('Escape');
-  await again.waitFor({ timeout: 5000 }).catch(() => {});
   await inCorner(true, 'after a visitor closes it');
   if (!(await isAbove(page, '[data-reopens]', '.mo-action-bar'))) problems.push(`${label}: the button covers the action bar`);
 
