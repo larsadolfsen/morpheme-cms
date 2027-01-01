@@ -1,4 +1,7 @@
+import { useEffect, useState, type MouseEvent } from 'react';
+import { Menu, MenuItem } from '@theme/ui/Menu';
 import Tooltip from '@theme/ui/Tooltip';
+import { ask } from '../../ask';
 import { t } from '../../i18n';
 import SelectionBar from '../../SelectionBar';
 import { SiteIconButton } from '../../themeUi';
@@ -13,10 +16,21 @@ export function BlockToolbar({
 }: {
   typed: Pick<Typed, 'blocks' | 'chosen'>;
   frame: HTMLIFrameElement;
-  typing: Pick<Typing, 'select' | 'move'>;
+  typing: Pick<Typing, 'select' | 'move' | 'duplicate' | 'remove'>;
 }) {
   const beside = useAtLeast('medium');
-  const count = blocks.filter(({ selected }) => selected).length;
+  const [menu, setMenu] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const page = frame.contentDocument!;
+    const close = () => setMenu(null);
+    page.addEventListener('pointerdown', close);
+    return () => page.removeEventListener('pointerdown', close);
+  }, [frame]);
+  const names = blocks.flatMap(({ name, selected }) => (selected ? [name] : []));
+  const count = names.length;
+  const remove = async () => {
+    if (await ask(t.text.removeBlocks(count, names, []), t.common.remove)) typing.remove();
+  };
   return (
     <PageToolbar place={chosen} frame={frame} label={t.text.blocksSelected(count)} docked={!beside}>
       <SelectionBar count={count} onClose={() => typing.select([])}>
@@ -27,6 +41,26 @@ export function BlockToolbar({
         <Tooltip text={chosen?.down ?? t.common.moveDown}>
           <SiteIconButton icon="arrow_downward" label={t.common.moveDown} disabled={!!chosen?.down} onClick={() => typing.move(1)} />
         </Tooltip>
+        <Tooltip text={t.text.more}>
+          <SiteIconButton
+            icon="more_vert"
+            label={t.text.more}
+            aria-haspopup="menu"
+            aria-expanded={!!menu}
+            onMouseDown={(e: MouseEvent) => e.stopPropagation()}
+            onClick={(e: MouseEvent<HTMLElement>) => setMenu(menu ? null : e.currentTarget)}
+          />
+        </Tooltip>
+        <Menu anchor={menu} label={t.text.more} onClose={() => setMenu(null)}>
+          {chosen?.canDuplicate && (
+            <MenuItem icon="content_copy" onClick={() => void typing.duplicate()}>
+              {t.text.duplicateBlock}
+            </MenuItem>
+          )}
+          <MenuItem icon="delete" onClick={() => void remove()}>
+            {t.common.remove}
+          </MenuItem>
+        </Menu>
       </SelectionBar>
     </PageToolbar>
   );

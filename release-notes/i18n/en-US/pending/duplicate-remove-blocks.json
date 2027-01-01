@@ -1,0 +1,6 @@
+{
+  "id": "duplicate-remove-blocks",
+  "kind": "line",
+  "mark": "feature",
+  "text": "Duplicate a block in the page editor, or remove one or more blocks, and Undo brings them back"
+}

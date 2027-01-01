@@ -18,7 +18,8 @@ import { titleFromH1 } from './titleH1.mjs';
  * @typedef {'heading' | 'lead' | 'intro' | 'text' | 'end'} Mark
  * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node, before: Node) => boolean, topLevel: number }} Region
  * @typedef {{ mark: Mark, from: number, to: number, id?: string, gap: boolean }} Place
- * @typedef {{ ok: true, cuts: { mark: Mark, from: number, to: number }[], into: Mark, at: number, place: number, of: number }} Move
+ * @typedef {{ cuts: { mark: Mark, from: number, to: number }[], into?: Mark, at?: number, parts?: Node[] }} Change what is taken out, and where it or these `parts` go in
+ * @typedef {Change & { ok: true, into: Mark, at: number, place: number, of: number }} Move
  */
 
 const MARKDOWN = unified().use(remarkParse).use(remarkGfm);
@@ -194,12 +195,12 @@ const has = (doc, test) => {
 const isEmpty = (node) => node.isTextblock && node.content.size === 0 && !isHeading(node.attrs);
 const isBreak = (node) => node.type.name === 'hardbreak' && !node.attrs.isInline;
 
-/** Makes a move in these transactions, one for each text it changes.
- * @param {Move} move @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
-export function makeMove({ cuts, into, at }, changes) {
-  const parts = cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
-  for (const { mark, from, to } of cuts) changes[mark].delete(from, to);
-  changes[into].insert(changes[into].mapping.map(at), parts);
+/** Makes a change in these transactions, one for each text it changes.
+ * @param {Change} change @param {Partial<Record<Mark, import('@milkdown/kit/prose/state').Transaction>>} changes */
+export function makeChange({ cuts, into, at, parts }, changes) {
+  const moved = parts ?? cuts.flatMap(({ mark, from, to }) => changes[mark].doc.slice(from, to).content.content);
+  for (const { mark, from, to } of cuts) changes[mark].delete(changes[mark].mapping.map(from), changes[mark].mapping.map(to));
+  if (into) changes[into].insert(changes[into].mapping.map(at), moved);
 }
 
 /**
@@ -385,6 +386,17 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
         place: places.slice(0, plan.first).filter(isPart).length + 1 + by,
         of: places.filter(isPart).length,
       };
+    },
+    /** Takes out the blocks with these IDs. @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @returns {Change} */
+    remove: (docs, ids) => ({
+      cuts: placesOf(docs)
+        .filter(({ id }) => ids.includes(id))
+        .map(({ mark, from, to }) => ({ mark, from, to })),
+    }),
+    /** Puts a block right after the one with this ID. @param {Partial<Record<Mark, Node>>} docs @param {string} id @param {string} copyId @returns {Change} */
+    duplicate: (docs, id, copyId) => {
+      const { mark, to } = placesOf(docs).find((place) => place.id === id);
+      return { cuts: [], into: mark, at: to, parts: [nodeOf({ source: `::block{#${copyId}}`, level: 0 })] };
     },
     definitions: units.filter(({ nodes }) => nodes[0].type === 'definition').map(({ source }) => source),
     /** The page with the text and the title of these documents. @param {Partial<Record<Mark, Node>>} docs @returns {Record<string, any>} */
