@@ -11,6 +11,11 @@ export function when(date: Date, { short = false } = {}) {
   return short ? parts.short : t.common.at(parts.shown, parts.time);
 }
 
+export const timesText = ({ publishTime, unpublishTime }: { publishTime?: string; unpublishTime?: string }) => [
+  ...(publishTime ? [t.forms.versions.scheduledLine(when(new Date(publishTime)))] : []),
+  ...(unpublishTime ? [t.forms.versions.unpublishLine(when(new Date(unpublishTime)))] : []),
+];
+
 export const shortDate = (iso: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(iso)
     ? new Date(`${iso}T12:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })

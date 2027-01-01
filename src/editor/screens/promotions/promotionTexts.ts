@@ -8,7 +8,7 @@ import {
 } from '../../../../lib/promotions.mjs';
 import { locale, t } from '../../../i18n';
 import type { SiteBlock } from '../../../blocks';
-import { when } from '../../../when';
+import { timesText } from '../../../when';
 import { activeApps } from '../../../apps';
 import { notOffered, siteBlocks } from '../../data/blocks/registry';
 import type { PromotionList } from '../../data/save/github';
@@ -39,11 +39,6 @@ export const nameOf = (promotion: Record<string, any>): string =>
 /** The promotions a button can open. */
 export const openedOptions = (promotions: Record<string, any>[] = []) =>
   promotions.filter(isOpened).map((promotion) => ({ value: promotion['@id'] as string, label: nameOf(promotion) }));
-
-export const timesText = ({ publishTime, unpublishTime }: Pick<PromotionEntry, 'publishTime' | 'unpublishTime'>) => [
-  ...(publishTime ? [t.forms.versions.scheduledLine(when(new Date(publishTime)))] : []),
-  ...(unpublishTime ? [t.forms.versions.unpublishLine(when(new Date(unpublishTime)))] : []),
-];
 
 function placeText(promotion: Record<string, any>, tagName: (tag: string) => string) {
   const { where, pages = [], tags = [] } = shownValuesOf(promotion);

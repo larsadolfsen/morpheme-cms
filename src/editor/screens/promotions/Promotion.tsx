@@ -9,7 +9,7 @@ import { siteT, t } from '../../../i18n';
 import { ScheduleDialog } from '../../../ScheduleDialog';
 import type { ChangedTimes, Draft } from '../../../scheduleTimes.mjs';
 import { LoadingIndicator, Notice, ProblemNote } from '../../../ui';
-import { zoneName } from '../../../when';
+import { timesText, zoneName } from '../../../when';
 import { Fields, type FieldContext } from '../../blocks/fields/context';
 import { FieldList } from '../../blocks/fields/FieldList';
 import { hrefOf } from '../../blocks/fields/LinkSheet';
@@ -22,7 +22,7 @@ import FormFrame, { savedStatus } from '../../shell/FormFrame';
 import Screen from '../../shell/Screen';
 import { useMediaPicker } from '../files/useMediaPicker';
 import { stateLine } from '../menus/Menu';
-import { blockOf, conflictTexts, nameOf, openedOptions, promotionBlocks, timesText } from './promotionTexts';
+import { blockOf, conflictTexts, nameOf, openedOptions, promotionBlocks } from './promotionTexts';
 import { ownValuesOf, rowOf, shownValuesOf } from './promotionValues.mjs';
 import { shownFields } from './shownFields';
 

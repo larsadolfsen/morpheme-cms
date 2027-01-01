@@ -836,7 +836,7 @@ describe('/api/content', () => {
       const { page } = await (await act('open', { url })).json();
       const change = { page: { ...page, text: page.text.replace('Hello', 'Hello there') }, openedAt: page.dateModified };
       const saved = await (await act('save', change)).json();
-      assert.deepEqual([saved.page.text, saved.status], [change.page.text, 'changed']);
+      assert.deepEqual([saved.page.text, saved.status, saved.shells], [change.page.text, 'changed', [url]]);
       assert.equal((await act('save', change)).status, 409, 'saved by someone else since it was opened');
       assert.equal(
         (await act('publish', { id: page['@id'], openedAt: page.dateModified })).status,
@@ -852,6 +852,51 @@ describe('/api/content', () => {
     assert.equal((await gateway.get(writer, { id: 'b1' })).value.componentType, 'FromALaterVersion');
     const news = files.store.get('src/content/pages/news.md');
     assert.ok(news.includes(`Hello there\n\n<div data-block="posts"></div>\n\n${NEWS_BLOCK}\n\n:::block`), news);
+  });
+
+  test('a page is scheduled and unpublished as it was saved: both times and a redirect in the database, a publish time on GitHub', async () => {
+    const { gateway, storage } = await site();
+    await gateway.save(writer, [
+      { document: { '@type': 'WebPage', '@id': 'p2', name: 'Team', url: '/team/' }, openedAt: null },
+      { document: { '@type': 'WebPage', '@id': 'p3', name: 'Hidden', url: '/hidden/' }, openedAt: null },
+      { document: { '@type': 'BlogPosting', '@id': 'p4', headline: 'News', url: '/blog/news/' }, openedAt: null },
+    ]);
+    await gateway.publish(writer, 'p2');
+    await gateway.publish(writer, 'p4');
+    const files = repository({ 'src/content/pages/news.md': '---\nid: n1\ntitle: News\npath: /news/\n---\n\nHello\n' });
+    const router = withFallback(storage, githubProvider(files));
+    const act = async (action, input) => {
+      const body = JSON.stringify({ type: 'WebPage', action, ...input });
+      const request = new Request('https://site.test/api/content/documents', { method: 'POST', body });
+      const answer = await handleContent(request, {}, {}, { mayEdit: async () => ({ push: true }), gateway, repository: files, router });
+      return { code: answer.status, ...(await answer.json()) };
+    };
+    const [publishTime, unpublishTime] = ['2099-01-01T08:00:00.000Z', '2099-02-01T08:00:00.000Z'];
+
+    const { page, times } = await act('open', { url: '/about/' });
+    assert.deepEqual(times, {});
+    const at = (page) => ({ id: page['@id'], openedAt: page.dateModified });
+    const version = at(page);
+    assert.deepEqual((await act('redirects', version)).pages, [
+      { '@type': 'BlogPosting', '@id': 'p4', name: 'News' },
+      { '@type': 'WebPage', '@id': 'p2', name: 'Team' },
+    ]);
+    assert.equal((await act('schedule', { ...version, openedAt: 'older', times: { publishTime } })).code, 409);
+    const timed = await act('schedule', { ...version, times: { publishTime, unpublishTime, redirect: 'p2' } });
+    assert.deepEqual([timed.status, timed.times], ['published', { id: version.id, publishTime, unpublishTime, redirect: 'p2' }]);
+    assert.equal((await act('unpublish', { ...version, openedAt: 'older' })).code, 409);
+    const left = await act('unpublish', { ...version, redirect: 'p2' });
+    assert.deepEqual([left.status, left.times.publishTime, left.times.unpublishTime], ['scheduled', publishTime, undefined]);
+    assert.equal((await act('schedule', { ...at(left.page), times: { publishTime: null } })).status, 'draft');
+
+    const news = (await act('open', { url: '/news/' })).page;
+    assert.deepEqual([(await act('redirects', at(news))).pages, files.commits.length], [null, 0]);
+    const waits = await act('schedule', { ...at(news), times: { publishTime } });
+    assert.deepEqual([waits.status, waits.times], ['published', { id: 'n1', publishTime }]);
+    const off = await act('unpublish', at(waits.page));
+    assert.deepEqual([off.status, off.times], ['scheduled', { id: 'n1', publishTime }]);
+    assert.equal((await act('schedule', { ...at(off.page), times: { publishTime: null } })).status, 'draft');
+    assert.match(files.store.get('src/content/pages/news.md'), /status: "?draft/);
   });
 
   test('a page that is saved with a line for a block of another page gets a copy of it, in the database and on GitHub', async () => {
@@ -966,7 +1011,8 @@ describe('/api/content', () => {
       'src/content/pages/about.md': '---\nid: about\ntitle: About\n---\n\nHello\n',
       'src/content/pages/team.md': `---\nid: team\ntitle: Team\n---\n\n:::block{#b1abc}\n{"@type":"ItemList","componentType":"FilledCard","itemListElement":[]}\n:::\n`,
     });
-    const gateway = gatewayStorage(githubProvider(files));
+    const provider = githubProvider(files);
+    const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
     await gateway.archive(writer, 'team');
     const list = pageList(gateway, { writer });
     const { page } = await list.open({ url: '/about/' });
