@@ -3,15 +3,15 @@ import { getLiveEntry, render } from 'astro:content';
 import PageLayout from '@theme/layouts/PageLayout.astro';
 import PostLayout from '@theme/layouts/PostLayout.astro';
 import { getPages, getPosts, movedTo, pageAt, postAt, postPath } from '@morphemecms/cms/site/content';
-import { canBeBuilt } from '@morphemecms/cms/lib/storage/pageBody.mjs';
 import { isStandardPath } from '@morphemecms/cms/site/standardPages';
 import { pageHtml } from '@morphemecms/cms/site/pageMarkdown.mjs';
+import { isBuildable } from '@morphemecms/cms/site/buildable.mjs';
 
 export async function getStaticPaths() {
   const [pages, posts] = await Promise.all([getPages(), getPosts({ unlisted: true })]);
   const paths = new Set([...pages.map((page) => page.data.path).filter((path) => !isStandardPath(path)), ...posts.map(postPath)]);
-  for (const path of paths) if (!canBeBuilt(path)) console.warn(`The address ${path} can't be built, so its page is left out.`);
-  return [...paths].filter(canBeBuilt).map((path) => ({ params: { slug: path.replace(/^\/|\/$/g, '') } }));
+  for (const path of paths) if (!isBuildable(path)) console.warn(`The address ${path} can't be built, so its page is left out.`);
+  return [...paths].filter(isBuildable).map((path) => ({ params: { slug: path.replace(/^\/|\/$/g, '') } }));
 }
 
 const { slug } = Astro.params;
