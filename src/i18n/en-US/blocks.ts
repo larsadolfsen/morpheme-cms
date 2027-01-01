@@ -11,6 +11,7 @@ export const blocks = {
   },
   notDrawn: 'Something in this block is wrong, so it can’t be shown.',
   nothingToShow: 'There’s nothing to show in this block yet.',
+  shownOnSite: 'The website fills in this block, so you can’t see its content here.',
   notSaved: (why: string) => `The block can't be saved yet. ${why}`,
   restoreTitle: 'Restore your unsaved changes?',
   restoreText: (block: string) => `Your changes to ${block} weren’t saved.`,

@@ -39,6 +39,8 @@ function Picture({
 export default function CarouselBlock({ view, headingId }: { view: CarouselView; headingId?: string }) {
   const say = siteT.blocks.carousel;
   const { layout, header, items, more, top } = view;
+  const inText = useInText();
+  if (!items.length) return null;
   const rankOf = (i: number) => (top ? items.slice(0, i).filter((item) => item.media === 'image' && item.image).length : -1);
   const type: CardKind = cardKinds.find((k) => k === view.design) ?? 'outlined';
   const colored = type === 'filled' && view.color ? `mo-block-carousel__${view.color} mo-is-colored` : undefined;
@@ -122,7 +124,7 @@ export default function CarouselBlock({ view, headingId }: { view: CarouselView;
       showAllLabel={header ? say.showAllOf(header) : say.showAll}
       backLabel={siteT.common.back}
       cards={items.some((item) => item.card)}
-      className={['mo-block-carousel', colored, useInText()].filter(Boolean).join(' ')}
+      className={['mo-block-carousel', colored, inText].filter(Boolean).join(' ')}
     >
       <Carousel
         layout={layout === 'hero-center' ? 'hero' : layout}

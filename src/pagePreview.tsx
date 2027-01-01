@@ -88,7 +88,9 @@ const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData
 const noteHtml = (name: string, about: string) =>
   htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={name} supporting={about} />);
 
-const MEDIA = 'img, svg, video, audio, canvas, iframe, input, select, textarea, table, hr';
+/** Whether a drawn block has nothing to see. */
+export const isBlank = (drawn: ParentNode & Node) =>
+  !drawn.textContent?.trim() && !drawn.querySelector('img, svg, video, audio, canvas, iframe, input, select, textarea, hr');
 
 /** What the site draws for a block, or a note with what's wrong when the block can't be drawn or there's nothing to see. */
 const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
@@ -98,9 +100,12 @@ const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
     failed = true;
     console.error(error);
   });
-  if (!failed && (box.content.textContent!.trim() || box.content.querySelector(MEDIA))) return box.innerHTML;
+  if (!failed && !isBlank(box.content)) return box.innerHTML;
   const { label, fields } = siteBlocks.find((block) => block.type === type)!;
-  return noteHtml(label, check(fields, props) ?? t.blocks[failed ? 'notDrawn' : 'nothingToShow']);
+  return noteHtml(
+    label,
+    check(fields, props) ?? t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow'],
+  );
 };
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
