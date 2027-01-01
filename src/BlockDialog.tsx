@@ -66,6 +66,8 @@ export type BlockAsk = {
   canCrop: boolean;
   template?: Template;
   data: BlockData;
+  /** Closes what is open, and asks first when something is filled in. Whether anything was open. */
+  close: () => boolean;
   choose: (offer?: {
     image?: boolean;
     have?: string[];
@@ -181,7 +183,7 @@ export function useBlockDialog(
   list: SiteBlock[] = siteBlocks,
   data: BlockData,
   template?: Template,
-  { crop = true, copy, back }: { crop?: boolean; copy?: string; back?: string } = {},
+  { crop = true, copy, back, allFields }: { crop?: boolean; copy?: string; back?: string; allFields?: boolean } = {},
 ): [BlockAsk, ReactElement] {
   const blockOf = (type: string) => (type === IMAGE ? image : type === HTML ? htmlBlock : list.find((b) => b.type === type));
   const dialog = useRef<HTMLDialogElement>(null);
@@ -287,7 +289,7 @@ export function useBlockDialog(
   const onBack = useCallback(async () => {
     if (!(await latest.current.leave())) history.pushState({ ...history.state, sheet: 'mo-editor-block-page' }, '');
   }, []);
-  useSheetBack(look === 'subpage' && !!open, onBack, 'mo-editor-block-page');
+  useSheetBack(!!open && (allFields || look === 'subpage'), onBack, 'mo-editor-block-page');
 
   useEffect(() => {
     const at = copyOf.current;
@@ -362,7 +364,7 @@ export function useBlockDialog(
 
   const settingsFields = (b: NonNullable<typeof block>) => {
     const inline = b.inline;
-    if (!typedInPlace(b) || !inline?.blockSettings) return b.fields;
+    if (allFields || !typedInPlace(b) || !inline?.blockSettings) return b.fields;
     if (inline.single) return b.fields.filter((f) => !inline.fields.includes(f.name));
     const own = new Set([
       ...inline.fields,
@@ -382,6 +384,11 @@ export function useBlockDialog(
     canCrop: crop && !data.page,
     template,
     data,
+    close: () => {
+      if (!openNow.current) return false;
+      void latest.current.leave();
+      return true;
+    },
     choose: (offer) => ask({ step: 'choose', image: offer?.image, have: offer?.have, live: offer?.live }),
     section: async (current, options) => {
       const answered = await ask(
@@ -466,7 +473,7 @@ export function useBlockDialog(
   function pick(type: string) {
     const fields = blockOf(type)!.fields;
     if (!fields.length) return done({ type, props: {} });
-    if (typedInPlace(blockOf(type))) return done({ type, props: newValue(fields) });
+    if (!allFields && typedInPlace(blockOf(type))) return done({ type, props: newValue(fields) });
     if (open?.step === 'choose' && open.live && liveSheet('fields', atLeastNow('medium')))
       return done({ type, props: newValue(fields), open: true });
     shown.current = asWritten(type, newValue(fields));

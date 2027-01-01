@@ -28,6 +28,8 @@ A reference points to another document by its `@id`. Each layer has one job, so 
 
 The host's [`pages` setting](../gateway/deploy.md#cached-or-html) decides. With `'cached'`, the default, a page is rendered on its first visit and cached at the edge. Publishing clears the cached pages that show the change, so it shows within seconds. The host's adapter renders the pages. See [Rendering pages on a host](../gateway/deploy.md#rendering-pages-on-a-host).
 
+With `'html'`, every publish builds every page as HTML, and the change shows when the build is done.
+
 ## Saving
 
 The editor, the MCP server, and apps save through the gateway's storage contract. Astro only reads, so saving is the gateway's own operation. An app saves its own content types this way too, and nothing writes content any other way.
@@ -49,7 +51,7 @@ When a change needs a build:
 | Site | A save | A publish |
 | :--- | :--- | :--- |
 | Database provider, `pages: 'cached'` | No build | No build |
-| Database provider, `pages: 'html'` | No build | Builds the pages it changes |
+| Database provider, `pages: 'html'` | No build | Builds every page |
 
 With the GitHub provider, a save is a commit, and the host's build makes the change visible.
 
@@ -102,7 +104,7 @@ const { ok, error } = await gateway.storage.save([
 
 Any other field, like `scheduledTime`, and any option, like `changeSet`, is refused.
 
-The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `rate-limited` or `failed`.
+The code never says who's asking. The gateway treats every call as that app's, takes one copy of what the code passes, and checks and saves only that copy. When one change breaks a rule below, the whole save is refused. The error is `denied`, unless the rule names another one, like `failed`.
 
 ### What an app can save
 
@@ -137,7 +139,8 @@ The code never says who's asking. The gateway treats every call as that app's, t
 
 ### Limits
 
-- **Saves:** 60 a minute for each app. A call over it returns `rate-limited`
+- **Saves:** an app can save as often as it needs. Each running copy of the server runs one of an app's saves at a time, and the rest wait their turn in the order they came, so an import leaves room at the database for the visitors' pages
+- **Many documents:** an app that imports many sends them a few at a time, and splits them over several requests, because a request has [a time limit](../gateway/incoming.md#what-the-code-gets). On a site that saves to GitHub, [GitHub's own limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) apply, and a save it refuses returns `failed`
 - **Size:** a save holds at most 1 MiB. A larger one returns `failed`
 
 These limits are Morpheme's choice.

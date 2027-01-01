@@ -1,0 +1,6 @@
+{
+  "id": "insert-block",
+  "kind": "line",
+  "mark": "feature",
+  "text": "Add a new block in the page editor with Insert, and it goes after the block you selected or the paragraph you're in"
+}
