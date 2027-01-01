@@ -19,6 +19,15 @@ const problems = [];
 const { server, site } = await serveBuilt(DIST);
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
+const CORNER = '[data-place="corner"]';
+
+const isAbove = (page, upper, lower) =>
+  page.evaluate(
+    ([upper, lower]) =>
+      document.querySelector(upper).getBoundingClientRect().bottom <= document.querySelector(lower).getBoundingClientRect().top,
+    [upper, lower],
+  );
+
 async function checkCopy(page, label, inside, copied) {
   const button = page.locator(`${inside} button[data-copy-text="${copied}"]`);
   const says = async (text) => {
@@ -28,12 +37,7 @@ async function checkCopy(page, label, inside, copied) {
       () => false,
     );
     if (!shown) problems.push(`${label}: no message on top that says "${text}"`);
-    const covers = await box
-      .first()
-      .evaluate(
-        (el) =>
-          el.getBoundingClientRect().bottom > (document.querySelector('[data-place="corner"]')?.getBoundingClientRect().top ?? Infinity),
-      );
+    const covers = (await page.locator(CORNER).count()) && !(await isAbove(page, '.mo-snackbar', CORNER));
     if (covers) problems.push(`${label}: the message covers the action button`);
   };
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -101,12 +105,7 @@ async function checkActionButton(page, label) {
   await page.mouse.move(100, 400);
   if (!(await page.locator(`main ~ .mo-action-bar ~ #${BUTTON} ~ .mo-footer`).count()))
     problems.push(`${label}: not between the text and the footer, after the action bar`);
-  const clear = await page.evaluate(
-    (id) =>
-      document.getElementById(id).getBoundingClientRect().bottom <= document.querySelector('.mo-action-bar').getBoundingClientRect().top,
-    BUTTON,
-  );
-  if (!clear) problems.push(`${label}: it covers the action bar`);
+  if (!(await isAbove(page, `#${BUTTON}`, '.mo-action-bar'))) problems.push(`${label}: it covers the action bar`);
   await wheel(400);
   await seen(BUTTON, false, 'after scrolling down');
   await page.locator('.mo-action-bar .mo-button').last().focus();
@@ -119,13 +118,7 @@ async function checkActionButton(page, label) {
 
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
   await seen(BUTTON, true, 'at the end of the page');
-  const free = await page.evaluate(
-    (id) =>
-      document.querySelector('.mo-footer__bottom').getBoundingClientRect().bottom <=
-      document.getElementById(id).getBoundingClientRect().top,
-    BUTTON,
-  );
-  if (!free) problems.push(`${label}: it covers the footer's last row`);
+  if (!(await isAbove(page, '.mo-footer__bottom', `#${BUTTON}`))) problems.push(`${label}: it covers the footer's last row`);
 
   await page.goto(`${site}${TO_TOP.page}`);
   await seen(TO_TOP.id, false, 'at the top of the page');

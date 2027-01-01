@@ -1,19 +1,19 @@
 export default function actionBar() {
-  const bars = document.querySelectorAll<HTMLElement>('[data-place]');
   if (CSS.supports('container-type', 'scroll-state')) return;
+  const bars = document.querySelectorAll('[data-place]:not([data-place="corner"])');
   const button = document.querySelector('[data-place="corner"]');
   const waits = button?.matches(':has(> [href="#top"])');
   let last = scrollY;
   const place = (atEnd: boolean) => {
     const down = scrollY > last && scrollY > 0;
-    for (const bar of bars)
-      bar.toggleAttribute('data-hidden', bar === button ? (down && !atEnd) || (waits && scrollY < innerHeight) : down);
+    for (const bar of bars) bar.toggleAttribute('data-hidden', down);
+    button?.toggleAttribute('data-hidden', (down && !atEnd) || (waits && scrollY < innerHeight));
   };
   place(false);
   addEventListener(
     'scroll',
     () => {
-      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+      const atEnd = !!button && scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
       if (Math.abs(scrollY - last) < 8 && !atEnd) return;
       place(atEnd);
       last = scrollY;

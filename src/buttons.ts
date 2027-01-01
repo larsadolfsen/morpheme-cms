@@ -110,34 +110,32 @@ export const buttonList: Field = {
 
 const fieldOf = (name: string) => buttonList.fields!.find((field) => field.name === name)!;
 
+const OPENS: Option[] = [
+  { label: t.blocks.buttons.page, value: 'page' },
+  { label: t.blocks.buttons.address, value: 'address' },
+  { label: t.blocks.buttons.promotion, value: 'promotion' },
+];
+
+const actionFields = (options: Option[], addressHint: string): Field[] => [
+  { ...fieldOf('label'), hint: undefined, required: true },
+  { ...fieldOf('to'), default: 'page', options },
+  { ...fieldOf('href'), hint: undefined, required: true, only: { field: 'to', is: ['page'] } },
+  {
+    name: 'address',
+    label: t.blocks.buttons.addressLabel,
+    type: 'string',
+    required: true,
+    hint: addressHint,
+    only: { field: 'to', is: ['address'] },
+  },
+  fieldOf('promotion'),
+];
+
 /** The buttons of a promotion: each is stored with a plain address or a text to copy. */
 export const actionList: Field = {
   ...buttonList,
   name: 'potentialAction',
-  fields: [
-    { ...fieldOf('label'), hint: undefined, required: true },
-    {
-      ...fieldOf('to'),
-      default: 'page',
-      options: [
-        { label: t.blocks.buttons.page, value: 'page' },
-        { label: t.blocks.buttons.address, value: 'address' },
-        { label: t.blocks.buttons.promotion, value: 'promotion' },
-        { label: t.blocks.buttons.copy, value: 'copy' },
-      ],
-    },
-    { ...fieldOf('href'), hint: undefined, required: true, only: { field: 'to', is: ['page'] } },
-    {
-      name: 'address',
-      label: t.blocks.buttons.addressLabel,
-      type: 'string',
-      required: true,
-      hint: t.text.linkAddressHint,
-      only: { field: 'to', is: ['address'] },
-    },
-    fieldOf('promotion'),
-    fieldOf('copyText'),
-  ],
+  fields: [...actionFields([...OPENS, { label: t.blocks.buttons.copy, value: 'copy' }], t.text.linkAddressHint), fieldOf('copyText')],
 };
 
 /** The one action of an action button, which has an icon and always opens something. */
@@ -145,14 +143,7 @@ export const actionButtonList: Field = {
   ...actionList,
   required: true,
   maxItems: 1,
-  fields: [
-    ...actionList.fields!.flatMap((field) => {
-      if (field.name === 'copyText') return [];
-      if (field.name === 'to') return [{ ...field, options: field.options!.filter(({ value }) => value !== 'copy') }];
-      return [field.name === 'address' ? { ...field, hint: t.blocks.actionButton.addressHint } : field];
-    }),
-    { ...fieldOf('icon'), required: true, hint: undefined },
-  ],
+  fields: [...actionFields(OPENS, t.blocks.actionButton.addressHint), { ...fieldOf('icon'), required: true, hint: undefined }],
 };
 
 export const promotionOf = ({ to = 'page', href, promotion }: Button, promotions: Option[] = []) => {

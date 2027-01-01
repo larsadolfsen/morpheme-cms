@@ -2,7 +2,7 @@
 @layer components {
   /* An action bar (a promotion): a standard bottom sheet (.mo-sheet__standard.mo-is-bottom, ui.css) with a docked toolbar in it, in every
      window. The page gets room under its footer. */
-  [data-place]:not([data-fab]) {
+  :is([data-place='top'], [data-place='bottom']) {
     z-index: 30;
     transition:
       transform var(--mo-sys-motion-spring-slow-spatial),
@@ -60,24 +60,24 @@
         transform: translateY(calc(-100% - var(--mo-comp-app-bar-stack-offset, 0px)));
       }
       @media (prefers-reduced-motion: reduce) {
-        [data-place]:not([data-fab], :has(:focus-visible)) {
+        :is([data-place='top'], [data-place='bottom']):not(:has(:focus-visible)) {
           transform: none;
           opacity: 0;
         }
-        [data-place]:not([data-fab], :has(:focus-visible)),
-        [data-place]:not([data-fab], :has(:focus-visible)) > * {
+        :is([data-place='top'], [data-place='bottom']):not(:has(:focus-visible)),
+        :is([data-place='top'], [data-place='bottom']):not(:has(:focus-visible)) > * {
           pointer-events: none;
         }
       }
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)) {
+    :is([data-place='top'], [data-place='bottom'])[data-hidden]:not(:has(:focus-visible)) {
       transform: none;
       opacity: 0;
     }
-    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)),
-    [data-place][data-hidden]:not([data-fab], :has(:focus-visible)) > * {
+    :is([data-place='top'], [data-place='bottom'])[data-hidden]:not(:has(:focus-visible)),
+    :is([data-place='top'], [data-place='bottom'])[data-hidden]:not(:has(:focus-visible)) > * {
       pointer-events: none;
     }
   }
@@ -102,14 +102,7 @@
       bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
     }
   }
-  [data-place='corner'][data-hidden]:not(:has(:focus-visible)) {
-    opacity: 0;
-    pointer-events: none;
-  }
   @media (prefers-reduced-motion: no-preference) {
-    [data-place='corner'][data-hidden]:not(:has(:focus-visible)) {
-      scale: 0;
-    }
     :root:has([data-place='corner'] > [href='#top']) {
       scroll-behavior: smooth;
     }
@@ -118,17 +111,13 @@
   @supports (animation-timeline: scroll()) {
     [data-place='corner']:has(> [href='#top']) {
       visibility: hidden;
-      animation: mo-after-one-window linear both;
+      animation: mo-after-one-window step-end both;
       animation-timeline: scroll(root);
       animation-range: 0 100lvh;
     }
   }
   @keyframes mo-after-one-window {
-    0%,
-    99% {
-      visibility: hidden;
-    }
-    100% {
+    to {
       visibility: visible;
     }
   }
