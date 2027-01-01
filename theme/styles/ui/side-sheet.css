@@ -52,7 +52,7 @@
   /* M3's measures run to the close icon's glyph, and its button holds the space round the glyph (--mo-comp-sheet-side-icon-inset),
      so the header takes that off its top and end padding and has no gap: 24 from the top and the end edges to the glyph,
      12 between the headline and the glyph. */
-  :where(.mo-is-side) .mo-sheet__header {
+  :where(.mo-is-side) > .mo-sheet__header {
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -61,15 +61,15 @@
     padding-inline: var(--mo-comp-side-sheet-padding, 1.5rem);
   }
   /* Only a close button holds the space round its glyph; a header without one keeps the full 24 at its end. */
-  :where(.mo-is-side) .mo-sheet__header:has(> [data-side-sheet-close]) {
+  :where(.mo-is-side) > .mo-sheet__header:has(> [data-side-sheet-close]) {
     padding-inline-end: calc(var(--mo-comp-side-sheet-padding, 1.5rem) - var(--mo-comp-sheet-side-icon-inset));
   }
   /* With a back icon button (M3's modal side sheet: "Start padding with icon" 16): 16 from the start edge to the back glyph, then 12 to the
      headline (the button's own space round the glyph is that 12, so no gap). */
-  :where(.mo-is-side) .mo-sheet__header[data-has-back] {
+  :where(.mo-is-side) > .mo-sheet__header[data-has-back] {
     padding-inline-start: calc(1rem - var(--mo-comp-sheet-side-icon-inset));
   }
-  :where(.mo-is-side) .mo-sheet__headline {
+  :where(.mo-is-side > .mo-sheet__header) > .mo-sheet__headline {
     flex: 1;
     min-width: 0;
     margin: 0;
@@ -79,14 +79,14 @@
     line-height: var(--mo-comp-sheet-side-docked-headline-line-height, var(--mo-sys-typescale-title-large-line-height));
     letter-spacing: var(--mo-comp-sheet-side-docked-headline-tracking, var(--mo-sys-typescale-title-large-tracking));
   }
-  :where(.mo-is-side) .mo-sheet__content {
+  :where(.mo-is-side) > .mo-sheet__content {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     padding: var(--mo-comp-side-sheet-content-top, 1rem) var(--mo-comp-side-sheet-padding, 1.5rem) var(--mo-comp-side-sheet-padding, 1.5rem);
   }
   /* M3's actions: at least 72 high, 16 above and 24 below (more where the screen has a safe area), at the start. */
-  :where(.mo-is-side) .mo-sheet__actions {
+  :where(.mo-is-side) > .mo-sheet__actions {
     display: flex;
     min-height: 4.5rem;
     flex-shrink: 0;

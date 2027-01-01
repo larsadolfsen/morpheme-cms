@@ -59,6 +59,7 @@ export type Field = {
   offered?: 'templates';
   secret?: boolean;
   iconColor?: boolean;
+  defaultColor?: { container: string; content: string };
   icons?: boolean;
   iconsOpen?: boolean;
   segments?: boolean;
