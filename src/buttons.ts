@@ -110,6 +110,8 @@ export const buttonList: Field = {
 
 const fieldOf = (name: string) => buttonList.fields!.find((field) => field.name === name)!;
 
+export const requiredIcon: Field = { ...fieldOf('icon'), required: true, hint: undefined };
+
 const OPENS: Option[] = [
   { label: t.blocks.buttons.page, value: 'page' },
   { label: t.blocks.buttons.address, value: 'address' },
@@ -138,12 +140,12 @@ export const actionList: Field = {
   fields: [...actionFields([...OPENS, { label: t.blocks.buttons.copy, value: 'copy' }], t.text.linkAddressHint), fieldOf('copyText')],
 };
 
-/** The one action of an action button, which has an icon and always opens something. */
+/** The actions of an action button: each has an icon and always opens something. Two or more open from a menu. */
 export const actionButtonList: Field = {
   ...actionList,
   required: true,
-  maxItems: 1,
-  fields: [...actionFields(OPENS, t.blocks.actionButton.addressHint), { ...fieldOf('icon'), required: true, hint: undefined }],
+  maxItems: 6,
+  fields: [...actionFields(OPENS, t.blocks.actionButton.addressHint), requiredIcon],
 };
 
 export const promotionOf = ({ to = 'page', href, promotion }: Button, promotions: Option[] = []) => {
