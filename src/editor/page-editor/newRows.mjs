@@ -38,9 +38,9 @@ const SAME_ENTRY = [
   (was, now) => !now?.['@id'] && Boolean(nameOf(now)) && nameOf(was) === nameOf(now),
 ];
 
-/** An image that is only an address, as the object it is stored as. */
-const asImage = (value, held) =>
-  typeof value === 'string' && held.contentUrl === value ? { '@type': held['@type'], contentUrl: value } : value;
+/** An image that is only an address, as an object like `other`, the same image with an alt text. */
+const asImage = (value, other) =>
+  typeof value === 'string' && other?.contentUrl === value ? { '@type': other['@type'], contentUrl: value } : value;
 
 /** `held` with what differs between `from` and `to`. What neither of them has stays as it is, and so does the ID of a list's entry. */
 function patched(held, from, to) {
@@ -63,9 +63,11 @@ function patched(held, from, to) {
     });
   }
   if (!isObject(held)) return to;
-  const [was, now] = [from, to].map((each) => asImage(each, held));
+  const [was, now] = [asImage(from, to), asImage(to, from)];
   if (![was, now].every(isObject) || was.contentUrl !== now.contentUrl) return to;
-  const keys = [...new Set([...Object.keys(held), ...Object.keys(now)])].filter((key) => key in now || !(key in was));
+  const keys = [...new Set([...Object.keys(held), ...Object.keys(now)])].filter((key) =>
+    key in now ? key in held || !same(was[key], now[key]) : !(key in was),
+  );
   return Object.fromEntries(keys.map((key) => [key, patched(held[key], was[key], now[key])]));
 }
 

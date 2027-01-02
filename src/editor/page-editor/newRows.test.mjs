@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseBlock } from '../../../lib/blocks.mjs';
+import { fileBlock } from '../../../lib/storage/markdownExport.mjs';
 import { blockDiv, hasStoredForm, storedBlock } from '../../../lib/storage/pageFileBlocks.mjs';
 import { changedBlockOf, newBlockOf, newRowsOf } from './newRows.mjs';
 
@@ -130,4 +131,21 @@ test('an image keeps its other fields when it gets an alt text, and when it lose
   const withAlt = { ...image, description: 'A cat' };
   assert.deepEqual(changedBlockOf(rowWith(image), plain, described), rowWith(withAlt));
   assert.deepEqual(changedBlockOf(rowWith(withAlt), described, plain), rowWith(image));
+});
+
+test('an image that points to its media record keeps its crop, focal point, and caption when its alt text changes', () => {
+  const media = { '@type': 'ImageObject', '@id': 'm1', contentUrl: '/images/a.png', width: 600 };
+  const use = { '@id': 'm1', crop: [0.1, 0.05, 0.8, 0.75], focalPoint: [0.5, 0.2], caption: 'At home' };
+  const rowWith = (image) => ({
+    '@type': 'ItemList',
+    '@id': 'cards',
+    componentType: 'FilledCard',
+    itemListElement: [{ '@type': 'ListItem', '@id': 'one', position: 1, item: { '@type': 'Thing', name: 'One', image } }],
+  });
+  const propsOf = (row) => parseBlock(blockDiv(fileBlock(row, new Map([['m1', media]])))).props;
+  const plain = rowWith(use);
+  const withAlt = rowWith({ ...use, description: 'A cat' });
+  const savedImage = (row, to) => changedBlockOf(row, propsOf(row), propsOf(to)).itemListElement[0].item.image;
+  assert.deepEqual(savedImage(plain, withAlt), { ...use, description: 'A cat' });
+  assert.deepEqual(savedImage(withAlt, plain), use);
 });

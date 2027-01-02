@@ -2170,6 +2170,31 @@ async function checkEditorBlockSettings(width) {
   if (back.rows[0]?.componentType !== 'FilledCard' || back.blocks.cards !== '2026-12-02T09:00:01.000Z')
     problems.push(`${label}: a save after Undo sends ${JSON.stringify(back)}`);
 
+  await openSettings();
+  await choose('Dynamic');
+  const question = page.locator('dialog[open]', { hasText: 'Show entries from the site?' });
+  const isAsked = await question.waitFor({ timeout: 4000 }).then(
+    () => true,
+    () => false,
+  );
+  if (!isAsked) problems.push(`${label}: Dynamic hides the entries a person wrote without asking`);
+  if (isAsked) {
+    await question.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await question.waitFor({ state: 'detached' });
+    if (await panel.getByText('Content type', { exact: true }).count()) problems.push(`${label}: Cancel turns Dynamic on`);
+    await choose('Dynamic');
+    await question.getByRole('button', { name: 'OK', exact: true }).click();
+    await question.waitFor({ state: 'detached' });
+  }
+  await panel
+    .getByText('Content type', { exact: true })
+    .first()
+    .waitFor({ timeout: 4000 })
+    .catch(() => problems.push(`${label}: Dynamic isn't on after the question`));
+  await choose('Static');
+  await shown('filled', 'One', 'after Dynamic and Static again');
+  await close();
+
   if (width >= 840) {
     await openSettings();
     await button('Insert').click();

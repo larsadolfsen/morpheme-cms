@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 import { ActionSheet } from './editor/components/ActionSheet';
 import { Choice, Filters, SearchRow, EmptyNote, ProblemNote, listClass } from './ui';
 import { Preview } from './editor/components/Preview';
@@ -350,7 +351,7 @@ export function useBlockDialog(
       card?.focus();
       modalSheet.current?.close();
       for (const sheet of [dialog.current, modalSheet.current]) if (sheet) await siteSheetLeft(sheet);
-      if (!openNow.current) setOpen(null);
+      if (!openNow.current) flushSync(() => setOpen(null));
     })();
   };
 
@@ -366,7 +367,11 @@ export function useBlockDialog(
   };
 
   const changeFields = (next: BlockProps) => {
-    const warnings = block?.warnings?.(values, next, data) ?? [];
+    const entries = values.entryMode !== 'dynamic' && next.entryMode === 'dynamic' && Array.isArray(next.items) ? next.items.length : 0;
+    const warnings = [
+      ...(entries ? [{ title: t.blocks.dynamicBlock.showDynamic, text: t.blocks.dynamicBlock.keepsEntries(entries) }] : []),
+      ...(block?.warnings?.(values, next, data) ?? []),
+    ];
     if (!warnings.length) return setFields(next);
     void accepted(warnings).then((ok) => ok && setFields(next));
   };
