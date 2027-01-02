@@ -47,6 +47,7 @@ import { safeImageSrc } from '../lib/safe-url.mjs';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
 import { isDynamic } from './standard/rows/rows.mjs';
+import { isEmptyRow } from './inlineRows.mjs';
 
 export type EditFocus = 'alt';
 
@@ -369,7 +370,8 @@ export function useBlockDialog(
 
   const changeFields = (next: BlockProps) => {
     const fields = block?.fields ?? [];
-    const entries = !isDynamic(fields, values) && isDynamic(fields, next) && Array.isArray(next.items) ? next.items.length : 0;
+    const turns = !isDynamic(fields, values) && isDynamic(fields, next);
+    const entries = turns && Array.isArray(next.items) ? next.items.filter((i) => !isEmptyRow(i)).length : 0;
     const warnings = [
       ...(entries ? [{ title: t.blocks.dynamicBlock.showDynamic, text: t.blocks.dynamicBlock.keepsEntries(entries) }] : []),
       ...(block?.warnings?.(values, next, data) ?? []),
