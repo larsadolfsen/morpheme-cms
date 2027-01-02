@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { headingIdOf, parseBlock, splitBlocks } from '../lib/blocks.mjs';
@@ -15,6 +15,7 @@ import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
 import { check } from './editor/data/save/check';
 import { shownAt } from './images';
+import { Svg } from './icon';
 import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
@@ -85,14 +86,27 @@ export function htmlOf(drawn: ReactNode, onUncaughtError: (error: unknown) => vo
 const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
   htmlOf(drawBlock(type, props, data, true, headingId));
 
-const noteHtml = (name: string, about: string) =>
-  htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={name} supporting={about} />);
+const ERROR_COLORS = {
+  '--mo-comp-card-icon-color': 'var(--mo-sys-color-error)',
+  '--mo-comp-card-supporting-color': 'var(--mo-sys-color-error)',
+} as CSSProperties;
+
+const noteHtml = (name: string, about: string, isWrong = false) =>
+  htmlOf(
+    <SiteCard
+      className="mo-is-not-prose mo-is-in-text"
+      style={isWrong ? ERROR_COLORS : undefined}
+      icon={isWrong && <Svg name="error" size={24} />}
+      headline={name}
+      supporting={about}
+    />,
+  );
 
 /** Whether a drawn block has nothing to see. */
 export const isBlank = (drawn: ParentNode & Node) =>
   !drawn.textContent?.trim() && !drawn.querySelector('img, svg, video, audio, canvas, iframe, input, select, textarea, hr');
 
-/** What the site draws for a block, or a note with what's wrong when the block can't be drawn or there's nothing to see. */
+/** What the site draws for a block, with a note under it when one of its values is wrong, or only a note when it can't be drawn or there's nothing to see. */
 const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
   let failed = false;
   const box = document.createElement('template');
@@ -100,12 +114,11 @@ const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
     failed = true;
     console.error(error);
   });
-  if (!failed && !isBlank(box.content)) return box.innerHTML;
   const { label, fields } = siteBlocks.find((block) => block.type === type)!;
-  return noteHtml(
-    label,
-    check(fields, props) ?? t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow'],
-  );
+  const problem = check(fields, props);
+  const note = problem && noteHtml(label, problem, true);
+  if (!failed && !isBlank(box.content)) return box.innerHTML + (note ?? '');
+  return note ?? noteHtml(label, t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow']);
 };
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
