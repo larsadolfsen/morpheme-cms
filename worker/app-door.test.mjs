@@ -146,6 +146,50 @@ test('an app gets the request without the sign-in headers, and only the four hel
   assert.match(errors.mock.calls[0].arguments[0], /late crash/);
 });
 
+test('a visitor calls an app 120 times a minute, and holds up no other visitor, no other app and no one who may edit', async (t) => {
+  for (const method of ['log', 'error']) t.mock.method(console, method, () => {});
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ permissions: { push: true } }));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 1, 12, 0, 20) });
+  const call = (address, { app = 'probe', ...headers } = {}) =>
+    worker.fetch(
+      new Request(`https://site.test/api/${app}/nothing`, { headers: { ...(address && { 'cf-connecting-ip': address }), ...headers } }),
+      {},
+      context(),
+    );
+  const statuses = async (times, ...args) => {
+    const all = await Promise.all(Array.from({ length: times }, () => call(...args)));
+    const over = all.filter(({ status }) => status === 429).length;
+    return [times - over, over];
+  };
+  assert.deepEqual(await statuses(125, '203.0.113.7'), [120, 5]);
+  const over = await call('203.0.113.7');
+  assert.deepEqual([over.status, over.headers.get('retry-after'), await over.json()], [429, '40', { error: 'rate limit' }]);
+  assert.deepEqual(await statuses(1, '203.0.113.8'), [1, 0]);
+  assert.deepEqual(await statuses(1, '203.0.113.7', { app: 'other' }), [1, 0]);
+  const signedIn = { cookie: 'editor_session=key', 'sec-fetch-site': 'same-origin' };
+  assert.deepEqual(await statuses(125, '203.0.113.9', signedIn), [125, 0]);
+  assert.deepEqual(await statuses(1, '203.0.113.9'), [1, 0]);
+  assert.deepEqual(await statuses(125, undefined), [125, 0]);
+
+  assert.deepEqual(await statuses(120, '2001:db8:1:2::a'), [120, 0]);
+  assert.deepEqual(await statuses(1, '2001:db8:1:2:3:4:5:6'), [0, 1]);
+  assert.deepEqual(await statuses(1, '2001:db8:1:3::a'), [1, 0]);
+
+  t.mock.timers.tick(40_000);
+  assert.deepEqual(await statuses(1, '203.0.113.7'), [1, 0]);
+});
+
+test('one visitor uses at most half of the calls an app may make to a service', async (t) => {
+  for (const method of ['log', 'error']) t.mock.method(console, method, () => {});
+  t.mock.method(globalThis, 'fetch', async () => new Response('ok'));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2027, 0, 1, 13) });
+  const outside = async (times, address) => {
+    const all = await Promise.all(Array.from({ length: times }, () => ask('/', { headers: { 'cf-connecting-ip': address } })));
+    return (await Promise.all(all.map((answer) => answer.json()))).filter(({ out }) => out === 200).length;
+  };
+  assert.deepEqual([await outside(60, '198.51.100.7'), await outside(10, '198.51.100.8')], [30, 10]);
+});
+
 test('an app without a permanent ID has no keys', async () => {
   const keyOf = async (app) => (await worker.fetch(new Request(`https://site.test/api/apps/${app}/secrets/key`), {}, context())).status;
   assert.deepEqual([await keyOf('probe'), await keyOf('other')], [403, 404]);
@@ -235,9 +279,13 @@ test('an app that crashes, answers nothing or is too slow gives an error that sa
     assert.deepEqual([answer.status, await answer.json()], [500, { error: 'app failed' }]);
   }
   t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(globalThis, 'fetch', () => new Promise(() => {}));
   const slow = ask('/slow');
+  const noAnswerFromGitHub = ask('/', {
+    headers: { 'cf-connecting-ip': '198.51.100.9', cookie: 'editor_session=new', 'sec-fetch-site': 'same-origin' },
+  });
   t.mock.timers.tick(30_000);
-  assert.equal((await slow).status, 500);
+  assert.deepEqual([(await slow).status, (await noAnswerFromGitHub).status], [500, 500]);
 });
 
 test('what fails for an app is kept without its error, and a call that works or a conflict writes nothing', async (t) => {
