@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeEdits } from './mergeEdits.mjs';
+import { mergeBlock, mergeEdits } from './mergeEdits.mjs';
 
 const partsOf = (text) =>
   [...text.trimEnd().matchAll(/(\n*)([^\n]+)/g)].map(([, gap, source]) => ({
@@ -11,11 +11,12 @@ const partsOf = (text) =>
     marker: source.startsWith('<!--'),
   }));
 
+let changes = {};
 async function merge(before, mine, theirs, ...answers) {
   const asked = [];
   const merged = await mergeEdits(
     { before, mine, theirs },
-    partsOf,
+    (text, side) => partsOf(text).map((part) => ({ ...part, isChanged: changes[side]?.includes(part.source) })),
     async (...question) => (asked.push(question), answers.shift() ?? null),
   );
   return { merged, asked };
@@ -101,4 +102,37 @@ test('the image and the date are merged like the text, and the title is asked ab
   const { merged, asked } = await merge(before, mine, theirs, 'mine');
   assert.deepEqual(merged, { ...theirs, name: 'Two', text: '# Two\n\nb', image: mine.image });
   assert.deepEqual(asked, [['text', ['# Two'], ['# Three']]]);
+});
+
+test('a block one of them changed and the other removed is asked about', async () => {
+  const [both, without] = ['a\n\n::block{#b1}', 'a'];
+  const asked = (...versions) => [versions];
+  changes = { mine: ['::block{#b1}'] };
+  assert.deepEqual(await mergeText(both, both, without, 'mine'), { text: both, asked: asked(['::block{#b1}'], []) });
+  assert.deepEqual((await mergeText(both, without, both)).asked, []);
+  changes = { theirs: ['::block{#b1}'] };
+  assert.deepEqual(await mergeText(both, without, both, 'mine'), { text: without, asked: asked([], ['::block{#b1}']) });
+  changes = { mine: ['::block{#b1}'], theirs: ['::block{#b1}'] };
+  assert.deepEqual(await mergeText(both, both, both), { text: both, asked: [] });
+  changes = {};
+});
+
+test('what two people changed in different fields and entries of one block is kept, and only what both changed depends on who wins', () => {
+  const block = (heading, ...entries) => ({ heading, itemListElement: entries.map(([id, name]) => ({ '@id': id, item: { name } })) });
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((id) => [id, id]);
+  const before = block('H', a, b, c);
+  for (const [mine, theirs, merged] of [
+    [block('Mine', a, b, c), block('H', a, ['b', 'B'], c), block('Mine', a, ['b', 'B'], c)],
+    [block('H', ['a', 'A'], b, c), block('H', a, ['b', 'B'], c), block('H', ['a', 'A'], ['b', 'B'], c)],
+    [block('H', a, d, b, c), block('H', a, b, c, ['e', 'e']), block('H', a, d, b, c, ['e', 'e'])],
+    [block('H', a, c), block('H', c, b, a), block('H', c, a)],
+    [block('H', c, b, a), block('H', a, d, b), block('H', b, a, d)],
+  ])
+    for (const wins of ['mine', 'theirs']) assert.deepEqual(mergeBlock(before, mine, theirs, wins), merged);
+  const [mine, theirs] = [block('H', ['a', 'mine'], b, c), block('H', ['a', 'theirs'], b)];
+  assert.deepEqual(mergeBlock(before, mine, theirs, 'mine'), block('H', ['a', 'mine'], b));
+  assert.deepEqual(mergeBlock(before, mine, theirs, 'theirs'), theirs);
+  const gone = [block('H', b, c), block('H', ['a', 'A'], b, c)];
+  assert.deepEqual(mergeBlock(before, ...gone, 'mine'), gone[0]);
+  assert.deepEqual(mergeBlock(before, ...gone, 'theirs'), gone[1]);
 });

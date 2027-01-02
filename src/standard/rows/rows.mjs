@@ -1,6 +1,11 @@
 /** The source a block's `from` field names, or undefined for typed rows (empty, missing or not a text). @param {unknown} from @returns {string | undefined} */
 export const sourceOf = (from) => (typeof from === 'string' && from.trim() !== '' ? from.trim() : undefined);
 
+/** Whether a block's entries come from the site: by its `entryMode`, or by its `from` when it has no such field.
+ * @param {{ name: string }[]} fields @param {Record<string, unknown>} props */
+export const isDynamic = (fields, props) =>
+  fields.some((f) => f.name === 'entryMode') ? props.entryMode === 'dynamic' : !!sourceOf(props.from);
+
 /** The list that a dynamic block's content type address names in a List and a List - Expand. @param {unknown} address */
 export const listOfAddress = (address) => (address === '/blog/' ? 'posts' : address);
 

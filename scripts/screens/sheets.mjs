@@ -2069,6 +2069,202 @@ async function checkEditorPageBlocks(width) {
   await page.close();
 }
 
+async function checkEditorBlockSettings(width) {
+  const label = `${width}px a block's settings in the page editor`;
+  const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const rowOf = (componentType, name, dateModified) => ({
+    '@type': 'ItemList',
+    '@id': 'cards',
+    componentType,
+    dateModified,
+    itemListElement: [{ '@type': 'ListItem', '@id': 'card', position: 1, item: { '@type': 'Thing', '@id': 'thing', name } }],
+  });
+  const openedWith = (row) => ({
+    page: {
+      '@type': 'WebPage',
+      '@id': 'offers',
+      url: '/offers/',
+      name: 'Offers',
+      text: 'First.\n\n::block{#cards}\n\nLast.',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [row],
+    status: 'changed',
+    shells: ['/blocks/cards/'],
+  });
+  let stored = openedWith(rowOf('FilledCard', 'One', '2026-12-01T09:00:00.000Z'));
+  let fails = false;
+  let newId = '';
+  let isLost = false;
+  const saves = [];
+  await openPageEditor(page, stored, (action) => (action === 'redirects' ? undefined : stored));
+  await page.route(`${site}/api/content/documents`, (r) => {
+    const { action, page: sent, rows, blocks } = JSON.parse(r.request().postData());
+    if (isLost && action === 'open') return r.abort();
+    if (action !== 'save') return r.fallback();
+    saves.push({ rows, blocks });
+    if (fails) {
+      fails = false;
+      return r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"conflict"}' });
+    }
+    const made = rows.map((row) => ({ ...row, dateModified: `2026-12-02T09:00:0${saves.length}.000Z` }));
+    stored = { ...stored, page: sent, rows: made.length ? made : stored.rows };
+    if (newId) stored = JSON.parse(JSON.stringify(stored).replace(/"cards"|(?<=#)cards(?=})/g, (id) => id.replace('cards', newId)));
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify(stored) });
+  });
+  const frame = page.frameLocator('iframe');
+  const block = frame.locator('[data-block="cards"]');
+  const button = (name) => page.getByRole('button', { name, exact: true }).first();
+  const panel = page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const shown = async (variant, name, after) => {
+    await frame
+      .locator(`.mo-${variant}-card`, { hasText: name })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: ${after}, the page doesn't show "${name}" in the ${variant} variant`));
+  };
+  const choose = (variant) =>
+    panel
+      .locator('label, button', { hasText: new RegExp(`${variant}$`) })
+      .locator('visible=true')
+      .first()
+      .click();
+  const openSettings = async () => {
+    if (await button('Settings').isDisabled()) await block.click({ position: { x: 100, y: 20 } });
+    await button('Settings').click();
+    await panel.waitFor();
+    await page.waitForTimeout(400);
+  };
+  const close = async () => {
+    await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    await panel.waitFor({ state: 'detached' });
+  };
+  const save = async () => {
+    const answer = page.waitForResponse((r) => r.request().postDataJSON?.()?.action === 'save');
+    await page.keyboard.press('ControlOrMeta+s');
+    await answer;
+    await page.waitForTimeout(600);
+  };
+  await block.waitFor({ state: 'attached' });
+  await page.waitForTimeout(400);
+  if (await button('Settings').isEnabled()) problems.push(`${label}: Settings is on with nothing selected`);
+  await openSettings();
+  const isModal = (await page.locator('dialog:modal').count()) > 0;
+  if (isModal !== width < 840) problems.push(`${label}: the settings are ${isModal ? '' : 'not '}modal`);
+  await choose('Elevated');
+  await shown('elevated', 'One', 'after a changed setting');
+  await close();
+  await button('Undo').click();
+  await shown('filled', 'One', 'after Undo');
+  await button('Redo').click();
+  await shown('elevated', 'One', 'after Redo');
+  await save();
+  const own = saves.at(-1);
+  if (own.rows[0]?.componentType !== 'ElevatedCard' || own.rows[0]?.itemListElement[0].item['@id'] !== 'thing')
+    problems.push(`${label}: a save sends ${JSON.stringify(own.rows)}`);
+  await button('Undo').click();
+  await shown('filled', 'One', 'after Undo of a saved change');
+  await save();
+  const back = saves.at(-1);
+  if (back.rows[0]?.componentType !== 'FilledCard' || back.blocks.cards !== '2026-12-02T09:00:01.000Z')
+    problems.push(`${label}: a save after Undo sends ${JSON.stringify(back)}`);
+
+  await openSettings();
+  await choose('Dynamic');
+  const question = page.locator('dialog[open]', { hasText: 'Show entries from the site?' });
+  const isAsked = await question.waitFor({ timeout: 4000 }).then(
+    () => true,
+    () => false,
+  );
+  if (!isAsked) problems.push(`${label}: Dynamic hides the entries a person wrote without asking`);
+  if (isAsked) {
+    await question.getByRole('button', { name: 'Cancel', exact: true }).click();
+    await question.waitFor({ state: 'detached' });
+    if (await panel.getByText('Content type', { exact: true }).count()) problems.push(`${label}: Cancel turns Dynamic on`);
+    await choose('Dynamic');
+    await question.getByRole('button', { name: 'OK', exact: true }).click();
+    await question.waitFor({ state: 'detached' });
+  }
+  await panel
+    .getByText('Content type', { exact: true })
+    .first()
+    .waitFor({ timeout: 4000 })
+    .catch(() => problems.push(`${label}: Dynamic isn't on after the question`));
+  await choose('Static');
+  await shown('filled', 'One', 'after Dynamic and Static again');
+  await close();
+
+  if (width >= 840) {
+    await openSettings();
+    await button('Insert').click();
+    await page
+      .locator('dialog[open]', { hasText: 'Steps' })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: Insert doesn't open while the settings are open`));
+    await page.waitForTimeout(400);
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+
+    await openSettings();
+    await page.getByRole('tab', { name: 'Published', exact: true }).click();
+    await panel
+      .waitFor({ state: 'detached', timeout: 4000 })
+      .catch(() => problems.push(`${label}: the draft's settings stay open beside Published`));
+    await page.getByRole('tab', { name: 'Draft', exact: true }).click();
+    await page
+      .getByRole('toolbar', { name: '1 block selected' })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: the selected block lost its toolbar beside Published`));
+  }
+
+  const other = '2026-12-03T09:00:00.000Z';
+  await openSettings();
+  await choose('Elevated');
+  await close();
+  stored = openedWith(rowOf('FilledCard', 'Uno', other));
+  fails = true;
+  await save();
+  await shown('elevated', 'Uno', 'after two people changed different things in a block');
+  if (saves.at(-1).blocks.cards !== other) problems.push(`${label}: the merged block isn't saved on top of the other person's`);
+
+  await page.waitForTimeout(600);
+  await openSettings();
+  await choose('Outlined');
+  await close();
+  stored = openedWith(rowOf('FilledCard', 'Uno', other));
+  fails = true;
+  const before = saves.length;
+  await page.keyboard.press('ControlOrMeta+s');
+  const asked = page.locator('dialog[open]', { hasText: 'Which version of the block “Cards”' });
+  await asked.waitFor({ timeout: 5000 }).catch(() => problems.push(`${label}: nobody is asked about a setting two people changed`));
+  const text = await asked.innerText();
+  if (!text.includes('Variant: Outlined') || !text.includes('Variant: Filled')) problems.push(`${label}: the question shows "${text}"`);
+  await asked.locator('label', { hasText: 'Your version' }).click();
+  await asked.getByRole('button', { name: 'Save', exact: true }).click();
+  await shown('outlined', 'Uno', 'after keeping your version');
+  if (saves.length !== before + 2) problems.push(`${label}: ${saves.length - before} saves for a question, not 2`);
+
+  await page.waitForTimeout(600);
+  await openSettings();
+  await choose('Elevated');
+  await close();
+  isLost = true;
+  newId = 'copied';
+  await save();
+  if (await button('Save').isEnabled()) problems.push(`${label}: a page is unsaved after a save that gave its block a new ID`);
+  isLost = false;
+  await openSettings();
+  await choose('Filled');
+  await close();
+  await save();
+  await frame
+    .locator('[data-block="copied"]')
+    .waitFor({ state: 'attached', timeout: 4000 })
+    .catch(() => problems.push(`${label}: a page doesn't open again after a save that gave its block a new ID`));
+  await page.close();
+}
+
 async function checkEditorPageDrag(width) {
   const label = `${width}px a dragged block in the page editor`;
   const touch = width < 600;
@@ -2237,6 +2433,7 @@ async function checkScreenNotLoaded() {
 export function register(unit) {
   unit('checkScreenNotLoaded', checkScreenNotLoaded);
   for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
+  for (const width of [375, 700, 1280]) unit(`checkEditorBlockSettings ${width}`, () => checkEditorBlockSettings(width));
   for (const width of [375, 1280]) unit(`checkEditorPageDrag ${width}`, () => checkEditorPageDrag(width));
   for (const [width, height] of [
     [375, 740],

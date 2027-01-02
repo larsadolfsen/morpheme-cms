@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
+import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
-import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { timeOfMoment } from '../../../lib/notice.mjs';
 import { hasStoredForm } from '../../../lib/storage/pageFileBlocks.mjs';
 import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
@@ -50,11 +50,13 @@ import { useImagePick } from '../screens/files/useImagePick';
 import { leaveTo, useUnsavedGuard } from '../shell/FormFrame';
 import Screen from '../shell/Screen';
 import { pressed } from '../shell/shortcuts';
-import { newBlockOf, newRowsOf } from './newRows.mjs';
+import { changedIn, newBlockOf, newRowsOf } from './newRows.mjs';
 import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
+import { shownBlockOf } from './shownBlock';
+import { useBlockSettings } from './useBlockSettings';
 
 const say = t.forms.versions;
 const merging = t.forms.merge;
@@ -86,10 +88,13 @@ const onResize = (changed: () => void) => {
 
 type Work = { is: 'ready'; close?: boolean } | { is: 'saving' } | { is: 'failed'; text: string; again?: () => void };
 
-const rowsById = ({ rows = [] }: OpenedPage) => new Map(rows.map((row) => [row['@id'], row]));
+const rowsById = ({ rows = [] }: Pick<OpenedPage, 'rows'>) => new Map(rows.map((row) => [row['@id'], row]));
 
 const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
+type Rows = Map<string, Record<string, any>>;
+const isChanged = (now: Record<string, any>, rows: Rows, was: Record<string, any>, wasRows: Rows) =>
+  !sameEdits(now, was) || changedIn(now, rows, wasRows).length > 0;
 
 function blockData(path: string, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
@@ -164,13 +169,15 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const keepPickedNow = useRef(keepPicked);
   keepPickedNow.current = keepPicked;
   const page = opened?.page;
-  const open = async (from: Typed | null = null) => {
+  /** Opens the page again, unless something changed since it was as `from` with the blocks in `sent`. */
+  const open = async (from: Typed | null = null, sent = byId) => {
     const found = await openPage(page ? { id: page['@id'] } : { url });
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
-    if (from && !sameEdits(from, nowTyped.current!)) return;
+    if (from && isChanged(nowTyped.current!, byId, from, sent)) return;
     setOpened(found);
     savedTime(found, env).then(showSaved, () => {});
+    setTyping(null);
     setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
@@ -184,9 +191,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!frame || !page) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const kindOf = (id: string) => {
-      const block = parseBlock(blockDivOf(id, byId) ?? '');
-      const made = siteBlocks.find(({ type }) => type === block?.type);
-      const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      const { block, name } = shownBlockOf(byId.get(id), byId);
       return { type: block?.type, name, hidden: block?.props.hidden === true };
     };
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
@@ -227,21 +232,22 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const post = page?.['@type'] === 'BlogPosting';
   const list = post ? 'blog' : 'pages';
   const back = `#list/${list}`;
-  const isDirty = (now: Typed | null) => !!now && !sameEdits(now, page!);
+  const stored = useMemo(() => rowsById(opened ?? {}), [opened]);
+  const isDirty = (now: Typed | null) => !!now && isChanged(now, byId, page!, stored);
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const keepImages = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) =>
-    keepPicked([edits, newRowsOf({ ...from, ...edits }, from, byId)]).catch((e: Error) => {
+  const keepImages = (from: Record<string, any>, edits: ReturnType<typeof editsOf>, held = byId) =>
+    keepPicked([edits, newRowsOf({ ...from, ...edits }, from, held, stored)]).catch((e: Error) => {
       throw new Error(e.message);
     });
-  const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>) => {
+  const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>, held: Rows) => {
     const { image } = edits;
     const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
-    const page = { ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image };
-    return savePage(page, newRowsOf(page, from, byId), rows);
+    const page = { ...from, ...edits, image: isNew ? wholeImage(image, held.get(image['@id'])) : image };
+    return savePage(page, newRowsOf(page, from, held, rowsById({ rows })), rows);
   };
-  const merge = async (before: Record<string, any>) => {
+  const merge = async ({ page: before, rows: was }: SavedPage) => {
     const { body } = frame!.contentDocument!;
     typing?.land();
     body.inert = true;
@@ -252,9 +258,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const [found, { mergeSaves }] = await Promise.all([openPage({ id: before['@id'] }), import('./mergeSaves')]);
       if (!found.page) throw new Error(t.preview.notHere);
       const theirs = found.page;
-      const merged = await mergeSaves(before, mine, theirs, new Map([...byId, ...rowsById(found)]));
+      const theirRows = rowsById(found);
+      const merged = await mergeSaves(before, mine, theirs, { before: rowsById({ rows: was }), mine: byId, theirs: theirRows });
       if (!merged) throw new ConflictError();
-      if (!sameEdits(merged, theirs)) await saveEdits({ ...found, page: theirs }, editsOf(merged));
+      const { edits, rows } = merged;
+      if (isChanged(edits, rows, theirs, theirRows)) await saveEdits({ ...found, page: theirs }, editsOf(edits), rows);
     } catch (e) {
       body.inert = false;
       setTyping(typing);
@@ -278,19 +286,28 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     let current: SavedPage = { ...opened, page };
     try {
       let copied = false;
+      const sent = new Map(byId);
+      const placed = blockIdsOf(edits);
       const keep = (saved: SavedPage) => {
-        copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
-        current = { ...opened, ...saved, page: { ...saved.page, ...edits } };
+        copied ||= `${blockIdsOf(saved.page)}` !== `${placed}`;
+        const kept = placed.flatMap((id) => sent.get(id) ?? []);
+        const rows = rowsById({ rows: [...kept, ...(saved.rows ?? [])] });
+        current = { ...opened, ...saved, rows: [...rows.values()], page: { ...saved.page, ...edits } };
         setOpened(current);
+        for (const [id, row] of rowsById(saved)) {
+          if (byId.get(id) !== sent.get(id)) continue;
+          byId.set(id, row);
+          sent.set(id, row);
+        }
         showSaved(savedTimeOf(saved) ?? new Date());
         changed.current = true;
       };
       if (isDirty(now)) {
-        await keepImages(page, edits);
-        keep(await saveEdits(current, edits));
+        await keepImages(page, edits, sent);
+        keep(await saveEdits(current, edits, sent));
       }
       if (next) keep(await next(current));
-      if (copied && !close) await open(now).catch(() => {});
+      if (copied && !close) await open(now, sent).catch(() => {});
       setWork({ is: 'ready', close });
       if (done) env.notify({ text: capital(done) });
       return true;
@@ -302,7 +319,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         return false;
       };
       if (!(e instanceof ConflictError)) return failed(e as Error);
-      return merge(current.page).then(() => {
+      return merge(current).then(() => {
         setWork({ is: 'ready', close: close && !next });
         env.notify({ text: next ? merging.changed : merging.saved });
         return !next;
@@ -355,6 +372,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     allFields: true,
     back: typed?.name || page?.name,
   });
+  const toggleSettings = useBlockSettings(blockAsk, reading ? null : typing, typed, byId);
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
     const block = answer && newBlockOf(answer.type, answer.props);
@@ -521,7 +539,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
         <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
         <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
-        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled />
+        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled={busy || !toggleSettings} onClick={() => toggleSettings?.()} />
       </SiteToolbar>
       <Fields.Provider value={{ ...data, pickImage, page: url }}>{blockDialog}</Fields.Provider>
       {picker}
