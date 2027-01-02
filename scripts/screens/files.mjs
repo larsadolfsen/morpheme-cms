@@ -185,11 +185,13 @@ async function checkFilesSelection() {
       if (!b || b.width < 48 || b.height < 48)
         problems.push(`${label}: the mark's target is smaller than 48 x 48 (${b?.width}x${b?.height})`);
       const t0 = await tiles.nth(0).boundingBox();
-      if (b && (Math.abs(b.x - t0.x) > 2 || Math.abs(b.y - t0.y) > 2))
-        problems.push(`${label}: the mark is not at the tile's top-left corner`);
-      const box = await mark.locator('.mo-checkbox__input').boundingBox();
-      if (!box || Math.abs(box.x - t0.x - (box.y - t0.y)) > 1)
-        problems.push(`${label}: the mark's box is not as far from the tile's top as from its side (${box?.x - t0.x}, ${box?.y - t0.y})`);
+      const shown = b && { x: b.x + b.width / 2 - 12 - t0.x, y: b.y + b.height / 2 - 12 - t0.y };
+      if (!shown || Math.abs(shown.x) > 1 || Math.abs(shown.y + 4) > 1)
+        problems.push(`${label}: the round mark is not on the tile's top start corner (${shown?.x}, ${shown?.y})`);
+      const shape = await mark
+        .locator('.mo-checkbox__input')
+        .evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= el.offsetWidth / 2);
+      if (!shape) problems.push(`${label}: the mark is not round`);
       await mark.click();
       await page.waitForTimeout(400);
       if ((await on(page)) !== 1 || (await sheetOpen())) problems.push(`${label}: a click on the mark does not select the tile`);

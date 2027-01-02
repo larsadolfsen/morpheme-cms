@@ -301,20 +301,32 @@
     position: relative;
   }
   .mo-card.mo-card--selectable > label.mo-checkbox {
+    --mo-comp-checkbox-container-size: var(--mo-ref-space-250);
+    --mo-comp-checkbox-container-shape: var(--mo-sys-shape-corner-full);
+    --mo-comp-checkbox-unselected-outline-color: transparent;
     position: absolute;
     inset-block-start: 0;
-    inset-inline-start: 0;
+    inset-inline-start: calc(-1 * var(--mo-ref-space-150));
     padding-block: var(--mo-ref-space-50);
+    translate: 0 calc(-1 * var(--mo-ref-space-200));
+    pointer-events: none;
+  }
+  .mo-card--selectable > .mo-checkbox::before {
+    content: '';
+    position: absolute;
+    inset: var(--mo-ref-space-150);
+    border: var(--mo-ref-space-25) solid var(--mo-sys-color-surface-container-highest);
+    border-radius: var(--mo-sys-shape-corner-full);
+    background: var(--mo-sys-color-surface-container-lowest);
   }
   .mo-card--selectable > :where(:not([role='checkbox'])) + .mo-checkbox {
-    pointer-events: none;
     opacity: 0;
   }
   @media (hover: hover) {
     .mo-card--selectable:is(:hover, :focus-within) > .mo-checkbox {
       opacity: 1;
     }
-    .mo-card--selectable:hover > .mo-checkbox {
+    .mo-card.mo-card--selectable:hover > label.mo-checkbox {
       pointer-events: auto;
     }
   }
