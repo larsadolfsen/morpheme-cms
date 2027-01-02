@@ -9,6 +9,7 @@ import { DOMParser as ClipboardParser, type Node } from '@milkdown/kit/prose/mod
 import { EditorState, Plugin, Selection, type Transaction } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, EditorView } from '@milkdown/kit/prose/view';
 import checkIcon from 'virtual:icon/check';
+import { isTap } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { dragGesture, type DragOptions } from '@theme/behaviors/sortable/dragGesture';
 import { announce } from '../../../lib/announce';
 import { blockIdsOf, isBlockRow } from '../../../lib/blocks.mjs';
@@ -111,6 +112,7 @@ const FRAME_STYLE = `
 [contenteditable] :is(ol, ul):not([data-spread='true'], :has(> [data-spread='true'])) > li > p { margin-block: 0; }
 [contenteditable] img:not([src]) { display: inline; margin: 0; }
 [data-editor='image'], [data-editor='date'] { cursor: pointer; }
+[data-editor='image'], [data-editor='blocks'] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-editor='blocks'] { position: absolute; top: 0; left: 0; z-index: 1; }
 [data-dragged], section:has([data-dragged]) { position: relative; z-index: 1; overflow: visible; }
 `;
@@ -569,7 +571,7 @@ export async function startTyping(
           if (!isInside) scale = frame.getBoundingClientRect().width / frame.offsetWidth;
           return {
             at: () => view.scrollY * scale,
-            by: (step) => view.scrollBy(0, step / scale),
+            by: (step) => lift && view.scrollBy(0, step / scale),
             bounds: () => (isInside ? { top: 0, bottom: view.innerHeight } : frame.getBoundingClientRect()),
           };
         },
@@ -731,7 +733,21 @@ export async function startTyping(
     );
     views.push(view);
   });
-  for (const mark of picks) placeOf(mark)!.addEventListener('click', () => pick(mark));
+  for (const mark of picks)
+    placeOf(mark)!.addEventListener('click', (e) => {
+      if (mark !== 'image' || !isTap((e as PointerEvent).pointerType)) pick(mark);
+    });
+  const endHold =
+    picks.includes('image') &&
+    dragGesture(placeOf('image')!, {
+      grip: () => (isOff() ? null : { id: 'image', handle: false }),
+      lift: () => {
+        pick('image');
+        return { at: () => 0, by: () => {}, bounds: () => ({ top: -Infinity, bottom: Infinity }) };
+      },
+      follow: () => {},
+      drop: () => {},
+    });
   doc.addEventListener('pointerdown', ({ target }) => picked && !placeOf(picked)!.contains(target as Element) && pick(null));
   const moved = () => !lift && (selected || picked || chosen.length) && tellPlaces();
   doc.addEventListener('scroll', moved, { passive: true });
@@ -773,9 +789,12 @@ export async function startTyping(
     layer,
     (target) => {
       const id = target.closest<HTMLElement>('[data-block]')?.dataset.block;
-      return id && !isLocked(id) ? { id, handle: false } : null;
+      return id ? { id, handle: false } : null;
     },
-    (id) => (chosen.includes(id) && planOf(chosen, 0).ok ? chosen : [id]),
+    (id) => {
+      if (!chosen.includes(id)) select([...chosen, id]);
+      return planOf(chosen, 0).ok ? chosen : [id];
+    },
   );
   const clipboardEvents = regions.length ? (['copy', 'cut', 'paste'] as const) : [];
   for (const place of [doc, document]) {
@@ -817,6 +836,7 @@ export async function startTyping(
     destroy: () => {
       sizes.disconnect();
       endPress();
+      if (endHold) endHold();
       document.removeEventListener('keydown', onKey);
       for (const type of clipboardEvents) document.removeEventListener(type, onClipboard, { capture: true });
       views.forEach((view) => view.destroy());

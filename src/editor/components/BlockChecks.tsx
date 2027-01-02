@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import { createPortal } from 'react-dom';
+import { isTap } from '@theme/behaviors/long-press/longPressRules.mjs';
 import { toggleKey } from '@theme/behaviors/selectable/selectionRules.mjs';
 import Checkbox from '@theme/ui/Checkbox';
 import type { Typed, Typing } from '../page-editor/pageTyping';
@@ -78,7 +79,8 @@ export const BlockChecks = memo(function BlockChecks({
           style={{ top, left, width: right - left, height: bottom - top }}
           onClick={(e) => {
             const isOnly = selected && chosen.length === 1;
-            if (e.target === e.currentTarget && !isOnly) toggle(id);
+            const starts = !chosen.length && isTap((e.nativeEvent as PointerEvent).pointerType);
+            if (e.target === e.currentTarget && !isOnly && !starts) toggle(id);
           }}
         >
           <Checkbox label={name} hideLabel checked={selected} onChange={() => toggle(id)} />

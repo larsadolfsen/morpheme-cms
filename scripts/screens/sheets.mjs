@@ -2342,7 +2342,21 @@ async function checkEditorPageDrag(width) {
     await press();
     await release();
     await expectStill('holding a block without moving it');
-    if (await page.getByRole('toolbar', { name: '1 block selected' }).count()) problems.push(`${label}: holding a block selects it`);
+    const isChosen = (count) =>
+      page
+        .getByRole('toolbar', { name: `${count} block${count > 1 ? 's' : ''} selected` })
+        .waitFor({ timeout: 2000 })
+        .then(
+          () => true,
+          () => false,
+        );
+    if (!(await isChosen(1))) problems.push(`${label}: holding a block doesn't select it`);
+    await blocks.nth(1).tap({ position: { x: 60, y: 30 } });
+    if (!(await isChosen(2))) problems.push(`${label}: a tap doesn't add a block to the selected one`);
+    await page.keyboard.press('Escape');
+    await blocks.first().tap({ position: { x: 60, y: 30 } });
+    await page.waitForTimeout(300);
+    if (await page.getByRole('toolbar', { name: /selected$/ }).count()) problems.push(`${label}: a tap selects a block`);
   }
   const height = (await blocks.nth(1).boundingBox()).y - (await blocks.first().boundingBox()).y;
   let [x, y] = await press();
@@ -2408,6 +2422,41 @@ async function checkEditorPageDrag(width) {
   await context.close();
 }
 
+async function checkEditorImageHold(width) {
+  const label = `${width}px a post's image in the page editor`;
+  const context = await browser.newContext({ viewport: { width, height: 800 }, locale: 'en-US', hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  await openPageEditor(page, {
+    page: {
+      '@type': 'BlogPosting',
+      '@id': 'held',
+      url: '/held/',
+      name: 'Held',
+      text: 'First.',
+      image: { '@type': 'ImageObject', contentUrl: '/images/uploads/2026/10/saturn.webp', description: 'Saturn' },
+      datePublished: '2026-12-01',
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: [],
+    status: 'changed',
+    shells: ['/the-app-store/'],
+  });
+  const image = page.frameLocator('iframe').locator('[data-editor="image"]');
+  const tools = page.getByRole('toolbar', { name: 'Image' });
+  await image.tap();
+  await page.waitForTimeout(300);
+  if (await tools.count()) problems.push(`${label}: a tap selects it`);
+  const { x, y } = await image.boundingBox();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x + 60, y: y + 40 }] });
+  await page.waitForTimeout(600);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await tools.waitFor({ timeout: 2000 }).catch(() => problems.push(`${label}: a long press doesn't select it`));
+  await context.close();
+}
+
 async function checkScreenNotLoaded() {
   const label = 'a screen that could not be loaded';
   const page = await browser.newPage({ locale: 'en-US' });
@@ -2435,6 +2484,7 @@ export function register(unit) {
   for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
   for (const width of [375, 700, 1280]) unit(`checkEditorBlockSettings ${width}`, () => checkEditorBlockSettings(width));
   for (const width of [375, 1280]) unit(`checkEditorPageDrag ${width}`, () => checkEditorPageDrag(width));
+  unit('checkEditorImageHold 375', () => checkEditorImageHold(375));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],
