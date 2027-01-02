@@ -145,8 +145,10 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
   return {
     toggle: () => {
       opener.current = document.activeElement as HTMLElement;
-      if (dialog.current && !dialog.current.open) dialog.current.showModal();
-      else if (isShown) void close();
+      const isLeaving = dialog.current && !dialog.current.open;
+      if (isShown && !isLeaving) return void close();
+      setTapped(null);
+      if (isLeaving) dialog.current!.showModal();
       else setOpen(true);
     },
     close: () => isShown && (void close(), true),

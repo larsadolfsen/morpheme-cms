@@ -2154,6 +2154,12 @@ async function checkEditorBlockSettings(width) {
       .getByRole('tab')
       .evaluateAll((all) => all.map((el) => el.textContent + (el.ariaSelected === 'true' ? '*' : '')));
     if (`${tabs}` !== names) problems.push(`${label}: ${after}, the tabs in Settings are ${tabs}, not ${names}`);
+    const wide = await panel.evaluate((el) =>
+      [...el.querySelectorAll('*')]
+        .filter((each) => getComputedStyle(each).overflowX === 'auto' && each.scrollWidth > each.clientWidth)
+        .map(({ className, clientWidth, scrollWidth }) => `${className} ${scrollWidth}/${clientWidth}px`),
+    );
+    if (wide.length) problems.push(`${label}: ${after}, Settings scrolls sideways: ${wide}`);
   };
   const close = async () => {
     await panel.getByRole('button', { name: 'Close', exact: true }).click();
@@ -2183,6 +2189,10 @@ async function checkEditorBlockSettings(width) {
   await button('Redo').click();
   await openSettings();
   await tabsAre('Page,Block*', 'with a block selected');
+  await panel.getByRole('tab', { name: 'Page', exact: true }).click();
+  await close();
+  await openSettings();
+  await tabsAre('Page,Block*', 'opened again after a click on Page');
   const isModal = (await page.locator('dialog:modal').count()) > 0;
   if (isModal !== width < 840) problems.push(`${label}: the settings are ${isModal ? '' : 'not '}modal`);
   await choose('Elevated');
