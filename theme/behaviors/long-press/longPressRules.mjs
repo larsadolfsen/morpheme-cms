@@ -4,6 +4,8 @@ export const HOLD = 500;
 
 export const canPress = (pointerType, isPrimary) => pointerType !== 'mouse' && !!isPrimary;
 
+export const isTap = (pointerType) => pointerType === 'touch' || pointerType === 'pen';
+
 export const secondFinger = (pointerType, isPrimary, pressing) => pointerType !== 'mouse' && !isPrimary && !!pressing;
 
 export const movedAway = (start, x, y) => !!start && Math.hypot(x - start.x, y - start.y) > MOVE;
