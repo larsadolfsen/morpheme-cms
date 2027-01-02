@@ -310,7 +310,6 @@
     align-items: flex-start;
     justify-content: flex-start;
     padding-block: 0;
-    pointer-events: none;
   }
   .mo-card--selectable > .mo-checkbox > .mo-checkbox__box {
     inset-inline-start: calc(-1 * var(--mo-ref-space-100));
@@ -327,13 +326,14 @@
     background: var(--mo-sys-color-surface-container-lowest);
   }
   .mo-card--selectable > :where(:not([role='checkbox'])) + .mo-checkbox {
+    pointer-events: none;
     opacity: 0;
   }
   @media (hover: hover) {
     .mo-card--selectable:is(:hover, :focus-within) > .mo-checkbox {
       opacity: 1;
     }
-    .mo-card.mo-card--selectable:hover > label.mo-checkbox {
+    .mo-card--selectable:hover > .mo-checkbox {
       pointer-events: auto;
     }
   }

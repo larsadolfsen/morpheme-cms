@@ -175,6 +175,9 @@ async function checkFilesSelection() {
       await hold(x0, y0);
       await chip.click();
       if (await on(page)) problems.push(`${label}: the count control does not unselect`);
+      const t0 = await tiles.nth(0).boundingBox();
+      await hold(t0.x + 40, t0.y + 60);
+      if ((await on(page)) !== 1) problems.push(`${label}: letting go of a hold where the mark comes up unselects the tile`);
     } else {
       const [x0, y0] = await centre(0);
       await page.mouse.move(x0, y0);
