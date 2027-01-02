@@ -10,3 +10,8 @@
   --mo-comp-checkbox-container-size: 1.125rem;
   --mo-comp-checkbox-gap: 1rem;
 }
+
+:root {
+  --mo-comp-checkbox-container-shape: 2px;
+  --mo-comp-checkbox-icon-size: 1.125rem;
+}
