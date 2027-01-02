@@ -1,13 +1,14 @@
 import { plainOf } from '../../../lib/changeTo.mjs';
+import { summaryOf } from '../../inlineRows.mjs';
 
 /** @typedef {import('../../schema').Field} Field @typedef {Record<string, any>} Props */
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** @param {Field} field @param {any} value */
-function shownAs({ toggle, options, summary }, value) {
+function shownAs({ toggle, options, ...field }, value) {
   if (typeof value === 'boolean' && toggle) return toggle[value ? 0 : 1];
-  if (Array.isArray(value)) return value.map((each) => (typeof each === 'object' ? each?.[[summary].flat()[0] ?? ''] : each)).join(', ');
+  if (Array.isArray(value)) return value.map((each) => (typeof each === 'object' ? summaryOf(field, each) : each)).join(', ');
   return options?.find((option) => option.value === String(value ?? ''))?.label ?? plainOf(typeof value === 'object' ? '' : value);
 }
 

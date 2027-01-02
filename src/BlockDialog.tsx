@@ -191,7 +191,6 @@ export function useBlockDialog(
   const dialog = useRef<HTMLDialogElement>(null);
   const pageDialog = useRef<HTMLDialogElement>(null);
   const modalSheet = useRef<HTMLDialogElement>(null);
-  const isReplaced = useRef(false);
   const copyOf = useRef<{ index: number; type: string; before: BlockProps } | null>(null);
   const offerMade = useRef<string | undefined>(undefined);
   const headingId = useId();
@@ -244,11 +243,8 @@ export function useBlockDialog(
   ): Promise<Answer> => {
     const from = document.activeElement;
     await closing.current;
-    isReplaced.current = !!openNow.current;
-    const isLeft = !openNow.current || (await latest.current.leave());
+    if (openNow.current && !(await latest.current.leave())) return null;
     await closing.current;
-    isReplaced.current = false;
-    if (!isLeft) return null;
     if (from instanceof HTMLElement && from !== document.body) trigger.current = from;
     return new Promise<Answer>((resolve) => {
       answer.current = resolve;
@@ -276,8 +272,7 @@ export function useBlockDialog(
     });
   };
 
-  const isModal = allFields && open?.live && open.wide && !open.expanded;
-  const look: string = isModal ? 'modal' : open ? sheetLook(open.step, !!open.wide) : 'sheet';
+  const look: string = open ? sheetLook(open.step, !!open.wide, !!(allFields && open.live && !open.expanded)) : 'sheet';
   lookNow.current = look;
   useEffect(() => {
     const sheet = dialog.current;
@@ -302,7 +297,7 @@ export function useBlockDialog(
   const onBack = useCallback(async () => {
     if (!(await latest.current.leave())) history.pushState({ ...history.state, sheet: 'mo-editor-block-page' }, '');
   }, []);
-  useSheetBack(allFields ? !!open || isReplaced.current : !!open && look === 'subpage', onBack, 'mo-editor-block-page');
+  useSheetBack(!!open && (allFields || look === 'subpage'), onBack, 'mo-editor-block-page');
 
   useEffect(() => {
     const at = copyOf.current;
@@ -819,7 +814,7 @@ export function useBlockDialog(
         </dialog>
       )}
       {look === 'modal' && (
-        <ModalSideSheet dialog={modalSheet} headline={title} onClose={() => void leave()}>
+        <ModalSideSheet dialog={modalSheet} headline={title} beforeClose={beforeClose}>
           {blockFields}
         </ModalSideSheet>
       )}

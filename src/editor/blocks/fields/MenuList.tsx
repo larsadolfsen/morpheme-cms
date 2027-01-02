@@ -1,6 +1,7 @@
 import type { Field } from '../../../schema';
 import { useState, useRef, useId, useEffect } from 'react';
-import { type Item, summaryOf } from './item';
+import { summaryOf } from '../../../inlineRows.mjs';
+import type { Item } from './item';
 import { useWrongField, WrongField } from './wrongField';
 import { snackbar } from '../../../../lib/snackbar';
 import { t } from '../../../i18n';

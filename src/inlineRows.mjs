@@ -16,6 +16,14 @@ const has = (v) =>
 /** A row's value at a field's path, such as `item.name`. @param {Row | undefined} row @param {string} path @returns {unknown} */
 export const getField = (row, path) => path.split('.').reduce((at, key) => /** @type {any} */ (at)?.[key], /** @type {unknown} */ (row));
 
+/** What a list shows as the name of an entry: the first of its field's `summary` with something in it.
+ * @param {Pick<import('./schema').Field, 'summary'>} field @param {unknown} item */
+export const summaryOf = (field, item) =>
+  [field.summary ?? []]
+    .flat()
+    .map((path) => String(getField(/** @type {Row} */ (item), path) ?? '').trim())
+    .find(Boolean) ?? '';
+
 /** The row with the value at `path` set, or left out when `value` is undefined. @param {Row} row @param {string} path @param {unknown} value @returns {Row} */
 const withField = (row, path, value) => {
   const [key, ...rest] = path.split('.');

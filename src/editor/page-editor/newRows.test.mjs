@@ -13,11 +13,8 @@ test('a save sends the blocks that are new to the page, those inside them and th
     { '@type': 'ImageObject', '@id': 'photo' },
     { '@type': 'ImageObject', '@id': 'other' },
   ];
-  const sent = newRowsOf(
-    { text: '::block{#old}\n::block{#new}' },
-    { text: '::block{#old}' },
-    new Map(rows.map((row) => [row['@id'], row])),
-  );
+  const byId = new Map(rows.map((row) => [row['@id'], row]));
+  const sent = newRowsOf({ text: '::block{#old}\n::block{#new}' }, { text: '::block{#old}' }, byId, byId);
   assert.deepEqual(
     sent.map((row) => row['@id']),
     ['new', 'inside', 'photo'],

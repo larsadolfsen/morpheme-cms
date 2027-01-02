@@ -460,13 +460,16 @@ export async function startTyping(
     tell();
   };
   const isOff = () => doc.body.inert || !doc.defaultView;
+  let drawing: Promise<unknown> = Promise.resolve();
   const drawRow = async (row: Record<string, any>) => {
     const id = row['@id'];
     const source = `::block{#${id}}`;
     rows.set(id, row);
     kinds.set(id, kindOf(id));
-    const part = await partOf(source);
-    if (!doc.defaultView || rows.get(id) !== row) return;
+    const turn = drawing.catch(() => {}).then(() => (rows.get(id) === row ? partOf(source) : null));
+    drawing = turn;
+    const part = await turn;
+    if (!part || !doc.defaultView || rows.get(id) !== row) return;
     land();
     drawn.set(source, part);
     views.forEach((view) => view.updateState(view.state));
@@ -481,7 +484,7 @@ export async function startTyping(
     };
     record({ joins, undo: again(before), redo: again(row) });
     putRow(row);
-    tell();
+    tellPlaces();
   };
   const tellMoved = (ids: string[], by: number, { place, of }: { place: number; of: number }) =>
     announce(ids.length === 1 ? t.text.blockMoved(nameOf(ids[0]), place, of) : t.text.blocksMoved(ids.length, by < 0));
@@ -624,7 +627,7 @@ export async function startTyping(
   const copy = async (write: (text: string) => void | Promise<void>, cuts = false) => {
     const ids = cuts ? cuttable() : copyable();
     const lines = ids.map((id) => `::block{#${id}}`).join('\n\n');
-    const copied = { text: lines, rows: newRowsOf({ text: lines }, {}, rows) };
+    const copied = { text: lines, rows: newRowsOf({ text: lines }, {}, rows, rows) };
     try {
       await write(lines);
       await keepImages(copied.rows);

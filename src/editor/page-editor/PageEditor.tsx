@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { Menu, MenuItem } from '@theme/ui/Menu';
 import { config, standardPages, standardPaths } from '@site/editor';
-import { blockIdsOf, parseBlock } from '../../../lib/blocks.mjs';
+import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { readFields, splitFrontmatter } from '../../../lib/frontmatter.mjs';
-import { blockDivOf, bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { bodyOf, frontOf, heldBodyOf, isHeldRow } from '../../../lib/storage/markdownExport.mjs';
 import { timeOfMoment } from '../../../lib/notice.mjs';
 import { hasStoredForm } from '../../../lib/storage/pageFileBlocks.mjs';
 import { isPageFilePath, livePathOf } from '../../../lib/storage/pagePaths.mjs';
@@ -55,6 +55,7 @@ import { PostTopPopover } from './PostTopPopover';
 import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
+import { shownBlockOf } from './shownBlock';
 import { useBlockSettings } from './useBlockSettings';
 
 const say = t.forms.versions;
@@ -91,6 +92,9 @@ const rowsById = ({ rows = [] }: Pick<OpenedPage, 'rows'>) => new Map(rows.map((
 
 const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
+type Rows = Map<string, Record<string, any>>;
+const isChanged = (now: Record<string, any>, rows: Rows, was: Record<string, any>, wasRows: Rows) =>
+  !sameEdits(now, was) || changedIn(now, rows, wasRows).length > 0;
 
 function blockData(path: string, env: Env) {
   const records = recordsIn(env.files, config.fileRecords);
@@ -170,7 +174,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     const found = await openPage(page ? { id: page['@id'] } : { url });
     if (!found.page) throw new Error(t.preview.notHere);
     const html = await frontendHtml(found.page, found, env);
-    if (from && (!sameEdits(from, nowTyped.current!) || changedIn(from, byId, sent).length)) return;
+    if (from && isChanged(nowTyped.current!, byId, from, sent)) return;
     setOpened(found);
     savedTime(found, env).then(showSaved, () => {});
     setTyping(null);
@@ -187,9 +191,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (!frame || !page) return;
     const draw = (source: string) => partNodes(heldBodyOf(source, byId), data);
     const kindOf = (id: string) => {
-      const block = parseBlock(blockDivOf(id, byId) ?? '');
-      const made = siteBlocks.find(({ type }) => type === block?.type);
-      const name = made?.nameOf?.(block!.props) ?? made?.label ?? t.blocks.unknown.label;
+      const { block, name } = shownBlockOf(byId.get(id), byId);
       return { type: block?.type, name, hidden: block?.props.hidden === true };
     };
     const firstDate = postDateOf(frame.contentDocument!)?.dateTime;
@@ -231,7 +233,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const list = post ? 'blog' : 'pages';
   const back = `#list/${list}`;
   const stored = useMemo(() => rowsById(opened ?? {}), [opened]);
-  const isDirty = (now: Typed | null) => !!now && (!sameEdits(now, page!) || changedIn(now, byId, stored).length > 0);
+  const isDirty = (now: Typed | null) => !!now && isChanged(now, byId, page!, stored);
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
@@ -239,7 +241,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     keepPicked([edits, newRowsOf({ ...from, ...edits }, from, held, stored)]).catch((e: Error) => {
       throw new Error(e.message);
     });
-  const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>, held = byId) => {
+  const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>, held: Rows) => {
     const { image } = edits;
     const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
     const page = { ...from, ...edits, image: isNew ? wholeImage(image, held.get(image['@id'])) : image };
@@ -260,8 +262,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const merged = await mergeSaves(before, mine, theirs, { before: rowsById({ rows: was }), mine: byId, theirs: theirRows });
       if (!merged) throw new ConflictError();
       const { edits, rows } = merged;
-      if (!sameEdits(edits, theirs) || changedIn(edits, rows, theirRows).length)
-        await saveEdits({ ...found, page: theirs }, editsOf(edits), rows);
+      if (isChanged(edits, rows, theirs, theirRows)) await saveEdits({ ...found, page: theirs }, editsOf(edits), rows);
     } catch (e) {
       body.inert = false;
       setTyping(typing);
@@ -286,9 +287,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     try {
       let copied = false;
       const sent = new Map(byId);
+      const placed = blockIdsOf(edits);
       const keep = (saved: SavedPage) => {
-        copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
-        const rows = new Map([...[...sent].filter(([id]) => blockIdsOf(edits).includes(id)), ...rowsById(saved)]);
+        copied ||= `${blockIdsOf(saved.page)}` !== `${placed}`;
+        const kept = placed.flatMap((id) => sent.get(id) ?? []);
+        const rows = rowsById({ rows: [...kept, ...(saved.rows ?? [])] });
         current = { ...opened, ...saved, rows: [...rows.values()], page: { ...saved.page, ...edits } };
         setOpened(current);
         for (const [id, row] of rowsById(saved)) {

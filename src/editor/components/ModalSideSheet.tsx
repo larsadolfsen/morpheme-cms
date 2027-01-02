@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, type ReactNode, type RefObject } from 'react';
 import { t } from '../../i18n';
 import { SiteSideSheet, siteSideSheet, siteSideSheetDialogClass } from '../../themeUi';
 import { SheetBody } from './SheetBody';
@@ -7,22 +7,16 @@ import { SheetBody } from './SheetBody';
 export function ModalSideSheet({
   dialog,
   headline,
-  onClose,
+  beforeClose,
   children,
 }: {
   dialog: RefObject<HTMLDialogElement | null>;
   headline: string;
-  onClose: () => void;
+  beforeClose: () => Promise<boolean>;
   children: ReactNode;
 }) {
   const headlineId = useId();
-  const closes = useRef(onClose);
-  closes.current = onClose;
   useEffect(() => {
-    const beforeClose = () => {
-      closes.current();
-      return false;
-    };
     siteSideSheet(dialog.current!, { beforeClose }).open();
     return () => {
       document.documentElement.style.overflow = '';

@@ -1,12 +1,13 @@
 import { blockIdsOf } from '../../../lib/blocks.mjs';
 import { cropOf } from '../../../lib/crop.mjs';
 import { isHeldRow } from '../../../lib/storage/markdownExport.mjs';
+import { contentOf } from '../../../lib/storage/pageFileBlocks.mjs';
 import { wholeImage } from '../../imageAlt.mjs';
 import { shownAt } from '../../images';
 import { t } from '../../i18n';
 import { chooseBlock, chooseVersion } from './chooseVersion';
 import { mergeBlock, mergeEdits } from './mergeEdits.mjs';
-import { changedIn, contentOf } from './newRows.mjs';
+import { changedIn } from './newRows.mjs';
 import { unitsOf } from './pageText.mjs';
 
 type Row = Record<string, any>;
@@ -26,15 +27,16 @@ export async function mergeSaves(before: Row, mine: Row, theirs: Row, rows: { be
     return { ...edits, image: [theirs.image, before.image].find((each) => JSON.stringify(lookOf(each)) === look) ?? image };
   };
   const post = theirs['@type'] === 'BlogPosting';
-  const changed = {
+  const changed: Record<string, string[]> = {
+    before: [],
     mine: changedIn(mine, rows.mine, rows.before),
     theirs: changedIn(theirs, rows.theirs, rows.before),
   };
   const merged = await mergeEdits(
     { before: asStored(before), mine: asStored(mine), theirs },
-    (text, side) => {
+    (text, version) => {
       const units = unitsOf(text, (id) => isHeldRow(all.get(id)));
-      return side ? units.map((unit) => ({ ...unit, isChanged: changed[side].includes(blockIdsOf({ text: unit.source })[0]) })) : units;
+      return units.map((unit) => ({ ...unit, isChanged: changed[version].includes(blockIdsOf({ text: unit.source })[0]) }));
     },
     chooseVersion(post, (use) => {
       const { src, alt, crop } = lookOf(use) ?? {};
@@ -45,14 +47,15 @@ export async function mergeSaves(before: Row, mine: Row, theirs: Row, rows: { be
   for (const id of blockIdsOf(merged).filter((id) => changed.mine.includes(id))) {
     const own = rows.mine.get(id)!;
     const other = rows.theirs.get(id);
-    const both = changed.theirs.includes(id) && other;
-    const versions = (['mine', 'theirs'] as const).map((side) =>
-      both ? mergeBlock(contentOf(rows.before.get(id)), contentOf(own), contentOf(other), side) : own,
-    );
-    const isOne = JSON.stringify(versions[0]) === JSON.stringify(versions[1]);
-    const side = isOne ? 'mine' : await chooseBlock(post, versions[0], versions[1], all);
+    if (!other || !changed.theirs.includes(id)) {
+      all.set(id, own);
+      continue;
+    }
+    const mergedAs = (wins: 'mine' | 'theirs') => mergeBlock(contentOf(rows.before.get(id)), contentOf(own), contentOf(other), wins);
+    const [kept, given] = [mergedAs('mine'), mergedAs('theirs')];
+    const side = JSON.stringify(kept) === JSON.stringify(given) ? 'mine' : await chooseBlock(post, kept, given, all);
     if (!side) return null;
-    all.set(id, versions[side === 'mine' ? 0 : 1]);
+    all.set(id, side === 'mine' ? kept : given);
   }
   return { edits: merged, rows: all };
 }

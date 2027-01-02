@@ -1,3 +1,4 @@
+import { isObject } from '../../../lib/storage/pageFileBlocks.mjs';
 import { apartFrom, fromTheEdge, indentOf } from './pageText.mjs';
 
 /**
@@ -8,7 +9,6 @@ import { apartFrom, fromTheEdge, indentOf } from './pageText.mjs';
  */
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sourcesOf = (parts) => parts.map(({ source }) => source);
 const changesOf = (parts) => parts.map(({ source, isChanged }) => (isChanged ? { source } : source));
 const wordsOf = ({ source }) => new Set(source.toLowerCase().match(/[\p{L}\p{N}]+/gu));
@@ -152,16 +152,18 @@ const entriesOf = (list) => {
   return entries && !entries.has(undefined) && entries.size === list.length ? entries : null;
 };
 
+const withoutPlace = (entry) => {
+  const { position: _place, ...rest } = entry ?? {};
+  return entry && rest;
+};
+
 /** The entries of three versions of one list together, in the order of the one who moved some. */
 function mergeEntries(was, own, other, wins) {
   const merged = new Map();
   for (const id of new Set([...own.keys(), ...other.keys()])) {
-    const [before, mine, theirs] = [was, own, other].map((entries) => {
-      const { position: _place, ...entry } = entries.get(id) ?? {};
-      return entries.has(id) ? entry : undefined;
-    });
+    const [before, mine, theirs] = [was, own, other].map((entries) => withoutPlace(entries.get(id)));
     const entry = mergeBlock(before, mine, theirs, wins);
-    if (entry) merged.set(id, 'position' in (own.get(id) ?? other.get(id)) ? { ...entry, position: 0 } : entry);
+    if (entry) merged.set(id, entry);
   }
   const orders = [was, own, other].map((entries) => [...entries.keys()].filter((id) => own.has(id) && other.has(id) && was.has(id)));
   const isMineFirst = (changedBy(...orders) ?? wins) === 'mine';
@@ -169,10 +171,7 @@ function mergeEntries(was, own, other, wins) {
   second.forEach((id, at) => {
     if (!first.includes(id)) first.splice(first.indexOf(second[at - 1]) + 1, 0, id);
   });
-  return first.map((id, at) => {
-    const entry = merged.get(id);
-    return 'position' in entry ? { ...entry, position: at + 1 } : entry;
-  });
+  return first.map((id, at) => ({ ...merged.get(id), ...('position' in (own.get(id) ?? other.get(id)) && { position: at + 1 }) }));
 }
 
 /** What two people made of one block, field by field and entry by entry. What they both changed is as `wins` has it.
@@ -195,14 +194,14 @@ export function mergeBlock(before, mine, theirs, wins) {
  * changed, and answers whose to keep, or null to merge nothing.
  *
  * @param {{ before: Edits, mine: Edits, theirs: Edits }} versions
- * @param {(text: string, side?: Side) => Part[]} partsOf
+ * @param {(text: string, version: string) => Part[]} partsOf
  * @param {(field: keyof Edits, mine: any, theirs: any) => Promise<Side | null>} choose
  * @returns {Promise<Edits | null>}
  */
 export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   const sideOf = async (field, was, own, other) => changedBy(was, own, other) ?? (await choose(field, own, other));
-  const placed = [before, mine, theirs].map(({ text = '' }, version) => {
-    const parts = partsOf(text, /** @type {const} */ ([undefined, 'mine', 'theirs'])[version]);
+  const placed = Object.entries({ before, mine, theirs }).map(([version, { text = '' }]) => {
+    const parts = partsOf(text, version);
     return parts.map((part, at) => ({ ...part, words: wordsOf(part), after: parts[at - 1]?.source }));
   });
   const [was, own, other] = [placed[0], changesIn(placed[0], placed[1]), changesIn(placed[0], placed[2])];

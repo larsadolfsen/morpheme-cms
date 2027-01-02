@@ -1,14 +1,13 @@
-import { BLOCK_LINE, parseBlock } from '../../../lib/blocks.mjs';
+import { BLOCK_LINE } from '../../../lib/blocks.mjs';
 import { plainOf } from '../../../lib/changeTo.mjs';
 import { eyebrowText } from '../../../lib/eyebrow.mjs';
 import { MARKER_TAG } from '../../../lib/section-marker.mjs';
-import { blockDivOf } from '../../../lib/storage/markdownExport.mjs';
 import { choose, type Picture } from '../../ask';
 import { t } from '../../i18n';
 import { shortDate } from '../../when';
-import { siteBlocks } from '../data/blocks/registry';
 import { blockLines } from './blockLines.mjs';
 import type { mergeEdits } from './mergeEdits.mjs';
+import { shownBlockOf } from './shownBlock';
 
 const say = t.forms.merge;
 
@@ -50,11 +49,9 @@ async function askVersion(title: string, post: boolean, mine: Shown, theirs: Sho
 
 /** Asks which version of a block to keep, after two people changed the same thing in it. */
 export function chooseBlock(post: boolean, mine: Row, theirs: Row, rows: Map<string, Row>) {
-  const [own, other] = [mine, theirs].map((row) => parseBlock(blockDivOf(row['@id'], new Map([...rows, [row['@id'], row]])) ?? '')!);
-  const made = siteBlocks.find(({ type }) => type === own.type);
-  const label = made?.label ?? t.blocks.unknown.label;
-  const show = (a: Row, b: Row) => ({ text: inParagraphs(blockLines(made?.fields ?? [], a, b).join('\n')) || label });
-  return askVersion(say.blockTitle(label), post, show(own.props, other.props), show(other.props, own.props));
+  const [own, other] = [mine, theirs].map((row) => shownBlockOf(row, rows));
+  const show = (a: Row, b: Row) => ({ text: inParagraphs(blockLines(own.made?.fields ?? [], a, b).join('\n')) || own.name });
+  return askVersion(say.blockTitle(own.name), post, show(own.block!.props, other.block!.props), show(other.block!.props, own.block!.props));
 }
 
 /** Shows both versions of what two people changed on the same page, and asks which one to keep. `imageOf` gives what to show for an

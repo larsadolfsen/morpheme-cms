@@ -1,15 +1,8 @@
 import { blockIdsOf, isBlockRow, MEDIA_TYPES, storedForm } from '../../../lib/blocks.mjs';
-import { editorTypeOf, withEntryIds } from '../../../lib/storage/pageFileBlocks.mjs';
+import { editorTypeOf, hasSameContent, isObject, withEntryIds } from '../../../lib/storage/pageFileBlocks.mjs';
 import { placesIn, withInside } from '../../../lib/storage/ownBlocks.mjs';
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
-
-/** What a stored block says, without when and how it was saved. @param {Record<string, any>} [row] */
-export const contentOf = ({ dateModified: _time, creativeWorkStatus: _status, ...content } = {}) => content;
-
-/** Whether two stored blocks say the same. @param {Record<string, any>} [a] @param {Record<string, any>} [b] */
-export const hasSameContent = (a, b) => a === b || same(contentOf(a), contentOf(b));
 
 /** The blocks of `page` that aren't what is `stored`.
  * @param {Record<string, any>} page @param {Map<string, Record<string, any>>} byId @param {Map<string, Record<string, any>>} stored */
@@ -18,8 +11,8 @@ export const changedIn = (page, byId, stored) => blockIdsOf(page).filter((id) =>
 /** The blocks `page` places that the saved one doesn't, or that aren't what is `stored`, with what is inside them and their media. Each
  * has the time of its `stored` version.
  * @param {Record<string, any>} page @param {Record<string, any>} saved @param {Map<string, Record<string, any>>} byId
- * @param {Map<string, Record<string, any>>} [stored] */
-export function newRowsOf(page, saved, byId, stored = byId) {
+ * @param {Map<string, Record<string, any>>} stored */
+export function newRowsOf(page, saved, byId, stored) {
   const before = blockIdsOf(saved);
   const rows = [...byId.values()];
   const added = blockIdsOf(page).filter((id) => !before.includes(id));
