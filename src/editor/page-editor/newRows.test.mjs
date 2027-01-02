@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { blockDiv, hasStoredForm, storedBlock } from '../../../lib/storage/pageFileBlocks.mjs';
 import { newBlockOf, newRowsOf } from './newRows.mjs';
 
 test('a save sends the blocks that are new to the page, those inside them and their media, and no page they link to', () => {
@@ -29,4 +30,11 @@ test('a block from the insert dialog is stored as a page file holds it, with sho
   assert.equal(new Set([block['@id'], entry]).size, 2);
   assert.ok([block['@id'], entry].every((id) => /^[\da-f]{8}$/.test(id)));
   assert.equal(item.name, 'Hours "now"');
+});
+
+test('a cookie list from the insert dialog is a bare WebPageElement, and keeps its ID in the page', () => {
+  const block = newBlockOf('cookies', {});
+  assert.deepEqual(block, { '@type': 'WebPageElement', componentType: 'CookieList', '@id': block['@id'] });
+  assert.ok(hasStoredForm('cookies'));
+  assert.deepEqual(storedBlock('cookies', blockDiv(block).match(/data-props="([^"]*)"/)?.[1]), block);
 });
