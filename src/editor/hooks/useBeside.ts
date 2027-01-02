@@ -8,9 +8,9 @@ export function useBeside(place: Place | null, frame: HTMLIFrameElement, first: 
   const part = useRef<HTMLDivElement>(null);
   const shown = !!place && place.bottom > 0 && place.top < frame.clientHeight;
   useLayoutEffect(() => {
-    if (!shown || !part.current) return;
+    if (!shown || !part.current?.offsetParent) return;
     const { style, offsetWidth, offsetHeight, offsetParent } = part.current;
-    const box = offsetParent!.getBoundingClientRect();
+    const box = offsetParent.getBoundingClientRect();
     const page = frame.getBoundingClientRect();
     const scale = page.width / frame.offsetWidth;
     const gap = parseFloat(getComputedStyle(part.current).marginBlockStart);

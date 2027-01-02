@@ -67,6 +67,9 @@ export const blocks = {
     modeStatic: 'Static',
     modeDynamic: 'Dynamic',
     modeHint: 'Static shows the entries you write. Dynamic shows entries from the site. The block keeps both.',
+    showDynamic: 'Show entries from the site?',
+    keepsEntries: (count: number) =>
+      `${count === 1 ? 'The entry you wrote is' : `The ${count} entries you wrote are`} kept, but not shown. Turn Dynamic off to show ${count === 1 ? 'it' : 'them'} again.`,
     from: 'Content type',
     fromHint: 'The content type whose entries the block shows.',
     blog: 'Blog posts',

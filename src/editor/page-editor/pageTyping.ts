@@ -71,6 +71,8 @@ export type Typing = {
   link: () => void;
   /** Changes the post's image or date. With `joins`, changes in a row are undone as one. */
   edit: (change: PostTop, joins?: boolean) => void;
+  /** Puts `row` in the place of the page's block with its ID. Changes in a row with one `group` are undone as one. */
+  change: (row: Record<string, any>, group: number) => void;
   closePicked: () => void;
   /** Selects these blocks, and no others. */
   select: (ids: string[]) => void;
@@ -101,7 +103,7 @@ export type Typing = {
 
 const PLACES = ['heading', 'lead', 'intro', 'text', 'end'] as const;
 type Picked = 'image' | 'date';
-type Step = { undo: () => void; redo: () => void; joins?: boolean };
+type Step = { undo: () => void; redo: () => void; joins?: boolean | number };
 
 const FRAME_STYLE = `
 [contenteditable] { outline: none; white-space: pre-wrap; overflow-wrap: break-word; }
@@ -175,12 +177,14 @@ export async function startTyping(
   const nameOf = (id: string) => kinds.get(id)!.name;
 
   const drawn = new Map<string, DocumentFragment>();
-  const drawPart = async (source: string) =>
-    drawn.set(source, await draw(parseMarker(source) ? source : [source, ...text.definitions].join('\n\n')));
+  const partOf = (source: string) => draw(parseMarker(source) ? source : [source, ...text.definitions].join('\n\n'));
+  const drawPart = async (source: string) => drawn.set(source, await partOf(source));
   await Promise.all([...new Set(regions.flatMap((region) => keptIn(region.doc)))].map(drawPart));
   const copyOf = (source: string) => doc.importNode(drawn.get(source)!, true);
-  const fixed = ({ attrs }: Node) => {
-    const nodes = copyOf(attrs.source);
+  const fixed = (node: Node) => {
+    const { source } = node.attrs;
+    const shown = drawn.get(source);
+    const nodes = copyOf(source);
     const only =
       nodes.childElementCount === 1 &&
       nodes.textContent!.trim() === nodes.firstElementChild!.textContent!.trim() &&
@@ -192,17 +196,20 @@ export async function startTyping(
     }
     dom.inert = true;
     startBlocks(dom);
-    return { dom, ignoreMutation: () => true };
+    return { dom, ignoreMutation: () => true, update: (next: Node) => next.sameMarkup(node) && drawn.get(source) === shown };
   };
-  const sectionImages = new Plugin({
+  const drawnParts = new Plugin({
     props: {
       decorations: (state) => {
-        const images: Decoration[] = [];
-        state.doc.forEach((node, pos) => {
-          if (node.type.name === 'section' && drawn.get(node.attrs.source)?.firstChild)
-            images.push(Decoration.widget(pos + 1, () => copyOf(node.attrs.source).firstChild!, { side: -1, key: node.attrs.source }));
+        const parts: Decoration[] = [];
+        state.doc.descendants((node, pos) => {
+          const { source } = node.attrs;
+          if (node.type.name === 'section' && drawn.get(source)?.firstChild)
+            parts.push(Decoration.widget(pos + 1, () => copyOf(source).firstChild!, { side: -1, key: source }));
+          if (node.type.name === 'fixed') parts.push(Decoration.node(pos, pos + node.nodeSize, {}, { drawn: drawn.get(source) }));
+          return node.type.name === 'section';
         });
-        return DecorationSet.create(state.doc, images);
+        return DecorationSet.create(state.doc, parts);
       },
     },
   });
@@ -216,7 +223,7 @@ export async function startTyping(
   const pluginsOf = ({ mark, topLevel }: Region) =>
     mark === 'heading'
       ? [quotes(), keymap(baseKeymap), history()]
-      : [quotes(), ...shared, ...(mark === 'lead' ? [] : [...shortcuts, lowerHeadings(topLevel), sectionImages]), history()];
+      : [quotes(), ...shared, ...(mark === 'lead' ? [] : [...shortcuts, lowerHeadings(topLevel), drawnParts]), history()];
 
   const views: EditorView[] = [];
   const done: Step[] = [];
@@ -343,8 +350,7 @@ export async function startTyping(
     view.updateState(state);
     if (replays || views.length < regions.length) return;
     if (undoDepth(state) !== undoDepth(before)) {
-      done.push({ undo: () => replay(view, undo), redo: () => replay(view, redo) });
-      undone.length = 0;
+      record({ undo: () => replay(view, undo), redo: () => replay(view, redo) });
     }
     if (!state.doc.eq(before.doc)) read();
     tell();
@@ -395,13 +401,16 @@ export async function startTyping(
     top = next;
     showTop(top);
   };
+  const record = (step: Step) => {
+    const last = done.at(-1);
+    if (step.joins && last?.joins === step.joins) last.redo = step.redo;
+    else done.push(step);
+    undone.length = 0;
+  };
   const edit = (change: PostTop, joins = false) => {
     const before = top;
     const redoes = () => putTop({ ...before, ...change });
-    const last = done.at(-1);
-    if (joins && last?.joins) last.redo = redoes;
-    else done.push({ joins, undo: () => putTop(before), redo: redoes });
-    undone.length = 0;
+    record({ joins, undo: () => putTop(before), redo: redoes });
     redoes();
     tell();
   };
@@ -445,11 +454,37 @@ export async function startTyping(
         view.dispatch(closeHistory(view.state.tr));
       }),
     );
-    done.push({ undo: again(undoNoScroll), redo: again(redoNoScroll) });
-    undone.length = 0;
+    record({ undo: again(undoNoScroll), redo: again(redoNoScroll) });
     show(ids);
     read();
     tell();
+  };
+  const isOff = () => doc.body.inert || !doc.defaultView;
+  let drawing: Promise<unknown> = Promise.resolve();
+  const drawRow = async (row: Record<string, any>) => {
+    const id = row['@id'];
+    const source = `::block{#${id}}`;
+    rows.set(id, row);
+    kinds.set(id, kindOf(id));
+    const turn = drawing.catch(() => {}).then(() => (rows.get(id) === row ? partOf(source) : null));
+    drawing = turn;
+    const part = await turn;
+    if (!part || !doc.defaultView || rows.get(id) !== row) return;
+    land();
+    drawn.set(source, part);
+    views.forEach((view) => view.updateState(view.state));
+    tell();
+  };
+  const putRow = (row: Record<string, any>) => void drawRow(row).catch((e: Error) => notify({ text: e.message, error: true }));
+  const changeBlock = (row: Record<string, any>, joins: number) => {
+    const before = rows.get(row['@id'])!;
+    const again = (each: Record<string, any>) => () => {
+      putRow(each);
+      show([each['@id']]);
+    };
+    record({ joins, undo: again(before), redo: again(row) });
+    putRow(row);
+    tellPlaces();
   };
   const tellMoved = (ids: string[], by: number, { place, of }: { place: number; of: number }) =>
     announce(ids.length === 1 ? t.text.blockMoved(nameOf(ids[0]), place, of) : t.text.blocksMoved(ids.length, by < 0));
@@ -460,7 +495,6 @@ export async function startTyping(
     make(plan, chosen);
     tellMoved(chosen, by, plan);
   };
-  const isOff = () => doc.body.inert || !doc.defaultView;
   const homeAt = (mark: string, pos: number) => {
     if (mark === 'intro') return placeOf('intro')!.closest('section') ?? undefined;
     const $pos = viewOf(mark).state.doc.resolve(pos);
@@ -593,7 +627,7 @@ export async function startTyping(
   const copy = async (write: (text: string) => void | Promise<void>, cuts = false) => {
     const ids = cuts ? cuttable() : copyable();
     const lines = ids.map((id) => `::block{#${id}}`).join('\n\n');
-    const copied = { text: lines, rows: newRowsOf({ text: lines }, {}, rows) };
+    const copied = { text: lines, rows: newRowsOf({ text: lines }, {}, rows, rows) };
     try {
       await write(lines);
       await keepImages(copied.rows);
@@ -761,6 +795,7 @@ export async function startTyping(
     },
     link: () => void (active && editLink(active)),
     edit,
+    change: changeBlock,
     closePicked: () => pick(null),
     select,
     move,

@@ -797,6 +797,12 @@ async function checkDynamicSwitchStored(width, height) {
     await sheet.waitFor({ timeout: 5000 });
     const toggle = sheet.getByRole('switch', { name: 'Dynamic list' });
     await toggle.click();
+    if (way === 'Edit')
+      await page
+        .locator('dialog[open]', { hasText: 'Show entries from the site?' })
+        .getByRole('button', { name: 'OK', exact: true })
+        .click({ timeout: 4000 })
+        .catch(() => problems.push(`${label}: a list hides the rows a person wrote without asking in ${way}`));
     await page.waitForTimeout(400);
     await toggle.click();
     await page.waitForTimeout(400);
