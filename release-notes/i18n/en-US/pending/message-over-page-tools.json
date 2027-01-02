@@ -1,6 +1,6 @@
 {
   "id": "message-over-page-tools",
   "kind": "line",
-  "mark": "fix",
+  "mark": "improvement",
   "text": "In the page editor, a message no longer covers the toolbars at the bottom"
 }
