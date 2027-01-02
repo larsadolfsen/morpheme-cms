@@ -7,7 +7,7 @@ import { sheetSteps, typedIn } from '../../liveSheet.mjs';
 import type { Field } from '../../schema';
 import { siteSheetLeft } from '../../themeUi';
 import { FieldList } from '../blocks/fields/FieldList';
-import { BlockForm } from '../components/BlockForm';
+import { BlockForm } from '../blocks/fields/BlockForm';
 import { FullScreenDialog } from '../components/FullScreenDialog';
 import { ModalSideSheet } from '../components/ModalSideSheet';
 import { SheetBody } from '../components/SheetBody';
@@ -84,15 +84,7 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
   const level = levels.find((each) => each === tapped) ?? levels.at(-1)!;
 
   useEffect(() => () => setOpen(false), [typing]);
-  const close = useCallback(async () => {
-    const sheet = dialog.current;
-    sheet?.close();
-    if (sheet) await siteSheetLeft(sheet);
-    if (!sheet?.open) setOpen(false);
-  }, []);
   const isShown = isOpen && !!typing && !!typed;
-  useSheetBack(isShown, close, 'mo-editor-settings');
-
   const groupOf = () => steps.current.change(typedIn()).group;
   const headline = level === 'block' ? block!.label : t.common.parts.settings;
   const content = isShown && (
@@ -134,6 +126,14 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
         }
       : null,
   );
+  const close = useCallback(async () => {
+    const sheet = dialog.current;
+    if (!sheet) pane.close();
+    sheet?.close();
+    if (sheet) await siteSheetLeft(sheet);
+    if (!sheet?.open) setOpen(false);
+  }, []);
+  useSheetBack(isShown, close, 'page-settings');
   return {
     toggle: () => {
       opener.current = document.activeElement as HTMLElement;

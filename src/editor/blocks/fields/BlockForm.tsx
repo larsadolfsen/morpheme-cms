@@ -1,13 +1,13 @@
-import type { BlockData, BlockProps, SiteBlock } from '../../blocks';
-import { accepted } from '../../ask';
-import { t } from '../../i18n';
-import { isEmptyRow } from '../../inlineRows.mjs';
-import type { Field } from '../../schema';
-import { isDynamic } from '../../standard/rows/rows.mjs';
-import { EditLink } from '../blocks/fields/EditLink';
-import { FieldList } from '../blocks/fields/FieldList';
-import { preview } from '../data/blocks/registry';
-import { Preview } from './Preview';
+import type { BlockData, BlockProps, SiteBlock } from '../../../blocks';
+import { accepted } from '../../../ask';
+import { t } from '../../../i18n';
+import { isEmptyRow } from '../../../inlineRows.mjs';
+import type { Field } from '../../../schema';
+import { isDynamic } from '../../../standard/rows/rows.mjs';
+import { EditLink } from './EditLink';
+import { FieldList } from './FieldList';
+import { preview } from '../../data/blocks/registry';
+import { Preview } from '../../components/Preview';
 
 /** The fields of a block, with what it looks like when it can't be seen on the page. A change that hides something a person wrote is
  * asked about first. */

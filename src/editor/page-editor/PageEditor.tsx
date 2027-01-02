@@ -545,7 +545,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
         <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
         <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
-        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled={busy} onClick={settings.toggle} />
+        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled={busy} onClick={() => blockAsk.close() || settings.toggle()} />
       </SiteToolbar>
       <Fields.Provider value={{ ...data, pickImage, page: url }}>
         {settings.panel}

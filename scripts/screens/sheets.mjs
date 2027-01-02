@@ -2252,8 +2252,16 @@ async function checkEditorBlockSettings(width) {
       .waitFor({ timeout: 4000 })
       .catch(() => problems.push(`${label}: Insert doesn't open while the settings are open`));
     await page.waitForTimeout(400);
-    await page.keyboard.press('Escape');
-    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+    await page.locator('dialog[open]').getByText('Steps', { exact: true }).click();
+    await button('Add step').waitFor();
+    await button('Settings').click();
+    await panel
+      .getByRole('tab', { name: 'Block', exact: true })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: Settings leaves a new block's settings over the selected block's`));
+    await close();
+    if (!(await button('Settings').evaluate((el) => el === document.activeElement)))
+      problems.push(`${label}: Settings closes without giving the focus back to its button`);
 
     await openSettings();
     await page.getByRole('tab', { name: 'Published', exact: true }).click();

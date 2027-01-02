@@ -2,7 +2,6 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactElement } fr
 import { flushSync } from 'react-dom';
 import { ActionSheet } from './editor/components/ActionSheet';
 import { Choice, Filters, SearchRow, EmptyNote, ProblemNote, listClass } from './ui';
-import { BlockForm } from './editor/components/BlockForm';
 import { BottomSheet } from './editor/components/BottomSheet';
 import { SheetActions } from './editor/components/SheetActions';
 import { SheetBody } from './editor/components/SheetBody';
@@ -18,6 +17,7 @@ import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './editor/data/save/check';
 import { BLOCK_PROBLEM } from './editor/blocks/fields/context';
+import { BlockForm } from './editor/blocks/fields/BlockForm';
 import { FieldList } from './editor/blocks/fields/FieldList';
 import { FieldPageSheet } from './editor/blocks/fields/FieldPageSheet';
 import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
