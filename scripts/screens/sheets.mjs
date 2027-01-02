@@ -2141,6 +2141,8 @@ async function checkEditorBlockSettings(width) {
     await button('Settings').click();
     await panel.waitFor();
     await page.waitForTimeout(400);
+    const size = await panel.evaluate((el) => el.offsetWidth);
+    if (width >= 600 && size !== 360) problems.push(`${label}: Settings is ${size} px wide, not 360`);
   };
   const selected = page.getByRole('toolbar', { name: '1 block selected' });
   const openSettings = async () => {
