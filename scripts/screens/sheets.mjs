@@ -1863,6 +1863,18 @@ async function checkPublishing(width, height) {
   await page.waitForTimeout(600);
   if (asked.filter((action) => action === 'publish').length !== 1) problems.push(`${label}: the page was not published once (${asked})`);
   if (await dialog.count()) problems.push(`${label}: a dialog is still open after publishing`);
+  await typed.click();
+  await page.keyboard.press('Shift+Home');
+  await page.locator('.mo-toolbar.mo-is-floating').waitFor();
+  const message = await page.locator('.mo-snackbar').last().boundingBox();
+  for (const bar of await page
+    .locator(phone ? '.mo-toolbar' : '.mo-toolbar.mo-is-docked')
+    .filter({ visible: true })
+    .all()) {
+    const { y } = await bar.boundingBox();
+    if (!(message && message.y + message.height <= y))
+      problems.push(`${label}: the message ends at ${message && message.y + message.height} px, and the toolbar starts at ${y} px`);
+  }
   if (phone) {
     await publish.click();
     const ways = await dialog.first().locator('.mo-button-group button').allInnerTexts();
