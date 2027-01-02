@@ -24,7 +24,7 @@ export function BlockToolbar({
   const closeMenu = useCallback(() => setMenu(null), []);
   usePageEvent(frame, 'pointerdown', closeMenu);
   const count = blocks.filter(({ selected }) => selected).length;
-  const { removed = [], kept = [], canCopy, canDuplicate } = chosen ?? {};
+  const { removed = [], kept = [], canCopy, canCut, canDuplicate } = chosen ?? {};
   const remove = async () => {
     if (await ask(t.text.removeBlocks(removed.length, removed, kept), t.common.remove)) typing.remove();
   };
@@ -50,7 +50,7 @@ export function BlockToolbar({
         </Tooltip>
         <Menu anchor={menu} label={t.text.more} onClose={closeMenu}>
           <MenuGroup>
-            <MenuItem icon="content_cut" disabled={!canCopy || !removed.length} onClick={() => void typing.copy(true)}>
+            <MenuItem icon="content_cut" disabled={!canCut} onClick={() => void typing.copy(true)}>
               {t.text.cutBlocks}
             </MenuItem>
             <MenuItem icon="content_copy" disabled={!canCopy} onClick={() => void typing.copy()}>
