@@ -44,10 +44,14 @@
   .mo-sheet__modal {
     width: 100%;
     height: 100%;
+    overscroll-behavior: contain;
     border-start-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape, var(--mo-comp-block-radius));
     border-end-start-radius: var(--mo-comp-sheet-side-docked-modal-container-shape, var(--mo-comp-block-radius));
     background: var(--mo-comp-side-sheet-modal-surface, var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level1-color)));
     box-shadow: var(--mo-comp-side-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
+  }
+  .mo-sheet__modal > .mo-sheet__content {
+    overscroll-behavior: contain;
   }
   /* M3's measures run to the close icon's glyph, and its button holds the space round the glyph (--mo-comp-sheet-side-icon-inset),
      so the header takes that off its top and end padding and has no gap: 24 from the top and the end edges to the glyph,
@@ -117,6 +121,8 @@
     inset: 0 auto 0 0;
   }
   :where(.mo-sheet).mo-is-side::backdrop {
+    overflow: auto;
+    overscroll-behavior: contain;
     background: var(
       --mo-comp-sheet-side-scrim,
       color-mix(in srgb, var(--mo-comp-theme-scrim-colour, var(--mo-comp-block-text)) 50%, transparent)

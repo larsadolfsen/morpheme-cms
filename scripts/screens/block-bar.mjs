@@ -398,6 +398,26 @@ async function checkSelection() {
       await page.waitForTimeout(300);
       if (await checked(page, scope)) problems.push(`${label}: Escape does not unselect the notifications`);
       if (!(await sheet.isVisible())) problems.push(`${label}: Escape with some selected closed the notifications' sheet`);
+      await page.addStyleTag({ content: 'html { overflow: auto !important } body { min-height: 300vh }' });
+      const before = await page.evaluate(() => scrollY);
+      const box = await sheet.boundingBox();
+      for (const [where, x, y] of [
+        ['the scrim', 200, 400],
+        ['the sheet', box.x + box.width / 2, box.y + 40],
+      ]) {
+        await page.mouse.move(x, y);
+        await page.mouse.wheel(0, 300);
+        await page.waitForTimeout(400);
+        const moved = await page.evaluate((from) => scrollY !== from, before);
+        await page.evaluate((to) => scrollTo(0, to), before);
+        if (moved) problems.push(`${label}: the page scrolls behind the notifications' sheet, with the mouse over ${where}`);
+      }
+      if (!(await page.evaluate(() => document.querySelector('dialog:modal')?.closedBy === 'any')))
+        problems.push(`${label}: the browser does not close the notifications' sheet itself on a press outside it`);
+      await page.mouse.click(200, 400);
+      await sheet
+        .waitFor({ state: 'hidden', timeout: 4000 })
+        .catch(() => problems.push(`${label}: a press on the scrim does not close the notifications' sheet`));
     }
     await page.close();
   }

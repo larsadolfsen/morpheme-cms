@@ -18,9 +18,6 @@ export function ModalSideSheet({
   const headlineId = useId();
   useEffect(() => {
     siteSideSheet(dialog.current!, { beforeClose }).open();
-    return () => {
-      document.documentElement.style.overflow = '';
-    };
   }, [dialog]);
   return (
     <dialog ref={dialog} className={siteSideSheetDialogClass} aria-labelledby={headlineId}>

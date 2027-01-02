@@ -1,0 +1,6 @@
+{
+  "id": "side-sheet-scroll",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A page no longer moves sideways when an app's side sheet opens over it"
+}
