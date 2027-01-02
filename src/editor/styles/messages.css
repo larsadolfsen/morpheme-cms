@@ -21,6 +21,15 @@
   bottom: calc(5rem + max(env(safe-area-inset-bottom), var(--mo-editor-clearance-bottom, 0px)));
 }
 
+:root:has(.mo-editor-screen-full-main > .mo-toolbar.mo-is-docked) .mo-snackbar__stack {
+  bottom: calc(var(--mo-ref-space-800) + var(--mo-ref-space-200) + env(safe-area-inset-bottom));
+}
+@media (width < 37.5rem) {
+  :root:has(.mo-editor-block-preview-frame > .mo-toolbar.mo-is-floating) .mo-snackbar__stack {
+    bottom: calc((var(--mo-ref-space-800) + var(--mo-ref-space-200)) * 2 + env(safe-area-inset-bottom));
+  }
+}
+
 /* From medium the navigation rail stands at the start edge of the window (MainMenu.tsx), so the messages are in the middle of
    the content next to it and the save bar starts where it ends; at expanded and wider, while the standard drawer is open
    in the rail's place, they keep clear of the drawer instead. The widths are the theme's. The top bar and its tabs (Screen.tsx)
