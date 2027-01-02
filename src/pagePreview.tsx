@@ -99,10 +99,10 @@ const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
   });
   const { label, fields } = siteBlocks.find((block) => block.type === type)!;
   const problem = check(fields, savedValue(fields, props));
-  const note = problem && htmlOf(<BlockNote name={label} about={problem} isWrong />);
-  if (!failed && !isBlank(box.content)) return box.innerHTML + (note ?? '');
+  const note = htmlOf(problem && <BlockNote name={label} about={problem} isWrong />);
+  if (!failed && !isBlank(box.content)) return box.innerHTML + note;
   const why = failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow';
-  return note ?? htmlOf(<BlockNote name={label} about={t.blocks[why]} />);
+  return note || htmlOf(<BlockNote name={label} about={t.blocks[why]} />);
 };
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */

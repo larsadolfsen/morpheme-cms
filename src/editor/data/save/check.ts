@@ -49,7 +49,7 @@ const kindOf = (f: Field) =>
           : 'text';
 function ofItsKind(f: Field, v: unknown): boolean {
   if (f.type === 'readonly') return true;
-  if (f.type === 'image' && typeof (v as { contentUrl?: unknown } | null)?.contentUrl === 'string') return true;
+  if (f.type === 'image' && typeof (v as { contentUrl?: unknown }).contentUrl === 'string') return true;
   switch (kindOf(f)) {
     case 'list':
       return Array.isArray(v);
