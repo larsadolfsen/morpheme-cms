@@ -37,7 +37,9 @@ type Change = Parameters<typeof makeChange>[0];
 type Kind = { type?: string; name: string; hidden: boolean };
 /** The post's featured image and date, which are changed where they stand. */
 export type PostTop = { image?: Record<string, any>; datePublished?: string };
-export type Typed = PostTop & {
+/** What a person changes outside the page's text. */
+export type PageFields = PostTop & { description?: string };
+export type Typed = PageFields & {
   name: string;
   text: string | undefined;
   canUndo: boolean;
@@ -70,8 +72,8 @@ export type Typing = {
   redo: () => void;
   toggle: (mark: Mark) => void;
   link: () => void;
-  /** Changes the post's image or date. With `joins`, changes in a row are undone as one. */
-  edit: (change: PostTop, joins?: boolean) => void;
+  /** Changes the page's fields. Changes in a row with the same `joins` are undone as one. */
+  edit: (change: PageFields, joins?: boolean | number) => void;
   /** Puts `row` in the place of the page's block with its ID. Changes in a row with one `group` are undone as one. */
   change: (row: Record<string, any>, group: number) => void;
   closePicked: () => void;
@@ -240,7 +242,7 @@ export async function startTyping(
   let stands: Typed['chosen'] = null;
   let actions: ReturnType<typeof actionsNow> | null = null;
   let now: { name: string; text: string | undefined };
-  let top: PostTop = { image: page.image, datePublished: page.datePublished };
+  let top: PageFields = { image: page.image, datePublished: page.datePublished, description: page.description };
 
   const selectedIn = (view: EditorView) => {
     const { selection } = view.state;
@@ -399,7 +401,7 @@ export async function startTyping(
     else onUndo();
     return true;
   };
-  const putTop = (next: PostTop) => {
+  const putTop = (next: PageFields) => {
     top = next;
     showTop(top);
   };
@@ -409,7 +411,7 @@ export async function startTyping(
     else done.push(step);
     undone.length = 0;
   };
-  const edit = (change: PostTop, joins = false) => {
+  const edit = (change: PageFields, joins: boolean | number = false) => {
     const before = top;
     const redoes = () => putTop({ ...before, ...change });
     record({ joins, undo: () => putTop(before), redo: redoes });

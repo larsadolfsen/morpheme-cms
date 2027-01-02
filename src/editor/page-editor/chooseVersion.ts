@@ -62,7 +62,7 @@ export const chooseVersion =
     const show = (version: any): Shown => {
       if (field === 'image') return imageOf(version);
       if (field === 'datePublished') return { text: version ? shortDate(version.slice(0, 10)) : '' };
-      if (field === 'name') return { text: version ?? '' };
+      if (field === 'name' || field === 'description') return { text: version ?? '' };
       const [own, other] = versions.map(sourceOf);
       return { text: plain(own) === plain(other) ? sourceOf(version) : plain(sourceOf(version)) };
     };

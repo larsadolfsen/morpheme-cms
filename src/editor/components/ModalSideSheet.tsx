@@ -7,18 +7,22 @@ import { SheetBody } from './SheetBody';
 export function ModalSideSheet({
   dialog,
   headline,
-  beforeClose,
+  onClose,
   children,
 }: {
   dialog: RefObject<HTMLDialogElement | null>;
   headline: string;
-  beforeClose: () => Promise<boolean>;
+  onClose: () => void;
   children: ReactNode;
 }) {
   const headlineId = useId();
   useEffect(() => {
+    const beforeClose = () => {
+      onClose();
+      return false;
+    };
     siteSideSheet(dialog.current!, { beforeClose }).open();
-  }, [dialog]);
+  }, [dialog, onClose]);
   return (
     <dialog ref={dialog} className={siteSideSheetDialogClass} aria-labelledby={headlineId}>
       <SiteSideSheet kind="modal" headline={headline} headlineId={headlineId} closeLabel={t.common.close}>

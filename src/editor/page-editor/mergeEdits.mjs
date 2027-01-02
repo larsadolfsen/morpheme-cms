@@ -4,7 +4,7 @@ import { apartFrom, fromTheEdge, indentOf } from './pageText.mjs';
 /**
  * @typedef {{ source: string, gap: string, level: number, isList?: boolean, marker?: boolean, label?: boolean, isChanged?: boolean }} Part a top-level part of a text, what stands before it, its heading level or 0, and whether it is a list, a section's marker, its label, or a block that isn't what it was
  * @typedef {Part & { words: Set<string>, after?: string }} Placed a part, its words, and the part it followed
- * @typedef {{ name?: string, text?: string, image?: Record<string, any>, datePublished?: string }} Edits
+ * @typedef {{ name?: string, text?: string, image?: Record<string, any>, datePublished?: string, description?: string }} Edits
  * @typedef {'mine' | 'theirs'} Side
  */
 
@@ -252,7 +252,7 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   }
   const end = theirs.text ?? '';
   const merged = { ...theirs, text: text && text + end.slice(end.trimEnd().length) };
-  for (const field of /** @type {const} */ (['name', 'image', 'datePublished'])) {
+  for (const field of /** @type {const} */ (['name', 'image', 'datePublished', 'description'])) {
     const versions = [before[field], mine[field], theirs[field]];
     const side = field === 'name' && title && !changedBy(...versions) ? title : await sideOf(field, ...versions);
     if (!side) return null;

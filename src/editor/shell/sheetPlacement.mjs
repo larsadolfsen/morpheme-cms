@@ -1,5 +1,4 @@
-export function sheetLook(step, pane, modal = false) {
-  if (step === 'fields' && pane && modal) return 'modal';
+export function sheetLook(step, pane) {
   if (step === 'fields' || step === 'section') return pane ? 'side-sheet' : 'subpage';
   if (step === 'row') return pane ? 'side-sheet' : 'sheet';
   return 'sheet';

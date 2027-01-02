@@ -3,7 +3,6 @@
     "src/BlockDialog.tsx: mo-editor-block-dialog-bar",
     "src/BlockDialog.tsx: mo-editor-block-dialog-fields",
     "src/BlockDialog.tsx: mo-editor-block-dialog-image",
-    "src/BlockDialog.tsx: mo-editor-block-dialog-note",
     "src/BlockDialog.tsx: mo-editor-block-dialog-title",
     "src/BlockDialog.tsx: mo-editor-block-page",
     "src/BlockDialog.tsx: mo-editor-block-page-main",

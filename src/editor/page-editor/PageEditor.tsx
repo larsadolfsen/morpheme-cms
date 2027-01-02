@@ -56,7 +56,7 @@ import { PublishedPage } from './PublishedPage';
 import { SavedAgo } from './SavedAgo';
 import type { PostTop, Typed, Typing } from './pageTyping';
 import { shownBlockOf } from './shownBlock';
-import { useBlockSettings } from './useBlockSettings';
+import { useSettings } from './useSettings';
 
 const say = t.forms.versions;
 const merging = t.forms.merge;
@@ -90,7 +90,13 @@ type Work = { is: 'ready'; close?: boolean } | { is: 'saving' } | { is: 'failed'
 
 const rowsById = ({ rows = [] }: Pick<OpenedPage, 'rows'>) => new Map(rows.map((row) => [row['@id'], row]));
 
-const editsOf = ({ name, text, image, datePublished }: Record<string, any>) => ({ name, text, image, datePublished });
+const editsOf = ({ name, text, image, datePublished, description }: Record<string, any>) => ({
+  name,
+  text,
+  image,
+  datePublished,
+  description,
+});
 const sameEdits = (a: Record<string, any>, b: Record<string, any>) => JSON.stringify(editsOf(a)) === JSON.stringify(editsOf(b));
 type Rows = Map<string, Record<string, any>>;
 const isChanged = (now: Record<string, any>, rows: Rows, was: Record<string, any>, wasRows: Rows) =>
@@ -372,7 +378,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     allFields: true,
     back: typed?.name || page?.name,
   });
-  const toggleSettings = useBlockSettings(blockAsk, reading ? null : typing, typed, byId);
+  const settings = useSettings(reading ? null : typing, typed, byId, collection.fields, data);
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
     const block = answer && newBlockOf(answer.type, answer.props);
@@ -441,7 +447,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
           : undefined
       }
       progress={saving ? { label: t.app.busy.saving } : undefined}
-      back={{ href: back, label: collection.label, guard: (go) => blockAsk.close() || leaveTo(go) }}
+      back={{ href: back, label: collection.label, guard: (go) => blockAsk.close() || settings.close() || leaveTo(go) }}
       actions={
         <>
           {wide ? (
@@ -539,9 +545,12 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         <SiteIconButton icon="format_list_bulleted" label={t.apps.blocks} disabled />
         <SiteIconButton icon="undo" label={t.text.undo} disabled={reading || !typed?.canUndo} onClick={typing?.undo} />
         <SiteIconButton icon="redo" label={t.text.redo} disabled={reading || !typed?.canRedo} onClick={typing?.redo} />
-        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled={busy || !toggleSettings} onClick={() => toggleSettings?.()} />
+        <SiteIconButton icon="tune" label={t.common.parts.settings} disabled={busy} onClick={() => blockAsk.close() || settings.toggle()} />
       </SiteToolbar>
-      <Fields.Provider value={{ ...data, pickImage, page: url }}>{blockDialog}</Fields.Provider>
+      <Fields.Provider value={{ ...data, pickImage, page: url }}>
+        {settings.panel}
+        {blockDialog}
+      </Fields.Provider>
       {picker}
       {publishing && (
         <ScheduleDialog

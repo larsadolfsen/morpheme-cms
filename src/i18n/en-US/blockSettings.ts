@@ -11,6 +11,7 @@ export const blockSettings = {
     content: 'From your content',
     developer: 'Developer',
   },
+  tabs: { label: 'Settings for', page: 'Page', block: 'Block' },
   noBlocks: 'The app has no blocks',
   isStandard: 'A standard block.',
   isApp: (app: string) => `An app block from ${app}.`,

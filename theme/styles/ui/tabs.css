@@ -191,11 +191,13 @@
   }
   :where(.mo-tabs).mo-is-fixed:is(.mo-is-primary, .mo-is-secondary)::after {
     position: absolute;
-    right: -100vmax;
+    right: 0;
     bottom: 0;
-    left: -100vmax;
+    left: 0;
     height: 1px;
     background: var(--mo-sys-color-outline-variant);
+    box-shadow: 0 0 0 100vmax var(--mo-sys-color-outline-variant);
+    clip-path: inset(0 -100vmax);
     content: '';
     pointer-events: none;
   }

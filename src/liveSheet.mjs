@@ -2,6 +2,14 @@ import { closeHistory } from '@milkdown/kit/prose/history';
 
 let lastGroup = 2 ** 30;
 
+const TYPED = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, [contenteditable="true"]';
+
+/** The field of a sheet or a dialog that a person types in, or null. */
+export function typedIn() {
+  const at = document.activeElement;
+  return at instanceof HTMLElement && at.closest('[data-side-sheet-container], dialog') && at.matches(TYPED) ? at : null;
+}
+
 /** The undo steps of one open sheet.
  * @returns {{ change: (field: object | null) => { fresh: boolean, group: number }, end: () => void }} */
 export function sheetSteps() {
