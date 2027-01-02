@@ -3,6 +3,7 @@ import { ActionSheet } from './editor/components/ActionSheet';
 import { Choice, Filters, SearchRow, EmptyNote, ProblemNote, listClass } from './ui';
 import { Preview } from './editor/components/Preview';
 import { BottomSheet } from './editor/components/BottomSheet';
+import { ModalSideSheet } from './editor/components/ModalSideSheet';
 import { SheetActions } from './editor/components/SheetActions';
 import { SheetBody } from './editor/components/SheetBody';
 import { SheetTitle } from './editor/components/SheetTitle';
@@ -124,7 +125,7 @@ type Open = (
   | { step: 'section'; image: boolean; width: boolean; live?: boolean }
   | { step: 'row'; live?: undefined }
   | { step: 'alt'; mode: 'new' | 'edit'; live?: undefined }
-) & { wide?: boolean; compact?: boolean };
+) & { wide?: boolean; expanded?: boolean; compact?: boolean };
 
 const sectionValues = (v: BlockProps): SectionValues => ({
   color: String(v.color ?? ''),
@@ -185,9 +186,12 @@ export function useBlockDialog(
   template?: Template,
   { crop = true, copy, back, allFields }: { crop?: boolean; copy?: string; back?: string; allFields?: boolean } = {},
 ): [BlockAsk, ReactElement] {
-  const blockOf = (type: string) => (type === IMAGE ? image : type === HTML ? htmlBlock : list.find((b) => b.type === type));
+  const blockOf = (type: string) =>
+    type === IMAGE ? image : type === HTML ? htmlBlock : [...list, ...siteBlocks].find((b) => b.type === type);
   const dialog = useRef<HTMLDialogElement>(null);
   const pageDialog = useRef<HTMLDialogElement>(null);
+  const modalSheet = useRef<HTMLDialogElement>(null);
+  const isReplaced = useRef(false);
   const copyOf = useRef<{ index: number; type: string; before: BlockProps } | null>(null);
   const offerMade = useRef<string | undefined>(undefined);
   const headingId = useId();
@@ -201,7 +205,12 @@ export function useBlockDialog(
   const closing = useRef<Promise<void>>(Promise.resolve());
   const trigger = useRef<HTMLElement | null>(null);
   const show = (next: Open | null) => {
-    const shown: Open | null = next && { ...next, wide: atLeastNow('medium'), compact: !atLeastNow('medium') };
+    const shown: Open | null = next && {
+      ...next,
+      wide: atLeastNow('medium'),
+      expanded: atLeastNow('expanded'),
+      compact: !atLeastNow('medium'),
+    };
     openNow.current = shown;
     setOpen(shown);
     return shown;
@@ -235,12 +244,15 @@ export function useBlockDialog(
   ): Promise<Answer> => {
     const from = document.activeElement;
     await closing.current;
-    if (openNow.current && !(await latest.current.leave())) return null;
+    isReplaced.current = !!openNow.current;
+    const isLeft = !openNow.current || (await latest.current.leave());
     await closing.current;
+    isReplaced.current = false;
+    if (!isLeft) return null;
     if (from instanceof HTMLElement && from !== document.body) trigger.current = from;
     return new Promise<Answer>((resolve) => {
       answer.current = resolve;
-      const link = linked && liveSheet(first.step, atLeastNow('medium')) ? linked() : null;
+      const link = linked && (allFields || liveSheet(first.step, atLeastNow('medium'))) ? linked() : null;
       copyOf.current = link ? null : (kept ?? null);
       const opened = show(link && (first.step === 'fields' || first.step === 'section') ? { ...first, live: true } : first)!;
       if (link) {
@@ -264,7 +276,8 @@ export function useBlockDialog(
     });
   };
 
-  const look: string = open ? sheetLook(open.step, !!open.wide) : 'sheet';
+  const isModal = allFields && open?.live && open.wide && !open.expanded;
+  const look: string = isModal ? 'modal' : open ? sheetLook(open.step, !!open.wide) : 'sheet';
   lookNow.current = look;
   useEffect(() => {
     const sheet = dialog.current;
@@ -289,7 +302,7 @@ export function useBlockDialog(
   const onBack = useCallback(async () => {
     if (!(await latest.current.leave())) history.pushState({ ...history.state, sheet: 'mo-editor-block-page' }, '');
   }, []);
-  useSheetBack(!!open && (allFields || look === 'subpage'), onBack, 'mo-editor-block-page');
+  useSheetBack(allFields ? !!open || isReplaced.current : !!open && look === 'subpage', onBack, 'mo-editor-block-page');
 
   useEffect(() => {
     const at = copyOf.current;
@@ -340,7 +353,8 @@ export function useBlockDialog(
       else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
-      if (dialog.current) await siteSheetLeft(dialog.current);
+      modalSheet.current?.close();
+      for (const sheet of [dialog.current, modalSheet.current]) if (sheet) await siteSheetLeft(sheet);
       if (!openNow.current) setOpen(null);
     })();
   };
@@ -348,7 +362,7 @@ export function useBlockDialog(
   const typedIn = () => {
     const at = document.activeElement;
     const typing = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, [contenteditable="true"]';
-    return at instanceof HTMLElement && at.closest('.mo-editor-side-sheet') && at.matches(typing) ? at : null;
+    return at instanceof HTMLElement && at.closest('.mo-editor-side-sheet, dialog') && at.matches(typing) ? at : null;
   };
   const writeLive = (props: BlockProps) => live.current?.write(props, steps.current.change(typedIn()));
   const setFields = (next: BlockProps) => {
@@ -679,6 +693,7 @@ export function useBlockDialog(
         }
       : null,
   );
+  const leaves = open?.live ? t.common.close : t.common.backTo(back || t.forms.text);
   const element = (
     <>
       <BottomSheet
@@ -783,8 +798,8 @@ export function useBlockDialog(
         >
           <ScreenAppBar scrollBehavior="Static">
             <div className="mo-editor-block-dialog-bar">
-              <Tooltip text={t.common.backTo(back || t.forms.text)}>
-                <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
+              <Tooltip text={leaves}>
+                <IconButton icon={open.live ? 'close' : 'arrow_back'} label={leaves} onClick={() => void leave()} />
               </Tooltip>
               <h1 id={headingId} className="mo-truncate mo-editor-block-dialog-title">
                 {title}
@@ -794,12 +809,19 @@ export function useBlockDialog(
           <main className="mo-editor-block-page-main">
             <div className="mo-editor-block-dialog-fields">{open.step === 'section' ? sectionSettings : blockFields}</div>
           </main>
-          <ActionSheet label={t.common.saveChanges}>
-            <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
-              {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
-            </Button>
-          </ActionSheet>
+          {!open.live && (
+            <ActionSheet label={t.common.saveChanges}>
+              <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
+                {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
+              </Button>
+            </ActionSheet>
+          )}
         </dialog>
+      )}
+      {look === 'modal' && (
+        <ModalSideSheet dialog={modalSheet} headline={title} onClose={() => void leave()}>
+          {blockFields}
+        </ModalSideSheet>
       )}
       {pane.portal}
       {pageAsk && (

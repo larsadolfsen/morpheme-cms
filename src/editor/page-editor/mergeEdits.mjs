@@ -1,14 +1,16 @@
 import { apartFrom, fromTheEdge, indentOf } from './pageText.mjs';
 
 /**
- * @typedef {{ source: string, gap: string, level: number, isList?: boolean, marker?: boolean, label?: boolean }} Part a top-level part of a text, what stands before it, its heading level or 0, and whether it is a list, a section's marker or its label
+ * @typedef {{ source: string, gap: string, level: number, isList?: boolean, marker?: boolean, label?: boolean, isChanged?: boolean }} Part a top-level part of a text, what stands before it, its heading level or 0, and whether it is a list, a section's marker, its label, or a block that isn't what it was
  * @typedef {Part & { words: Set<string>, after?: string }} Placed a part, its words, and the part it followed
  * @typedef {{ name?: string, text?: string, image?: Record<string, any>, datePublished?: string }} Edits
  * @typedef {'mine' | 'theirs'} Side
  */
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 const sourcesOf = (parts) => parts.map(({ source }) => source);
+const changesOf = (parts) => parts.map(({ source, isChanged }) => (isChanged ? { source } : source));
 const wordsOf = ({ source }) => new Set(source.toLowerCase().match(/[\p{L}\p{N}]+/gu));
 const isSame = (a, b) => a.source === b.source;
 const isBlock = ({ source }) => source.startsWith('::block{');
@@ -144,19 +146,63 @@ const cutAtSection = (placed) => {
 /** Who changed something: the one who did, or null when both did, each in their own way. @returns {Side | null} */
 const changedBy = (before, mine, theirs) => (same(mine, before) || same(mine, theirs) ? 'theirs' : same(theirs, before) ? 'mine' : null);
 
+/** The entries of a list, by their IDs, or null when it isn't a list of entries. */
+const entriesOf = (list) => {
+  const entries = Array.isArray(list) ? new Map(list.map((each) => [each?.['@id'], each])) : null;
+  return entries && !entries.has(undefined) && entries.size === list.length ? entries : null;
+};
+
+/** The entries of three versions of one list together, in the order of the one who moved some. */
+function mergeEntries(was, own, other, wins) {
+  const merged = new Map();
+  for (const id of new Set([...own.keys(), ...other.keys()])) {
+    const [before, mine, theirs] = [was, own, other].map((entries) => {
+      const { position: _place, ...entry } = entries.get(id) ?? {};
+      return entries.has(id) ? entry : undefined;
+    });
+    const entry = mergeBlock(before, mine, theirs, wins);
+    if (entry) merged.set(id, 'position' in (own.get(id) ?? other.get(id)) ? { ...entry, position: 0 } : entry);
+  }
+  const orders = [was, own, other].map((entries) => [...entries.keys()].filter((id) => own.has(id) && other.has(id) && was.has(id)));
+  const isMineFirst = (changedBy(...orders) ?? wins) === 'mine';
+  const [first, second] = (isMineFirst ? [own, other] : [other, own]).map((entries) => [...entries.keys()].filter((id) => merged.has(id)));
+  second.forEach((id, at) => {
+    if (!first.includes(id)) first.splice(first.indexOf(second[at - 1]) + 1, 0, id);
+  });
+  return first.map((id, at) => {
+    const entry = merged.get(id);
+    return 'position' in entry ? { ...entry, position: at + 1 } : entry;
+  });
+}
+
+/** What two people made of one block, field by field and entry by entry. What they both changed is as `wins` has it.
+ * @param {any} before @param {any} mine @param {any} theirs @param {Side} wins @returns {any} */
+export function mergeBlock(before, mine, theirs, wins) {
+  const versions = /** @type {const} */ ([before, mine, theirs]);
+  const side = changedBy(...versions);
+  if (side) return side === 'mine' ? mine : theirs;
+  const [was, own, other] = versions.map(entriesOf);
+  if (was && own && other) return mergeEntries(was, own, other, wins);
+  const isOne = ['@id', 'contentUrl'].every((key) => versions.every((each) => each?.[key] === before?.[key]));
+  if (!isOne || !versions.every(isObject)) return wins === 'mine' ? mine : theirs;
+  const keys = [...new Set([...Object.keys(theirs), ...Object.keys(mine)])];
+  const fields = keys.map((key) => [key, mergeBlock(before[key], mine[key], theirs[key], wins)]);
+  return Object.fromEntries(fields.filter(([, value]) => value !== undefined));
+}
+
 /**
  * What a person typed together with what someone else saved of the same page meanwhile. `choose` is asked only about a part they both
  * changed, and answers whose to keep, or null to merge nothing.
  *
  * @param {{ before: Edits, mine: Edits, theirs: Edits }} versions
- * @param {(text: string) => Part[]} partsOf
+ * @param {(text: string, side?: Side) => Part[]} partsOf
  * @param {(field: keyof Edits, mine: any, theirs: any) => Promise<Side | null>} choose
  * @returns {Promise<Edits | null>}
  */
 export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
   const sideOf = async (field, was, own, other) => changedBy(was, own, other) ?? (await choose(field, own, other));
-  const placed = [before, mine, theirs].map(({ text = '' }) => {
-    const parts = partsOf(text);
+  const placed = [before, mine, theirs].map(({ text = '' }, version) => {
+    const parts = partsOf(text, /** @type {const} */ ([undefined, 'mine', 'theirs'])[version]);
     return parts.map((part, at) => ({ ...part, words: wordsOf(part), after: parts[at - 1]?.source }));
   });
   const [was, own, other] = [placed[0], changesIn(placed[0], placed[1]), changesIn(placed[0], placed[2])];
@@ -171,10 +217,10 @@ export async function mergeEdits({ before, mine, theirs }, partsOf, choose) {
       was.slice(at, end),
       ...[own, other].map((version) => (isGone(at, end) ? withLeads(version) : version.now.slice(at, end).flat())),
     ];
-    const sources = versions.map(sourcesOf);
-    const side = await sideOf('text', ...sources);
+    const changed = changedBy(...versions.map(changesOf));
+    const side = changed ?? (await choose('text', sourcesOf(versions[1]), sourcesOf(versions[2])));
     if (!side) return null;
-    if (!changedBy(...sources) && versions[0].some(({ level }) => level === 1)) title = side;
+    if (!changed && versions[0].some(({ level }) => level === 1)) title = side;
     kept[at] = versions[side === 'mine' ? 1 : 2];
     while (at + 1 < end) kept[++at] = [];
   }
