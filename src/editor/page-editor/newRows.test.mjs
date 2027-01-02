@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { parseBlock } from '../../../lib/blocks.mjs';
 import { blockDiv, hasStoredForm, storedBlock } from '../../../lib/storage/pageFileBlocks.mjs';
 import { newBlockOf, newRowsOf } from './newRows.mjs';
 
@@ -37,4 +38,5 @@ test('a cookie list from the insert dialog is a bare WebPageElement, and keeps i
   assert.deepEqual(block, { '@type': 'WebPageElement', componentType: 'CookieList', '@id': block['@id'] });
   assert.ok(hasStoredForm('cookies'));
   assert.deepEqual(storedBlock('cookies', blockDiv(block).match(/data-props="([^"]*)"/)?.[1]), block);
+  assert.deepEqual(parseBlock(blockDiv(block)), { type: 'cookies', props: { '@id': block['@id'] } });
 });
