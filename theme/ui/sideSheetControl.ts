@@ -1,3 +1,5 @@
+import { lightDismiss } from '@theme/ui/lightDismiss';
+
 export type SideSheetOptions = {
   beforeClose?: () => boolean | Promise<boolean>;
 };
@@ -33,7 +35,6 @@ export function sideSheet(sheet: HTMLDialogElement, options?: SideSheetOptions):
     if (sheet.open) return;
     sheet.showModal();
     focusSheet(panel);
-    document.documentElement.style.overflow = 'hidden';
   }
 
   function close() {
@@ -42,16 +43,11 @@ export function sideSheet(sheet: HTMLDialogElement, options?: SideSheetOptions):
 
   const ask = asking(options, close);
   sheet.querySelector('[data-side-sheet-close]')?.addEventListener('click', ask);
-  sheet.addEventListener('close', () => {
-    document.documentElement.style.overflow = '';
-  });
   sheet.addEventListener('cancel', (e) => {
     e.preventDefault();
     void ask();
   });
-  sheet.addEventListener('click', (e) => {
-    if (e.target === sheet) void ask();
-  });
+  lightDismiss(sheet, ask);
 
   return { open, close };
 }

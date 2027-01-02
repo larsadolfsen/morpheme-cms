@@ -110,7 +110,6 @@ export default function Notifications() {
     });
     return () => {
       controls.current = null;
-      document.documentElement.style.overflow = '';
     };
   }, []);
 
