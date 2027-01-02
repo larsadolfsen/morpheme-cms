@@ -76,6 +76,7 @@ export const forms = {
       text: 'Which text do you want to keep?',
       image: 'Which image do you want to keep?',
       datePublished: 'Which date do you want to keep?',
+      description: 'Which excerpt do you want to keep?',
     },
     blockTitle: (name: string) => `Which version of the block “${name}” do you want to keep?`,
     text: (post: boolean) => `Someone else saved this ${post ? 'post' : 'page'} while you worked on it, and you both changed this.`,

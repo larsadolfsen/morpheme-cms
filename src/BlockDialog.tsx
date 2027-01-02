@@ -2,9 +2,8 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactElement } fr
 import { flushSync } from 'react-dom';
 import { ActionSheet } from './editor/components/ActionSheet';
 import { Choice, Filters, SearchRow, EmptyNote, ProblemNote, listClass } from './ui';
-import { Preview } from './editor/components/Preview';
+import { BlockForm } from './editor/components/BlockForm';
 import { BottomSheet } from './editor/components/BottomSheet';
-import { ModalSideSheet } from './editor/components/ModalSideSheet';
 import { SheetActions } from './editor/components/SheetActions';
 import { SheetBody } from './editor/components/SheetBody';
 import { SheetTitle } from './editor/components/SheetTitle';
@@ -19,13 +18,12 @@ import Button from '@theme/ui/Button';
 import { blockGroups, htmlBlock, type BlockData, type BlockProps, type SiteBlock } from './blocks';
 import { clean, newValue, problemAt, savedValue } from './editor/data/save/check';
 import { BLOCK_PROBLEM } from './editor/blocks/fields/context';
-import { EditLink } from './editor/blocks/fields/EditLink';
 import { FieldList } from './editor/blocks/fields/FieldList';
 import { FieldPageSheet } from './editor/blocks/fields/FieldPageSheet';
 import { useWrongField, WrongField } from './editor/blocks/fields/wrongField';
 import { HTML } from './markdown.mjs';
 import { byText, type Field, type Template } from './schema';
-import { preview, siteBlocks } from './editor/data/blocks/registry';
+import { siteBlocks } from './editor/data/blocks/registry';
 import { isInsertable } from './editor/data/settings/actions';
 import { apps } from './editor/data/settings/site';
 import { headed, letterOf } from './Sheet';
@@ -34,10 +32,10 @@ import { shownAt } from './images';
 import MediaPanel, { type MediaPanelSpec } from './MediaPanel';
 import { t } from './i18n';
 import { snackbar } from '../lib/snackbar';
-import { accepted, choose as askChoice, closeChanged } from './ask';
+import { choose as askChoice, closeChanged } from './ask';
 import SectionSettings, { type SectionValues } from './SectionSettings';
 import { liveSheet, sheetLook } from './editor/shell/sheetPlacement.mjs';
-import { sheetSteps } from './liveSheet.mjs';
+import { sheetSteps, typedIn } from './liveSheet.mjs';
 import { usePane } from './editor/shell/PaneHost';
 import { siteFollowKeyboard, siteSheetLeft } from './themeUi';
 import { typedInPlace } from './typedInPlace.mjs';
@@ -46,8 +44,6 @@ import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as tak
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
-import { isDynamic } from './standard/rows/rows.mjs';
-import { isEmptyRow } from './inlineRows.mjs';
 
 export type EditFocus = 'alt';
 
@@ -128,7 +124,7 @@ type Open = (
   | { step: 'section'; image: boolean; width: boolean; live?: boolean }
   | { step: 'row'; live?: undefined }
   | { step: 'alt'; mode: 'new' | 'edit'; live?: undefined }
-) & { wide?: boolean; expanded?: boolean; compact?: boolean };
+) & { wide?: boolean; compact?: boolean };
 
 const sectionValues = (v: BlockProps): SectionValues => ({
   color: String(v.color ?? ''),
@@ -189,11 +185,9 @@ export function useBlockDialog(
   template?: Template,
   { crop = true, copy, back, allFields }: { crop?: boolean; copy?: string; back?: string; allFields?: boolean } = {},
 ): [BlockAsk, ReactElement] {
-  const blockOf = (type: string) =>
-    type === IMAGE ? image : type === HTML ? htmlBlock : [...list, ...siteBlocks].find((b) => b.type === type);
+  const blockOf = (type: string) => (type === IMAGE ? image : type === HTML ? htmlBlock : list.find((b) => b.type === type));
   const dialog = useRef<HTMLDialogElement>(null);
   const pageDialog = useRef<HTMLDialogElement>(null);
-  const modalSheet = useRef<HTMLDialogElement>(null);
   const copyOf = useRef<{ index: number; type: string; before: BlockProps } | null>(null);
   const offerMade = useRef<string | undefined>(undefined);
   const headingId = useId();
@@ -210,7 +204,6 @@ export function useBlockDialog(
     const shown: Open | null = next && {
       ...next,
       wide: atLeastNow('medium'),
-      expanded: atLeastNow('expanded'),
       compact: !atLeastNow('medium'),
     };
     openNow.current = shown;
@@ -251,7 +244,7 @@ export function useBlockDialog(
     if (from instanceof HTMLElement && from !== document.body) trigger.current = from;
     return new Promise<Answer>((resolve) => {
       answer.current = resolve;
-      const link = linked && (allFields || liveSheet(first.step, atLeastNow('medium'))) ? linked() : null;
+      const link = linked && liveSheet(first.step, atLeastNow('medium')) ? linked() : null;
       copyOf.current = link ? null : (kept ?? null);
       const opened = show(link && (first.step === 'fields' || first.step === 'section') ? { ...first, live: true } : first)!;
       if (link) {
@@ -275,7 +268,7 @@ export function useBlockDialog(
     });
   };
 
-  const look: string = open ? sheetLook(open.step, !!open.wide, !!(allFields && open.live && !open.expanded)) : 'sheet';
+  const look: string = open ? sheetLook(open.step, !!open.wide) : 'sheet';
   lookNow.current = look;
   useEffect(() => {
     const sheet = dialog.current;
@@ -351,33 +344,15 @@ export function useBlockDialog(
       else if (lookNow.current === 'side-sheet') pane.close();
       else if (dialog.current?.open) dialog.current.close();
       card?.focus();
-      modalSheet.current?.close();
-      for (const sheet of [dialog.current, modalSheet.current]) if (sheet) await siteSheetLeft(sheet);
+      if (dialog.current) await siteSheetLeft(dialog.current);
       if (!openNow.current) flushSync(() => setOpen(null));
     })();
   };
 
-  const typedIn = () => {
-    const at = document.activeElement;
-    const typing = 'input:not([type=checkbox]):not([type=radio]):not([type=button]), textarea, [contenteditable="true"]';
-    return at instanceof HTMLElement && at.closest('.mo-editor-side-sheet, dialog') && at.matches(typing) ? at : null;
-  };
   const writeLive = (props: BlockProps) => live.current?.write(props, steps.current.change(typedIn()));
   const setFields = (next: BlockProps) => {
     setValues(next);
     if (open?.step === 'fields' && open.live) writeLive(clean(blockOf(open.type)?.fields ?? [], next));
-  };
-
-  const changeFields = (next: BlockProps) => {
-    const fields = block?.fields ?? [];
-    const turns = !isDynamic(fields, values) && isDynamic(fields, next);
-    const entries = turns && Array.isArray(next.items) ? next.items.filter((i) => !isEmptyRow(i)).length : 0;
-    const warnings = [
-      ...(entries ? [{ title: t.blocks.dynamicBlock.showDynamic, text: t.blocks.dynamicBlock.keepsEntries(entries) }] : []),
-      ...(block?.warnings?.(values, next, data) ?? []),
-    ];
-    if (!warnings.length) return setFields(next);
-    void accepted(warnings).then((ok) => ok && setFields(next));
   };
 
   const settingsFields = (b: NonNullable<typeof block>) => {
@@ -621,23 +596,13 @@ export function useBlockDialog(
   );
   const blockFields = block && (
     <>
-      {block?.edit && (
-        <p className="mo-editor-block-dialog-note">
-          <EditLink edit={block.edit} />
-        </p>
-      )}
-      {block?.preview && <Preview>{preview(block.type, values, data)}</Preview>}
       <WrongField.Provider value={wrongField.field}>
-        <FieldList
-          fields={settingsFields(block!)}
-          value={values}
-          onChange={(v) =>
-            changeFields(
-              block!.type === IMAGE && (v as BlockProps).src !== values.src
-                ? { ...(v as BlockProps), format: '', crop: null }
-                : (v as BlockProps),
-            )
-          }
+        <BlockForm
+          block={block}
+          fields={settingsFields(block)}
+          values={values}
+          data={data}
+          onChange={(next) => setFields(block.type === IMAGE && next.src !== values.src ? { ...next, format: '', crop: null } : next)}
         />
       </WrongField.Provider>
       {block!.type === IMAGE && crop && !data.page && !!values.src && (
@@ -652,7 +617,7 @@ export function useBlockDialog(
                 format: String(values.format ?? ''),
                 crop: (values.crop as Cut) ?? null,
               });
-              if (next) changeFields({ ...values, format: next.format, crop: next.crop });
+              if (next) setFields({ ...values, format: next.format, crop: next.crop });
             }}
           />
         </ul>
@@ -697,7 +662,6 @@ export function useBlockDialog(
         }
       : null,
   );
-  const leaves = open?.live ? t.common.close : t.common.backTo(back || t.forms.text);
   const element = (
     <>
       <BottomSheet
@@ -802,8 +766,8 @@ export function useBlockDialog(
         >
           <ScreenAppBar scrollBehavior="Static">
             <div className="mo-editor-block-dialog-bar">
-              <Tooltip text={leaves}>
-                <IconButton icon={open.live ? 'close' : 'arrow_back'} label={leaves} onClick={() => void leave()} />
+              <Tooltip text={t.common.backTo(back || t.forms.text)}>
+                <IconButton icon="arrow_back" label={t.common.backTo(back || t.forms.text)} onClick={() => void leave()} />
               </Tooltip>
               <h1 id={headingId} className="mo-truncate mo-editor-block-dialog-title">
                 {title}
@@ -813,19 +777,12 @@ export function useBlockDialog(
           <main className="mo-editor-block-page-main">
             <div className="mo-editor-block-dialog-fields">{open.step === 'section' ? sectionSettings : blockFields}</div>
           </main>
-          {!open.live && (
-            <ActionSheet label={t.common.saveChanges}>
-              <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
-                {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
-              </Button>
-            </ActionSheet>
-          )}
+          <ActionSheet label={t.common.saveChanges}>
+            <Button kind="filled" onClick={() => (open.step === 'section' ? saveSection() : save(open.type))}>
+              {open.step === 'fields' && open.isNew ? t.blocks.insert : t.common.save}
+            </Button>
+          </ActionSheet>
         </dialog>
-      )}
-      {look === 'modal' && (
-        <ModalSideSheet dialog={modalSheet} headline={title} beforeClose={beforeClose}>
-          {blockFields}
-        </ModalSideSheet>
       )}
       {pane.portal}
       {pageAsk && (

@@ -9,8 +9,6 @@ test("'fields' and 'section' are a side sheet in the panel from medium and a sub
     assert.equal(sheetLook(step, false), 'subpage');
     assert.equal(inPanel(step, false), false);
   }
-  assert.equal(sheetLook('fields', true, true), 'modal');
-  assert.equal(sheetLook('fields', false, true), 'subpage');
 });
 
 test("'row' is a side sheet from medium and the sheet from the bottom below it", () => {

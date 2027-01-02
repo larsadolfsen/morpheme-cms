@@ -97,10 +97,10 @@ test('a block either of them added stays, whoever wins the text beside it', asyn
 
 test('the image and the date are merged like the text, and the title is asked about once with its heading', async () => {
   const before = { name: 'One', text: '# One\n\na', image: { '@id': 'i1' }, datePublished: '2026-01-01', url: '/one/' };
-  const mine = { ...before, name: 'Two', text: '# Two\n\na', image: { '@id': 'i2' } };
+  const mine = { ...before, name: 'Two', text: '# Two\n\na', image: { '@id': 'i2' }, description: 'Mine' };
   const theirs = { ...before, name: 'Three', text: '# Three\n\nb', datePublished: '2026-01-02', url: '/three/' };
   const { merged, asked } = await merge(before, mine, theirs, 'mine');
-  assert.deepEqual(merged, { ...theirs, name: 'Two', text: '# Two\n\nb', image: mine.image });
+  assert.deepEqual(merged, { ...theirs, name: 'Two', text: '# Two\n\nb', image: mine.image, description: 'Mine' });
   assert.deepEqual(asked, [['text', ['# Two'], ['# Three']]]);
 });
 

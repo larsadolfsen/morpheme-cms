@@ -2111,7 +2111,7 @@ async function checkEditorBlockSettings(width) {
     const { action, page: sent, rows, blocks } = JSON.parse(r.request().postData());
     if (isLost && action === 'open') return r.abort();
     if (action !== 'save') return r.fallback();
-    saves.push({ rows, blocks });
+    saves.push({ page: sent, rows, blocks });
     if (fails) {
       fails = false;
       return r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"conflict"}' });
@@ -2137,11 +2137,23 @@ async function checkEditorBlockSettings(width) {
       .locator('visible=true')
       .first()
       .click();
-  const openSettings = async () => {
-    if (await button('Settings').isDisabled()) await block.click({ position: { x: 100, y: 20 } });
+  const openPanel = async () => {
     await button('Settings').click();
     await panel.waitFor();
     await page.waitForTimeout(400);
+  };
+  const selected = page.getByRole('toolbar', { name: '1 block selected' });
+  const openSettings = async () => {
+    if (!(await selected.count())) await block.click({ position: { x: 100, y: 20 } });
+    if (!(await panel.count())) await openPanel();
+  };
+  const excerpt = panel.getByLabel('Excerpt', { exact: true });
+  const tabsAre = async (names, after) => {
+    await page.waitForTimeout(200);
+    const tabs = await panel
+      .getByRole('tab')
+      .evaluateAll((all) => all.map((el) => el.textContent + (el.ariaSelected === 'true' ? '*' : '')));
+    if (`${tabs}` !== names) problems.push(`${label}: ${after}, the tabs in Settings are ${tabs}, not ${names}`);
   };
   const close = async () => {
     await panel.getByRole('button', { name: 'Close', exact: true }).click();
@@ -2160,8 +2172,17 @@ async function checkEditorBlockSettings(width) {
     problems.push(`${label}: a block with a card without a heading doesn't show both the cards and the problem`);
   if ((await frame.locator('.mo-outlined-card', { hasText: 'Fill in' }).count()) > 1)
     problems.push(`${label}: a field that is filled in by default shows as a problem`);
-  if (await button('Settings').isEnabled()) problems.push(`${label}: Settings is on with nothing selected`);
+  await openPanel();
+  await tabsAre('Page*', 'with nothing selected');
+  await excerpt.pressSequentially('Good offers');
+  await close();
+  await button('Undo').click();
+  await openPanel();
+  if (await excerpt.inputValue()) problems.push(`${label}: Undo leaves "${await excerpt.inputValue()}" as the excerpt`);
+  await close();
+  await button('Redo').click();
   await openSettings();
+  await tabsAre('Page,Block*', 'with a block selected');
   const isModal = (await page.locator('dialog:modal').count()) > 0;
   if (isModal !== width < 840) problems.push(`${label}: the settings are ${isModal ? '' : 'not '}modal`);
   await choose('Elevated');
@@ -2173,6 +2194,7 @@ async function checkEditorBlockSettings(width) {
   await shown('elevated', 'One', 'after Redo');
   await save();
   const own = saves.at(-1);
+  if (own.page.description !== 'Good offers') problems.push(`${label}: a save sends ${own.page.description} as the excerpt`);
   if (own.rows[0]?.componentType !== 'ElevatedCard' || own.rows[0]?.itemListElement[0].item['@id'] !== 'thing')
     problems.push(`${label}: a save sends ${JSON.stringify(own.rows)}`);
   await button('Undo').click();
@@ -2209,6 +2231,21 @@ async function checkEditorBlockSettings(width) {
 
   if (width >= 840) {
     await openSettings();
+    await panel.getByRole('tab', { name: 'Page', exact: true }).click();
+    await tabsAre('Page*,Block', 'after a click on Page');
+    await panel.getByRole('tab', { name: 'Block', exact: true }).click();
+    const find = frame.locator('[data-block="find"]');
+    await find.click({ position: { x: 20, y: 20 } });
+    await tabsAre('Page*', 'with two blocks selected');
+    await block.click({ position: { x: 100, y: 20 } });
+    await tabsAre('Page,Block*', 'after another block is selected');
+    const heading = panel.getByRole('heading').first();
+    if ((await heading.innerText()) !== 'Search') problems.push(`${label}: another block's settings are "${await heading.innerText()}"`);
+    await block.click({ position: { x: 100, y: 20 } });
+    await find.click({ position: { x: 20, y: 20 } });
+    await choose('Elevated');
+    await shown('elevated', 'One', 'after a change that follows another selection');
+    await choose('Filled');
     await button('Insert').click();
     await page
       .locator('dialog[open]', { hasText: 'Steps' })
@@ -2224,10 +2261,7 @@ async function checkEditorBlockSettings(width) {
       .waitFor({ state: 'detached', timeout: 4000 })
       .catch(() => problems.push(`${label}: the draft's settings stay open beside Published`));
     await page.getByRole('tab', { name: 'Draft', exact: true }).click();
-    await page
-      .getByRole('toolbar', { name: '1 block selected' })
-      .waitFor({ timeout: 4000 })
-      .catch(() => problems.push(`${label}: the selected block lost its toolbar beside Published`));
+    await selected.waitFor({ timeout: 4000 }).catch(() => problems.push(`${label}: the selected block lost its toolbar beside Published`));
   }
 
   const other = '2026-12-03T09:00:00.000Z';
@@ -2264,7 +2298,9 @@ async function checkEditorBlockSettings(width) {
   await close();
   isLost = true;
   newId = 'copied';
+  const lost = page.waitForEvent('requestfailed', (r) => r.postDataJSON()?.action === 'open');
   await save();
+  await lost;
   if (await button('Save').isEnabled()) problems.push(`${label}: a page is unsaved after a save that gave its block a new ID`);
   isLost = false;
   await openSettings();
