@@ -5,29 +5,49 @@ import Checkbox from '@theme/ui/Checkbox';
 import type { Typed, Typing } from '../page-editor/pageTyping';
 
 const STYLE = `
-.mo-editor-block-select { position: absolute; cursor: pointer; }
+.mo-editor-block-select {
+  --mo-comp-checkbox-container-size: var(--mo-ref-space-250);
+  --mo-comp-checkbox-container-shape: var(--mo-sys-shape-corner-full);
+  --mo-comp-checkbox-unselected-outline-color: transparent;
+  position: absolute;
+  cursor: pointer;
+}
 .mo-editor-block-select::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: var(--mo-sys-color-primary);
+  inset-block-start: calc(-1 * var(--mo-ref-space-50));
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: var(--mo-ref-space-300);
+  height: var(--mo-ref-space-300);
+  border: var(--mo-ref-space-25) solid var(--mo-sys-color-surface-container-highest);
+  border-radius: var(--mo-sys-shape-corner-full);
+  background: var(--mo-sys-color-surface-container-lowest);
   opacity: 0;
   pointer-events: none;
 }
-.mo-editor-block-select:has(:checked)::before { opacity: var(--mo-sys-state-pressed-state-layer-opacity); }
 .mo-editor-block-select > .mo-checkbox {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
-  margin: calc(-1 * var(--mo-ref-space-175));
+  inset-block-start: calc(-1 * var(--mo-ref-space-300));
+  inset-inline-start: calc(-1 * var(--mo-ref-space-150));
   opacity: 0;
   pointer-events: none;
 }
-.mo-editor-block-select .mo-checkbox__input:not(:checked) { background: var(--mo-sys-color-surface); }
-[data-editor='blocks']:has(:checked) .mo-checkbox, .mo-editor-block-select:focus-within > .mo-checkbox { opacity: 1; pointer-events: auto; }
+.mo-editor-block-select:has(:checked) {
+  background: color-mix(in srgb, var(--mo-sys-color-primary) calc(var(--mo-sys-state-pressed-state-layer-opacity) * 100%), transparent);
+}
+[data-editor='blocks']:has(:checked) .mo-editor-block-select, .mo-editor-block-select:focus-within {
+  &::before { opacity: 1; }
+  & > .mo-checkbox { opacity: 1; pointer-events: auto; }
+}
 @media (hover: hover) {
-  .mo-editor-block-select:not(:has(:checked)):hover::before { opacity: var(--mo-sys-state-hover-state-layer-opacity); }
-  .mo-editor-block-select:hover > .mo-checkbox { opacity: 1; pointer-events: auto; }
+  .mo-editor-block-select:hover {
+    &::before { opacity: 1; }
+    & > .mo-checkbox { opacity: 1; pointer-events: auto; }
+    &:not(:has(:checked)) {
+      background: color-mix(in srgb, var(--mo-sys-color-primary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent);
+    }
+  }
 }
 `;
 
