@@ -1443,7 +1443,25 @@ describe('/api/content', () => {
 
       const { page: typed, openedAt, blocks } = { page: { ...live.page, text: `${document.text}\n\nMore` }, ...versionOf(live) };
       await assert.rejects(list.save({ page: typed, openedAt, blocks }), /Someone else saved/, 'nor after a save of only the text');
-      await assert.rejects(save(again, changed(rowIn(again), { '@type': 'WebPage', blockType: 'x/y' })), /keeps its type/);
+      await assert.rejects(save(again, changed(rowIn(again), { '@type': 'WebPage', blockType: 'x/y' })), /not a block/);
+      if (!inFiles) {
+        const bare = { '@type': 'WebPageElement', '@id': 'bare', blockType: 'x/y' };
+        const holder = { ...first, '@id': 'holder', text: '::block{#bare}' };
+        const placed = { ...document, '@id': 'team', url: '/team/', text: '::block{#holder}' };
+        await gateway.save(
+          writer,
+          [placed, holder, bare].map((each) => ({ document: each, openedAt: null })),
+        );
+        const team = await list.open({ url: '/team/' });
+        const inside = (await gateway.get(writer, { id: 'bare' })).value;
+        await save(team, changed(inside, { '@type': 'ItemList', itemListElement: [entry('First')] }));
+        assert.equal((await gateway.get(writer, { id: 'bare' })).value['@type'], 'ItemList', 'a block becomes a list with its first entry');
+        await assert.rejects(
+          save(team, changed(inside, { name: 'Late' })),
+          /Someone else saved/,
+          'nor is a block inside a block overwritten',
+        );
+      }
 
       const taken = await list.save({ page: { ...again.page, text: 'Hello' }, openedAt: again.page.dateModified });
       const stale = await save(taken, changed(rowIn(live), { columnSpan: 4 }), document.text);
