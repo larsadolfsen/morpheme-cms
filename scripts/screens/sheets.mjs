@@ -1892,13 +1892,23 @@ async function checkEditorPageBlocks(width) {
       '@id': 'photos',
       url: '/photos/',
       name: 'Photos',
-      text: 'Our photos.\n\n::block{#browse}\n\n::block{#shapes}\n\n::block{#cards}',
+      text: 'Our photos.\n\n::block{#browse}\n\n::block{#shapes}\n\n::block{#empty}\n\n::block{#broken}\n\n::block{#table}\n\n::block{#slides}\n\n::block{#posts}\n\n::block{#cards}',
       dateModified: '2026-12-01T09:00:00.000Z',
     },
     rows: [
       { '@type': 'ItemList', '@id': 'browse', componentType: 'MultiBrowseCarousel', itemListElement: photos },
       { '@type': 'ItemList', '@id': 'shapes', componentType: 'UncontainedMultiAspectRatioCarousel', itemListElement: photos },
       { '@type': 'ItemList', '@id': 'cards', componentType: 'FilledCard', filterBy: 'keywords', itemListElement: photos },
+      { '@type': 'ItemList', '@id': 'empty', componentType: 'Steps', itemListElement: [] },
+      { '@type': 'ItemList', '@id': 'table', componentType: 'DataTable', itemListElement: [] },
+      { '@type': 'ItemList', '@id': 'slides', componentType: 'MultiBrowseCarousel', itemListElement: [] },
+      { '@type': 'ItemList', '@id': 'posts', componentType: 'StandardList', entryMode: 'dynamic', source: '/blog/', numberOfItems: 3 },
+      {
+        '@type': 'ItemList',
+        '@id': 'broken',
+        componentType: 'FilledCard',
+        itemListElement: [{ '@type': 'ListItem', '@id': 'wrong', position: 1, item: { '@type': 'Thing', name: { text: 'Wrong' } } }],
+      },
     ],
     status: 'changed',
     shells: ['/blocks/carousel/'],
@@ -1934,6 +1944,17 @@ async function checkEditorPageBlocks(width) {
     problems.push(`${label}: Show all is missing under the carousel`);
   if (!(await frame.locator('[data-filter-chips]').isVisible())) problems.push(`${label}: the filter above the cards is missing`);
   const blocks = frame.locator('.mo-editor-block-select');
+  for (const [name, about] of [
+    ['Steps', 'Fill in'],
+    ['Cards', 'must be text'],
+    ['Table', ''],
+    ['Carousel', ''],
+    ['List', 'The website fills in this block'],
+  ]) {
+    const card = frame.locator('[contenteditable="true"] > .mo-outlined-card', { hasText: name });
+    const text = (await card.count()) === 1 ? await card.innerText() : '(no card)';
+    if (!text.includes(about)) problems.push(`${label}: a block that can't be shown says "${text}", not "${about}"`);
+  }
   const choose = async (action) => {
     await blocks.first().click({ position: { x: 100, y: 20 } });
     await page.getByRole('toolbar', { name: '1 block selected' }).getByRole('button', { name: 'More', exact: true }).click();
@@ -1947,11 +1968,11 @@ async function checkEditorPageBlocks(width) {
   const undo = page.getByRole('button', { name: 'Undo', exact: true });
   await choose('Remove');
   await page.getByRole('dialog').getByRole('button', { name: 'Remove', exact: true }).click();
-  await expectBlocks(2, 'Remove');
+  await expectBlocks(7, 'Remove');
   await undo.click();
-  await expectBlocks(3, 'Undo brings the removed block back');
+  await expectBlocks(8, 'Undo brings the removed block back');
   await choose('Duplicate');
-  await expectBlocks(4, 'Duplicate');
+  await expectBlocks(9, 'Duplicate');
   const copied = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');
   await page.keyboard.press('ControlOrMeta+s');
   const { page: saved, rows } = (await copied).postDataJSON();
@@ -2004,7 +2025,7 @@ async function checkEditorPageBlocks(width) {
   const form = await insert('Search');
   await form.getByRole('textbox', { name: /^Hint text/ }).fill('Search the photos');
   await form.getByRole('button', { name: 'Insert', exact: true }).click();
-  await expectBlocks(4, 'Insert');
+  await expectBlocks(9, 'Insert');
   const shown = await page.locator('iframe').first().contentFrame().locator('.mo-search').last().boundingBox();
   if (!(shown?.y > 0 && shown.y < 400)) problems.push(`${label}: an inserted block is ${shown?.y} px from the top of an 800 px screen`);
   const inserted = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save');

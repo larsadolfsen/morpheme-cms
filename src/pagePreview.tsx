@@ -13,6 +13,7 @@ import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
+import { check } from './editor/data/save/check';
 import { shownAt } from './images';
 import { SiteCard } from './themeUi';
 import { pageH1 } from './sections.mjs';
@@ -71,10 +72,10 @@ function withoutDecorativeAlt(html: string) {
   return box.innerHTML;
 }
 
-export function htmlOf(drawn: ReactNode) {
+export function htmlOf(drawn: ReactNode, onUncaughtError: (error: unknown) => void = console.error) {
   if (!drawn) return '';
   const box = document.createElement('div');
-  const root = createRoot(box);
+  const root = createRoot(box, { onUncaughtError });
   flushSync(() => root.render(drawn));
   const html = box.innerHTML;
   root.unmount();
@@ -83,6 +84,29 @@ export function htmlOf(drawn: ReactNode) {
 
 const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
   htmlOf(drawBlock(type, props, data, true, headingId));
+
+const noteHtml = (name: string, about: string) =>
+  htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={name} supporting={about} />);
+
+/** Whether a drawn block has nothing to see. */
+export const isBlank = (drawn: ParentNode & Node) =>
+  !drawn.textContent?.trim() && !drawn.querySelector('img, svg, video, audio, canvas, iframe, input, select, textarea, hr');
+
+/** What the site draws for a block, or a note with what's wrong when the block can't be drawn or there's nothing to see. */
+const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
+  let failed = false;
+  const box = document.createElement('template');
+  box.innerHTML = htmlOf(drawBlock(type, props, data, true, headingId), (error) => {
+    failed = true;
+    console.error(error);
+  });
+  if (!failed && !isBlank(box.content)) return box.innerHTML;
+  const { label, fields } = siteBlocks.find((block) => block.type === type)!;
+  return noteHtml(
+    label,
+    check(fields, props) ?? t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow'],
+  );
+};
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
 export async function inline(src: string) {
@@ -165,7 +189,7 @@ const sectionImage = ({ image, alt }: { image?: string; alt?: string }) =>
       })
     : '';
 
-function partHtml(part: string, data: BlockData) {
+function partHtml(part: string, data: BlockData, drawn = blockHtml) {
   const types = siteBlocks.map((b) => b.type);
   return sectionsOf(part)
     .map((run) => {
@@ -173,7 +197,7 @@ function partHtml(part: string, data: BlockData) {
         .map((p, i, parts) => {
           if ('html' in p) return withoutDecorativeAlt(p.html);
           const above = parts[i - 1];
-          return blockHtml(p.type, p.props, data, headingIdOf(above && 'html' in above ? above.html : ''));
+          return drawn(p.type, p.props, data, headingIdOf(above && 'html' in above ? above.html : ''));
         })
         .join('');
       return run.color === null ? inner : `<section class="${sectionClass(run.color, run)}">${sectionImage(run)}${inner}</section>`;
@@ -182,14 +206,13 @@ function partHtml(part: string, data: BlockData) {
 }
 
 /** What the site draws for a part of a page's text, or for a section's image when the part is the section's marker. A block the
- * editor doesn't know shows a placeholder. */
+ * editor doesn't know, that can't be drawn or that has nothing to see shows a placeholder. */
 export async function partNodes(markdown: string, data: BlockData): Promise<DocumentFragment> {
   const box = document.createElement('template');
   const section = parseMarker(markdown);
-  box.innerHTML = section ? sectionImage(section) : partHtml(await pageHtml(markdown, data.path ?? ''), data);
+  box.innerHTML = section ? sectionImage(section) : partHtml(await pageHtml(markdown, data.path ?? ''), data, blockOrNoteHtml);
   for (const block of box.content.querySelectorAll('[data-block]')) {
-    const about = aboutUnknown(block.getAttribute('data-block')!);
-    block.outerHTML = htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={t.blocks.unknown.label} supporting={about} />);
+    block.outerHTML = noteHtml(t.blocks.unknown.label, aboutUnknown(block.getAttribute('data-block')!));
   }
   await frameImages(box.content);
   return box.content;

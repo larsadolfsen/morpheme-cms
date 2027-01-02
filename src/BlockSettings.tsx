@@ -19,6 +19,7 @@ import { blocksIn } from '../lib/blocks.mjs';
 import { apps, offBlocks, preview, siteBlocks } from './editor/data/blocks/registry';
 import { activeApps } from './apps';
 import { asWritten, backFrom } from './editor/data/settings/site';
+import { isBlank } from './pagePreview';
 import { headed, letterOf } from './Sheet';
 import { config } from '@site/editor';
 import { siteT, t } from './i18n';
@@ -45,7 +46,7 @@ function Looks({ children, note }: { children: ReactNode; note: (blank: boolean)
   const [blank, setBlank] = useState(false);
   useLayoutEffect(() => {
     const el = box.current;
-    setBlank(!!el && !el.textContent?.trim() && !el.querySelector('img, svg, iframe, video'));
+    setBlank(!!el && isBlank(el));
   }, [children]);
   return (
     <Group title={t.blockSettings.looks} text>

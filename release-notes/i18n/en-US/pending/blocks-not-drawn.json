@@ -1,0 +1,6 @@
+{
+  "id": "blocks-not-drawn",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A block that is empty or has an error shows in the page editor as a card that says what's wrong"
+}
