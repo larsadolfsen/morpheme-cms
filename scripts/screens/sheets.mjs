@@ -2099,7 +2099,7 @@ async function checkEditorBlockSettings(width) {
     '@type': 'ListItem',
     '@id': 'nameless',
     position: 2,
-    item: { '@type': 'Thing', '@id': 'nobody', description: 'No headline' },
+    item: { '@type': 'Thing', '@id': 'nobody', description: 'No heading' },
   });
   let stored = openedWith(wrong);
   let fails = false;
@@ -2155,9 +2155,9 @@ async function checkEditorBlockSettings(width) {
   };
   await block.waitFor({ state: 'attached' });
   await page.waitForTimeout(400);
-  const problem = frame.locator('.mo-outlined-card', { hasText: 'Cards 2 › Headline' });
-  if (!(await frame.locator('.mo-filled-card', { hasText: 'No headline' }).isVisible()) || !(await problem.isVisible()))
-    problems.push(`${label}: a block with a card without a headline doesn't show both the cards and the problem`);
+  const problem = frame.locator('.mo-outlined-card', { hasText: 'Cards 2 › Heading' });
+  if (!(await frame.locator('.mo-filled-card', { hasText: 'No heading' }).isVisible()) || !(await problem.isVisible()))
+    problems.push(`${label}: a block with a card without a heading doesn't show both the cards and the problem`);
   if (await button('Settings').isEnabled()) problems.push(`${label}: Settings is on with nothing selected`);
   await openSettings();
   const isModal = (await page.locator('dialog:modal').count()) > 0;
@@ -2236,7 +2236,7 @@ async function checkEditorBlockSettings(width) {
   fails = true;
   await save();
   await shown('elevated', 'Uno', 'after two people changed different things in a block');
-  if (await problem.count()) problems.push(`${label}: the problem still shows when the card without a headline is gone`);
+  if (await problem.count()) problems.push(`${label}: the problem still shows when the card without a heading is gone`);
   if (saves.at(-1).blocks.cards !== other) problems.push(`${label}: the merged block isn't saved on top of the other person's`);
 
   await page.waitForTimeout(600);
