@@ -50,6 +50,9 @@
     background: var(--mo-comp-side-sheet-modal-surface, var(--mo-comp-side-sheet-surface, var(--mo-sys-elevation-level1-color)));
     box-shadow: var(--mo-comp-side-sheet-shadow, var(--mo-sys-elevation-level1-shadow));
   }
+  .mo-sheet__modal > .mo-sheet__content {
+    overscroll-behavior: contain;
+  }
   /* M3's measures run to the close icon's glyph, and its button holds the space round the glyph (--mo-comp-sheet-side-icon-inset),
      so the header takes that off its top and end padding and has no gap: 24 from the top and the end edges to the glyph,
      12 between the headline and the glyph. */
@@ -84,7 +87,6 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    overscroll-behavior: contain;
     padding: var(--mo-comp-side-sheet-content-top, 1rem) var(--mo-comp-side-sheet-padding, 1.5rem) var(--mo-comp-side-sheet-padding, 1.5rem);
   }
   /* M3's actions: at least 72 high, 16 above and 24 below (more where the screen has a safe area), at the start. */
