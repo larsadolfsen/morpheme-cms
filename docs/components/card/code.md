@@ -168,7 +168,7 @@ A new block can reuse the card's classes, so every theme styles it. A team membe
 
 A card can show a checkbox, so a person can pick several cards and act on all of them at once. It's an option of the `Card` component for a component with its own code, like [one your app adds](../../apps/components.md#components-from-an-app). A [block](../../develop/blocks.md) has no script, so it never handles the selection itself, and the [Cards block](../../develop/blocks/cards/overview.md) doesn't offer it.
 
-The card takes a `selection`, and draws the checkbox in its top start corner:
+The card takes a `selection`, and draws the checkbox as a round check mark on its top start corner:
 
 | Field | Type | Required | What it does |
 | :--- | :--- | :--- | :--- |

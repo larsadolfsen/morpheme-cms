@@ -175,6 +175,23 @@ async function checkFilesSelection() {
       await hold(x0, y0);
       await chip.click();
       if (await on(page)) problems.push(`${label}: the count control does not unselect`);
+      const t0 = await tiles.nth(0).boundingBox();
+      await hold(t0.x + 40, t0.y + 60);
+      if ((await on(page)) !== 1) problems.push(`${label}: letting go of a hold where the mark comes up unselects the tile`);
+      await chip.click();
+      const [x2, y2] = await centre(0);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x2, y: y2 }] });
+      await page.waitForTimeout(750);
+      const [x3, y3] = await centre(1);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x3, y: y3 }] });
+      await page.waitForTimeout(100);
+      const dragged = await on(page);
+      const [x4, y4] = await centre(2);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.touchscreen.tap(x4, y4);
+      await page.waitForTimeout(300);
+      if (dragged !== 2) problems.push(`${label}: dragging after a hold selected ${dragged} tiles, not 2`);
+      if ((await on(page)) !== dragged + 1) problems.push(`${label}: a tap right after a drag does not select the tile`);
     } else {
       const [x0, y0] = await centre(0);
       await page.mouse.move(x0, y0);
@@ -185,11 +202,18 @@ async function checkFilesSelection() {
       if (!b || b.width < 48 || b.height < 48)
         problems.push(`${label}: the mark's target is smaller than 48 x 48 (${b?.width}x${b?.height})`);
       const t0 = await tiles.nth(0).boundingBox();
-      if (b && (Math.abs(b.x - t0.x) > 2 || Math.abs(b.y - t0.y) > 2))
-        problems.push(`${label}: the mark is not at the tile's top-left corner`);
-      const box = await mark.locator('.mo-checkbox__input').boundingBox();
-      if (!box || Math.abs(box.x - t0.x - (box.y - t0.y)) > 1)
-        problems.push(`${label}: the mark's box is not as far from the tile's top as from its side (${box?.x - t0.x}, ${box?.y - t0.y})`);
+      const circle = await mark.locator('.mo-checkbox__input').boundingBox();
+      const shown = circle && { x: circle.x + circle.width / 2 - 12 - t0.x, y: circle.y + circle.height / 2 - 12 - t0.y };
+      if (!shown || Math.abs(shown.x) > 1 || Math.abs(shown.y + 4) > 1)
+        problems.push(`${label}: the round mark is not on the tile's top start corner (${shown?.x}, ${shown?.y})`);
+      const shape = await mark
+        .locator('.mo-checkbox__input')
+        .evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) >= el.offsetWidth / 2);
+      if (!shape) problems.push(`${label}: the mark is not round`);
+      await page.mouse.move(...(await centre(1)));
+      await page.mouse.move(t0.x + 5, t0.y + t0.height - 5, { steps: 20 });
+      if (!(await tiles.nth(0).evaluate((el, at) => el.contains(document.elementFromPoint(...at)), [t0.x + 5, t0.y + t0.height - 5])))
+        problems.push(`${label}: the mark of the tile below takes a click on this one`);
       await mark.click();
       await page.waitForTimeout(400);
       if ((await on(page)) !== 1 || (await sheetOpen())) problems.push(`${label}: a click on the mark does not select the tile`);

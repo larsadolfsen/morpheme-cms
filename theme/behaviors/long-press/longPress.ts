@@ -98,6 +98,21 @@ export function useLongPress(action: (() => void) | undefined, tapToo = false, o
     },
     onPointerUp: () => {
       stop();
+      if (fired.current) {
+        const end = new AbortController();
+        const { signal } = end;
+        window.addEventListener(
+          'click',
+          (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            fired.current = false;
+          },
+          { capture: true, once: true, signal },
+        );
+        window.addEventListener('pointerdown', () => end.abort(), { capture: true, once: true, signal });
+        setTimeout(() => end.abort(), 300);
+      }
       if (!holding.current) unblock();
     },
     onPointerCancel: () => {
