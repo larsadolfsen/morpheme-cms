@@ -59,13 +59,12 @@ export function removal(blocks, chosen, { required = [], locked = [] } = {}) {
 }
 
 /**
- * Whether the page may have one more block of this one's kind.
- * @param {{ id: string, type?: string }[]} blocks every block of the page
- * @param {string} id
+ * Whether the page may have one more block of this type.
+ * @param {(string | undefined)[]} types the types of the page's blocks
+ * @param {string | undefined} type
  * @param {Pick<import('../../schema').Template, 'blocks' | 'max' | 'locked'>} [template]
  */
-export function allowsAnother(blocks, id, { blocks: allowed, max = {}, locked = [] } = {}) {
-  const { type } = blocks.find((block) => block.id === id);
-  const count = blocks.filter((block) => block.type === type).length;
+export function allowsAnother(types, type, { blocks: allowed, max = {}, locked = [] } = {}) {
+  const count = types.filter((each) => each === type).length;
   return (!allowed || allowed.includes(type)) && !locked.includes(type) && count < (max[type] ?? Infinity);
 }

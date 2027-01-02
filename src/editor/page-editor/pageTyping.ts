@@ -12,7 +12,8 @@ import checkIcon from 'virtual:icon/check';
 import { announce } from '../../../lib/announce';
 import { blockIdsOf, isBlockRow } from '../../../lib/blocks.mjs';
 import { isHeldRow } from '../../../lib/storage/markdownExport.mjs';
-import { withOwnBlocks } from '../../../lib/storage/ownBlocks.mjs';
+import { placesIn, withInside, withOwnBlocks } from '../../../lib/storage/ownBlocks.mjs';
+import { editorTypeOf } from '../../../lib/storage/pageFileBlocks.mjs';
 import { checkMarks } from '../../checkMarks.mjs';
 import { markdownNow } from '../../../lib/markdown';
 import { parseMarker } from '../../../lib/section-marker.mjs';
@@ -20,7 +21,8 @@ import { startBlocks } from '../components/startBlocks';
 import type { Place } from '../hooks/useBeside';
 import { pressed } from '../shell/shortcuts';
 import { allowsAnother, removal } from './blockActionRules.mjs';
-import { newId } from './newRows.mjs';
+import { copiedBlocks, keepCopied } from './copiedBlocks';
+import { newId, newRowsOf } from './newRows.mjs';
 import { keptIn, makeChange, pageText, textEditor, TYPED_NODES } from './pageText.mjs';
 import { t } from '../../i18n';
 import type { Template } from '../../schema';
@@ -43,9 +45,11 @@ export type Typed = PostTop & {
   picked: { mark: Picked; place: Place } | null;
   /** The page's blocks, where each stands in `Typing`'s `layer`. */
   blocks: (Place & { id: string; name: string; selected: boolean })[];
-  /** Where the selected blocks stand together, in the frame's window, why they can't move up or down, whether they are one block that can be
-   * copied, and the names of those that can be removed and of those the page needs. */
-  chosen: (Place & { up?: string; down?: string; canDuplicate: boolean; removed: string[]; kept: string[] }) | null;
+  /** Where the selected blocks stand together, in the frame's window, why they can't move up or down, whether they can be copied and cut, whether
+   * they are one block that the page may have another of, and the names of those that can be removed and of those the page needs. */
+  chosen:
+    | (Place & { up?: string; down?: string; canCopy: boolean; canCut: boolean; canDuplicate: boolean; removed: string[]; kept: string[] })
+    | null;
 };
 export type Typing = {
   undo: () => void;
@@ -61,6 +65,12 @@ export type Typing = {
   move: (by: -1 | 1) => void;
   /** Puts a copy of the selected block right after it. */
   duplicate: () => Promise<void>;
+  /** Puts the selected blocks on the clipboard, and with `cuts` takes them out of the page, except those it needs. */
+  copy: (cuts?: boolean) => Promise<void>;
+  /** Whether the page may have one of the copied blocks. */
+  canPaste: () => boolean;
+  /** Puts the copied blocks after the selected ones, else after the part with the caret, else last. */
+  paste: () => Promise<void>;
   /** Puts a new block after the selected ones, else after the part with the caret, else last. Without it the page has no place for one. */
   insert?: (block: Record<string, any>) => Promise<boolean>;
   /** The types of the page's blocks. */
@@ -124,8 +134,8 @@ const lowerHeadings = (level: number) =>
   });
 
 /** Makes the texts of the drawn page editable. `draw` gives what the site shows for a part of the text that isn't typed in,
- * `rows` the page's blocks by ID, which get the copies that are made, `kindOf` what a block is, `template` which blocks the page needs, `showTop` draws a post's image and date, and `onChange` hears what the page
- * holds after each change. */
+ * `rows` the page's blocks by ID, which get the copies that are made, `kindOf` what a block is, `template` which blocks the page needs, `showTop` draws a post's image and date, `onChange` hears what the page
+ * holds after each change, `notify` shows a message, and `keepImages` puts the new images in copied blocks in the site's files. */
 export async function startTyping(
   doc: Document,
   page: Record<string, any>,
@@ -135,6 +145,8 @@ export async function startTyping(
   draw: (source: string) => Promise<DocumentFragment>,
   showTop: (top: PostTop) => void,
   onChange: (typed: Typed) => void,
+  notify: (message: { text: string; error?: boolean }) => void,
+  keepImages: (copied: Record<string, any>[]) => Promise<void>,
 ): Promise<Typing> {
   startBlocks(doc.body);
   const editor = textEditor().use(checkMarks(checkIcon));
@@ -235,8 +247,13 @@ export async function startTyping(
       return [{ id: id!, name: nameOf(id!), selected: chosen.includes(id!), ...place }];
     });
   };
-  const allBlocks = () => blockIdsOf(text.page(docs())).map((id) => ({ id, ...(kinds.get(id) ?? kindOf(id)) }));
+  const typesNow = () => blockIdsOf(text.page(docs())).map((id) => (kinds.get(id) ?? kindOf(id)).type);
   const onPage = () => text.blocks(docs()).map(({ id }) => ({ id: id!, ...kinds.get(id!)! }));
+  const copyable = () =>
+    onPage()
+      .map(({ id }) => id)
+      .filter((id) => chosen.includes(id) && isBlockRow(rows.get(id)));
+  const cuttable = () => removal(onPage(), copyable(), template).removed;
   const whyNot = (by: -1 | 1) => {
     const plan = text.move(docs(), chosen, by);
     if (plan.ok) return undefined;
@@ -248,7 +265,9 @@ export async function startTyping(
     return {
       up: whyNot(-1),
       down: whyNot(1),
-      canDuplicate: chosen.length === 1 && isBlockRow(rows.get(chosen[0])) && allowsAnother(allBlocks(), chosen[0], template),
+      canCopy: copyable().length > 0,
+      canCut: cuttable().length > 0,
+      canDuplicate: chosen.length === 1 && copyable().length === 1 && allowsAnother(typesNow(), kinds.get(chosen[0])!.type, template),
       removed: removed.map(nameOf),
       kept: kept.map(nameOf),
     };
@@ -399,28 +418,31 @@ export async function startTyping(
     announce(chosen.length === 1 ? t.text.blockMoved(nameOf(chosen[0]), plan.place, plan.of) : t.text.blocksMoved(chosen.length, by < 0));
   };
   const isOff = () => doc.body.inert || !doc.defaultView;
-  const remove = () => {
-    const { removed, kept } = removal(onPage(), chosen, template);
+  const remove = (ids = chosen) => {
+    const { removed } = removal(onPage(), ids, template);
     if (isOff() || !removed.length) return;
-    chosen = kept;
+    chosen = chosen.filter((id) => !removed.includes(id));
     make(text.remove(docs(), removed), removed);
     announce(removed.length === 1 ? t.text.blockRemoved(nameOf(removed[0])) : t.text.blocksRemoved(removed.length));
   };
-  /** Puts the last of these new rows after the blocks `ids`, and selects it. */
-  const put = async (made: Record<string, any>[], ids: () => string[] | null) => {
-    const id: string = made.at(-1)!['@id'];
-    made.forEach((row) => rows.set(row['@id'], row));
-    kinds.set(id, kindOf(id));
-    await drawPart(`::block{#${id}}`);
-    const after = ids();
+  const keepRows = (made: Record<string, any>[]) => made.forEach((row) => rows.set(row['@id'], row));
+  /** Puts the blocks `ids` after those that `behind` gives, and selects them. */
+  const put = async (ids: string[], behind: () => string[] | null) => {
+    ids.forEach((id) => kinds.set(id, kindOf(id)));
+    await Promise.all(ids.map((id) => drawPart(`::block{#${id}}`)));
+    const after = behind();
     if (isOff() || !after) return false;
     const caret = active && { mark: regions[views.indexOf(active)].mark, pos: active.state.selection.head };
-    const plan = text.insert(docs(), id, after, caret ?? undefined);
-    make(plan, [id]);
-    show([id], 'start');
-    select([id]);
+    const plan = text.insert(docs(), ids, after, caret ?? undefined);
+    make(plan, ids);
+    show(ids, 'start');
+    select(ids);
     const all = onPage();
-    announce(t.text.blockAdded(nameOf(id), all.findIndex((block) => block.id === id) + 1, all.length));
+    announce(
+      ids.length === 1
+        ? t.text.blockAdded(nameOf(ids[0]), all.findIndex(({ id }) => id === ids[0]) + 1, all.length)
+        : t.text.blocksAdded(ids.length),
+    );
     return true;
   };
   const duplicate = async () => {
@@ -430,8 +452,57 @@ export async function startTyping(
       rowOf: (each) => rows.get(each),
       newId,
     });
-    await put(made, () => (onPage().some((block) => block.id === id) ? [id] : null));
+    keepRows(made);
+    await put([made.at(-1)!['@id']], () => (onPage().some((block) => block.id === id) ? [id] : null));
   };
+  const copy = async (write: (text: string) => void | Promise<void>, cuts = false) => {
+    const ids = cuts ? cuttable() : copyable();
+    const lines = ids.map((id) => `::block{#${id}}`).join('\n\n');
+    const copied = { text: lines, rows: newRowsOf({ text: lines }, {}, rows) };
+    try {
+      await write(lines);
+      await keepImages(copied.rows);
+      keepCopied(copied);
+    } catch {
+      return notify({ text: t.text.blocksNotCopied, error: true });
+    }
+    const here = onPage().map(({ id }) => id);
+    if (cuts) remove(ids.filter((id) => here.includes(id)));
+    if (ids.every((id) => chosen.includes(id))) notify({ text: t.text.blocksCopied(ids.length) });
+  };
+  const canPaste = () => {
+    const copied = copiedBlocks();
+    if (!copied) return false;
+    const types = typesNow();
+    const ids = blockIdsOf({ text: copied.text });
+    return copied.rows.some((row) => ids.includes(row['@id']) && allowsAnother(types, editorTypeOf(row), template));
+  };
+  const pasteNow = async () => {
+    const copied = copiedBlocks();
+    if (!copied) return;
+    const held = new Map(copied.rows.map((row) => [row['@id'], row]));
+    const places = placesIn([...rows.values()]);
+    const here = withInside(blockIdsOf(text.page(docs())), places);
+    const [placed, ...made] = withOwnBlocks([{ text: copied.text, creativeWorkStatus: page.creativeWorkStatus }], {
+      own: new Set([...withInside([...kinds.keys()], places)].filter((id) => !here.has(id))),
+      rowOf: (id) => rows.get(id) ?? held.get(id),
+      newId,
+    });
+    keepRows([...copied.rows.filter((row) => !isBlockRow(row) && !rows.has(row['@id'])), ...made]);
+    const types = typesNow();
+    const refused: string[] = [];
+    const ids = blockIdsOf(placed).filter((id) => {
+      const { type, name } = kindOf(id);
+      const fits = allowsAnother(types, type, template);
+      if (fits) types.push(type);
+      else refused.push(name);
+      return fits;
+    });
+    if (ids.length) await put(ids, () => chosen);
+    if (refused.length) notify({ text: t.text.blocksNotPasted([...new Set(refused)]), error: true });
+  };
+  let pasting = Promise.resolve();
+  const paste = () => (pasting = pasting.then(pasteNow).catch((e: Error) => notify({ text: e.message, error: true })));
 
   const keys = (at: number) => (view: EditorView, e: KeyboardEvent) => {
     if (undoes(e)) return true;
@@ -498,14 +569,28 @@ export async function startTyping(
   doc.addEventListener('load', tell, { capture: true });
   const sizes = new ResizeObserver(tell);
   for (const place of [doc.body, ...mounts, ...picks.map((mark) => placeOf(mark)!)]) sizes.observe(place);
+  const isForPage = (e: Event) =>
+    !e.defaultPrevented &&
+    !doc.body.inert &&
+    doc.defaultView!.frameElement!.checkVisibility() &&
+    !(e.target as Element).closest('input:not([type=checkbox]), textarea, dialog, [data-side-sheet-container]');
+  const onClipboard = (e: ClipboardEvent) => {
+    const { clipboardData } = e;
+    if (!clipboardData || !isForPage(e)) return;
+    if (e.type === 'paste') {
+      const lines = clipboardData.getData('text/plain').replaceAll('\r', '');
+      if (lines === copiedBlocks()?.text) void paste();
+      else if (/^(::block\{#[^}]+\}\s*)+$/.test(lines)) notify({ text: t.text.blocksNotHere, error: true });
+      else return;
+    } else {
+      const cuts = e.type === 'cut';
+      if (!(cuts ? cuttable() : copyable()).length) return;
+      void copy((lines) => clipboardData.setData('text/plain', lines), cuts);
+    }
+    e.preventDefault();
+  };
   const onKey = (e: KeyboardEvent) => {
-    if (
-      e.defaultPrevented ||
-      doc.body.inert ||
-      !doc.defaultView!.frameElement!.checkVisibility() ||
-      (e.target as Element).closest('input:not([type=checkbox]), textarea, dialog')
-    )
-      return;
+    if (!isForPage(e)) return;
     const by = pressed(e, 'Alt+ArrowUp') ? -1 : pressed(e, 'Alt+ArrowDown') ? 1 : 0;
     if (e.key === 'Escape') {
       pick(null);
@@ -515,7 +600,11 @@ export async function startTyping(
       move(by);
     } else undoes(e);
   };
-  for (const place of [doc, document]) place.addEventListener('keydown', onKey);
+  const clipboardEvents = regions.length ? (['copy', 'cut', 'paste'] as const) : [];
+  for (const place of [doc, document]) {
+    place.addEventListener('keydown', onKey);
+    for (const type of clipboardEvents) place.addEventListener(type, onClipboard, { capture: true });
+  }
   read();
   tell();
 
@@ -533,13 +622,22 @@ export async function startTyping(
     select,
     move,
     duplicate,
-    insert: regions.length ? (block) => put([block], () => chosen) : undefined,
-    types: () => allBlocks().flatMap(({ type }) => type ?? []),
-    remove,
+    copy: (cuts) => copy((lines) => navigator.clipboard.writeText(lines), cuts),
+    canPaste,
+    paste,
+    insert: regions.length
+      ? (block) => {
+          keepRows([block]);
+          return put([block['@id']], () => chosen);
+        }
+      : undefined,
+    types: () => typesNow().flatMap((type) => type ?? []),
+    remove: () => remove(),
     layer,
     destroy: () => {
       sizes.disconnect();
       document.removeEventListener('keydown', onKey);
+      for (const type of clipboardEvents) document.removeEventListener(type, onClipboard, { capture: true });
       views.forEach((view) => view.destroy());
       void editor.destroy();
     },

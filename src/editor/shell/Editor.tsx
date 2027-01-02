@@ -80,6 +80,7 @@ import { snackbar } from '../../../lib/snackbar';
 import { siteSnackbar } from '../../siteSnackbar';
 import { setBuildState } from '../data/save/buildState';
 import { buildFailedSnackbar } from '../../buildFailed';
+import { forgetCopied } from '../page-editor/copiedBlocks';
 import { forgetRecent } from './paletteRecent';
 import { type Env, taken } from './App';
 import {
@@ -384,6 +385,7 @@ export function Editor() {
 
   function signOut() {
     forgetRecent();
+    forgetCopied();
     stopWaiting.current?.();
     setBuildState('idle');
     waitingFor.current = [];

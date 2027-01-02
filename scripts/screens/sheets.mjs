@@ -1878,6 +1878,7 @@ async function checkEditorPageBlocks(width) {
   const label = `${width}px blocks in the page editor`;
   const page = await browser.newPage({ viewport: { width, height: 800 }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await openEditor(page, site);
   const photos = ['saturn', 'earth-from-space', 'andromeda'].map((name, i) => ({
     '@type': 'ListItem',
@@ -1979,9 +1980,49 @@ async function checkEditorPageBlocks(width) {
   if (sent.length !== 1 || !saved.text.includes(`::block{#browse}\n\n::block{#${sent[0]}}`))
     problems.push(`${label}: a save sends the blocks ${sent.join(', ') || '(none)'} for a duplicated one`);
   await undo.click();
-  await page.getByRole('button', { name: 'Insert', exact: true }).click();
-  await page.locator('dialog[open] .mo-list__item-headline:visible', { hasText: /^Search$/ }).click();
-  const form = page.locator('dialog[open], .mo-editor-side-sheet').last();
+  const savedAfter = async (key) => {
+    await page.keyboard.press(`ControlOrMeta+${key}`);
+    await page.waitForTimeout(400);
+    const save = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save', { timeout: 5000 });
+    await page.keyboard.press('ControlOrMeta+s');
+    return (await save).postDataJSON();
+  };
+  await choose('Cut');
+  await expectBlocks(7, 'Cut');
+  const moved = await savedAfter('v');
+  if (!moved.page.text.endsWith('::block{#cards}\n\n::block{#browse}'))
+    problems.push(`${label}: after Cut and Paste the text is ${moved.page.text}`);
+  await blocks.first().click({ position: { x: 100, y: 20 } });
+  await page.keyboard.press('ControlOrMeta+c');
+  const pasted = await savedAfter('v');
+  const copyOf = (type) => pasted.rows.find((row) => row.componentType === type && !['browse', 'shapes'].includes(row['@id']))?.['@id'];
+  const copies = ['UncontainedMultiAspectRatioCarousel', 'MultiBrowseCarousel'].map((type) => `::block{#${copyOf(type)}}`);
+  if (pasted.page.text !== [moved.page.text, ...copies].join('\n\n'))
+    problems.push(`${label}: after Copy and Paste of two blocks the text is ${pasted.page.text}`);
+  await undo.click();
+  await undo.click();
+  await undo.click();
+  await expectBlocks(8, 'Undo of Paste and Cut');
+  const insert = async (type) => {
+    await page.getByRole('button', { name: 'Insert', exact: true }).click();
+    await page.locator('dialog[open] .mo-list__item-headline:visible', { hasText: new RegExp(`^${type}$`) }).click();
+    return page.locator('dialog[open], .mo-editor-side-sheet').last();
+  };
+  await blocks.first().click({ position: { x: 100, y: 20 } });
+  const list = await insert('Expandable list');
+  await list.getByRole('button', { name: 'Add row', exact: true }).click();
+  const answer = list.locator('[contenteditable="true"]').first();
+  await answer.click();
+  await page.keyboard.type('Cut this');
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('ControlOrMeta+x');
+  await expectBlocks(8, 'Cut in the form of a new block');
+  if ((await answer.innerText()).trim()) problems.push(`${label}: Cut in the form of a new block leaves its words`);
+  await list.getByRole('button', { name: /^(Close|Back to .+)$/ }).click();
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await answer.waitFor({ state: 'detached' });
+  await page.keyboard.press('Escape');
+  const form = await insert('Search');
   await form.getByRole('textbox', { name: /^Hint text/ }).fill('Search the photos');
   await form.getByRole('button', { name: 'Insert', exact: true }).click();
   await expectBlocks(9, 'Insert');
@@ -2007,6 +2048,24 @@ async function checkEditorPageBlocks(width) {
   const ratio = await photo.locator('img').evaluate((img) => img.naturalWidth / img.naturalHeight);
   if (Math.abs(onSite.width / onSite.height - Math.min(16 / 9, Math.max(9 / 16, ratio))) > 0.02)
     problems.push(`${label}: on the site, a photo without a size is ${onSite.width} by ${onSite.height} px in a multi-aspect carousel`);
+  await page.goto(`${site}/editor/`);
+  await page.waitForFunction(() => document.querySelectorAll('a[href^="#"]').length > 3);
+  const other = {
+    page: { ...opened.page, '@id': 'more', url: '/more/', name: 'More', text: '::block{#chips}' },
+    rows: [{ ...opened.rows[2], '@id': 'chips' }],
+    status: 'changed',
+    shells: ['/blocks/carousel/'],
+  };
+  await openPageEditor(page, other, (action, sent) => (action === 'save' ? { ...other, page: sent } : undefined));
+  await choose('Paste');
+  await expectBlocks(3, 'Paste on another page');
+  const sentTo = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save', { timeout: 5000 });
+  await page.keyboard.press('ControlOrMeta+s');
+  const { page: another, rows: brought } = (await sentTo).postDataJSON();
+  const carousels = brought.filter(({ componentType }) => componentType?.endsWith('Carousel')).map((row) => row['@id']);
+  const lines = ['chips', ...carousels].map((id) => `::block{#${id}}`).join('\n\n');
+  if (carousels.length !== 2 || carousels.some((id) => ['browse', 'shapes'].includes(id)) || another.text !== lines)
+    problems.push(`${label}: Paste on another page saves ${another.text}, with the blocks ${carousels.join(', ')}`);
   await page.close();
 }
 
