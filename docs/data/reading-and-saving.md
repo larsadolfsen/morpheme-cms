@@ -139,7 +139,7 @@ The code never says who's asking. The gateway treats every call as that app's, t
 
 ### Limits
 
-- **Saves:** an app can save as often as it needs. Each running copy of the server runs one of an app's saves at a time, and the rest wait their turn in the order they came, so an import leaves room at the database for the visitors' pages
+- **Saves:** an app can save as often as it needs. Each running copy of the server runs one of an app's saves at a time, and the rest wait their turn in the order they came, so an import leaves room at the database for the visitors' pages. Each visitor has one save in that line at a time, so a visitor who sends many doesn't hold up the others
 - **Many documents:** an app that imports many sends them a few at a time, and splits them over several requests, because a request has [a time limit](../gateway/incoming.md#what-the-code-gets). On a site that saves to GitHub, [GitHub's own limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api) apply, and a save it refuses returns `failed`
 - **Size:** a save holds at most 1 MiB. A larger one returns `failed`
 
