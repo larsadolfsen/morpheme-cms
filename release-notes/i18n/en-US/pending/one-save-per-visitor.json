@@ -1,0 +1,6 @@
+{
+  "id": "one-save-per-visitor",
+  "kind": "line",
+  "mark": "improvement",
+  "text": "A visitor who sends many bookings to an app at once no longer makes the next visitor wait for all of them"
+}
