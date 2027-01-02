@@ -13,9 +13,9 @@ import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
-import { check } from './editor/data/save/check';
+import { check, savedValue } from './editor/data/save/check';
 import { shownAt } from './images';
-import { SiteCard } from './themeUi';
+import { BlockNote } from './editor/components/BlockNote';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
@@ -85,14 +85,11 @@ export function htmlOf(drawn: ReactNode, onUncaughtError: (error: unknown) => vo
 const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
   htmlOf(drawBlock(type, props, data, true, headingId));
 
-const noteHtml = (name: string, about: string) =>
-  htmlOf(<SiteCard className="mo-is-not-prose mo-is-in-text" headline={name} supporting={about} />);
-
 /** Whether a drawn block has nothing to see. */
 export const isBlank = (drawn: ParentNode & Node) =>
   !drawn.textContent?.trim() && !drawn.querySelector('img, svg, video, audio, canvas, iframe, input, select, textarea, hr');
 
-/** What the site draws for a block, or a note with what's wrong when the block can't be drawn or there's nothing to see. */
+/** What the site draws for a block, with a note under it when one of its values is wrong, or only a note when it can't be drawn or there's nothing to see. */
 const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
   let failed = false;
   const box = document.createElement('template');
@@ -100,12 +97,12 @@ const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
     failed = true;
     console.error(error);
   });
-  if (!failed && !isBlank(box.content)) return box.innerHTML;
   const { label, fields } = siteBlocks.find((block) => block.type === type)!;
-  return noteHtml(
-    label,
-    check(fields, props) ?? t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow'],
-  );
+  const problem = check(fields, savedValue(fields, props));
+  const note = htmlOf(problem && <BlockNote name={label} about={problem} isWrong />);
+  if (!failed && !isBlank(box.content)) return box.innerHTML + note;
+  const why = failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow';
+  return note || htmlOf(<BlockNote name={label} about={t.blocks[why]} />);
 };
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
@@ -212,7 +209,7 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   const section = parseMarker(markdown);
   box.innerHTML = section ? sectionImage(section) : partHtml(await pageHtml(markdown, data.path ?? ''), data, blockOrNoteHtml);
   for (const block of box.content.querySelectorAll('[data-block]')) {
-    block.outerHTML = noteHtml(t.blocks.unknown.label, aboutUnknown(block.getAttribute('data-block')!));
+    block.outerHTML = htmlOf(<BlockNote name={t.blocks.unknown.label} about={aboutUnknown(block.getAttribute('data-block')!)} />);
   }
   await frameImages(box.content);
   return box.content;

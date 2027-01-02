@@ -49,6 +49,7 @@ const kindOf = (f: Field) =>
           : 'text';
 function ofItsKind(f: Field, v: unknown): boolean {
   if (f.type === 'readonly') return true;
+  if (f.type === 'image' && typeof (v as { contentUrl?: unknown }).contentUrl === 'string') return true;
   switch (kindOf(f)) {
     case 'list':
       return Array.isArray(v);
@@ -73,7 +74,7 @@ export const withDefaults = (fields: Field[], value: Record<string, unknown>): R
 export const savedValue = (fields: Field[], value: Record<string, unknown>): Record<string, unknown> => ({
   ...newValue(fields),
   ...Object.fromEntries(fields.filter((f) => f.missing !== undefined).map((f) => [f.name, f.missing])),
-  ...value,
+  ...Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)),
 });
 
 export function newValue(fields: Field[]): Record<string, unknown> {
