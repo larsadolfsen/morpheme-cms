@@ -183,7 +183,6 @@
     min-inline-size: 0;
     flex: 1;
     flex-direction: column;
-    padding-block-end: env(safe-area-inset-bottom);
   }
   .mo-editor-screen-full-main {
     display: flex;

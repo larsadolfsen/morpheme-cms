@@ -1783,6 +1783,10 @@ async function checkPublishing(width, height) {
   const phone = width < 600;
   const page = await browser.newPage({ viewport: { width, height }, locale: 'en-US' });
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  if (phone) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: 34 } });
+  }
   await openEditor(page, site);
   const url = '/opening-hours/';
   const opened = {
@@ -1867,12 +1871,14 @@ async function checkPublishing(width, height) {
   await page.keyboard.press('Shift+Home');
   await page.locator('.mo-toolbar.mo-is-floating').waitFor();
   const message = await page.locator('.mo-snackbar').last().boundingBox();
-  for (const bar of await page
+  const bars = await page
     .locator(phone ? '.mo-toolbar' : '.mo-toolbar.mo-is-docked')
     .filter({ visible: true })
-    .all()) {
+    .all();
+  if (bars.length !== (phone ? 2 : 1)) problems.push(`${label}: ${bars.length} toolbars are at the bottom`);
+  for (const bar of bars) {
     const { y } = await bar.boundingBox();
-    if (!(message && message.y + message.height <= y))
+    if (!(message && message.y + message.height + 16 <= y))
       problems.push(`${label}: the message ends at ${message && message.y + message.height} px, and the toolbar starts at ${y} px`);
   }
   if (phone) {
