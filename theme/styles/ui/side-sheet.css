@@ -84,6 +84,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--mo-comp-side-sheet-content-top, 1rem) var(--mo-comp-side-sheet-padding, 1.5rem) var(--mo-comp-side-sheet-padding, 1.5rem);
   }
   /* M3's actions: at least 72 high, 16 above and 24 below (more where the screen has a safe area), at the start. */
