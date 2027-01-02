@@ -40,6 +40,7 @@ const STYLE = `
   &::before { opacity: 1; }
   & > .mo-checkbox { opacity: 1; pointer-events: auto; }
 }
+[data-editor='blocks']:has(> [data-dragged]) > .mo-editor-block-select:not([data-dragged]) { visibility: hidden; }
 @media (hover: hover) {
   .mo-editor-block-select:hover {
     &::before { opacity: 1; }
@@ -48,6 +49,10 @@ const STYLE = `
       background: color-mix(in srgb, var(--mo-sys-color-primary) calc(var(--mo-sys-state-hover-state-layer-opacity) * 100%), transparent);
     }
   }
+}
+[data-editor='blocks'] > .mo-editor-block-select[data-dragged] {
+  background: var(--mo-sys-state-dragged-state-layer-color);
+  box-shadow: var(--mo-sys-elevation-level4-shadow);
 }
 `;
 
@@ -64,9 +69,11 @@ export const BlockChecks = memo(function BlockChecks({
   return createPortal(
     <>
       <style>{STYLE}</style>
-      {blocks.map(({ id, name, selected, top, left, right, bottom }) => (
+      {blocks.map(({ id, name, selected, dragged, top, left, right, bottom }) => (
         <div
           key={id}
+          data-block={id}
+          data-dragged={dragged}
           className="mo-editor-block-select"
           style={{ top, left, width: right - left, height: bottom - top }}
           onClick={(e) => {

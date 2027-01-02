@@ -11,27 +11,34 @@ import type { Typed, Typing } from '../page-editor/pageTyping';
 import { PageToolbar } from './PageToolbar';
 
 export function BlockToolbar({
-  typed: { blocks, chosen },
+  typed: { blocks, chosen, dragging },
   frame,
   typing,
 }: {
-  typed: Pick<Typed, 'blocks' | 'chosen'>;
+  typed: Pick<Typed, 'blocks' | 'chosen' | 'dragging'>;
   frame: HTMLIFrameElement;
-  typing: Pick<Typing, 'select' | 'move' | 'copy' | 'canPaste' | 'paste' | 'duplicate' | 'remove'>;
+  typing: Pick<Typing, 'select' | 'move' | 'handle' | 'copy' | 'canPaste' | 'paste' | 'duplicate' | 'remove'>;
 }) {
   const beside = useAtLeast('medium');
   const [menu, setMenu] = useState<HTMLElement | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
   usePageEvent(frame, 'pointerdown', closeMenu);
-  const count = blocks.filter(({ selected }) => selected).length;
+  const names = blocks.flatMap(({ name, selected }) => (selected ? [name] : []));
+  const count = names.length;
+  const drag = count === 1 ? t.text.dragBlock(names[0]) : t.text.dragBlocks(count);
   const { removed = [], kept = [], canCopy, canCut, canDuplicate } = chosen ?? {};
   const remove = async () => {
     if (await ask(t.text.removeBlocks(removed.length, removed, kept), t.common.remove)) typing.remove();
   };
   return (
-    <PageToolbar place={chosen} frame={frame} label={t.text.blocksSelected(count)} docked={!beside}>
+    <PageToolbar place={chosen} frame={frame} label={t.text.blocksSelected(count)} docked={!beside} hidden={dragging}>
       <SelectionBar count={count} onClose={() => typing.select([])}>
         <span className="mo-typescale-label-large">{t.library.selectedCount(count)}</span>
+        {matchMedia('(pointer: fine)').matches && (
+          <Tooltip text={chosen?.stuck ?? drag}>
+            <SiteIconButton ref={typing.handle} icon="drag_indicator" label={drag} disabled={!!chosen?.stuck} />
+          </Tooltip>
+        )}
         <Tooltip text={chosen?.up ?? t.common.moveUp}>
           <SiteIconButton icon="arrow_upward" label={t.common.moveUp} disabled={!!chosen?.up} onClick={() => typing.move(-1)} />
         </Tooltip>

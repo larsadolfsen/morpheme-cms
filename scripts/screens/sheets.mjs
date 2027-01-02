@@ -2069,6 +2069,149 @@ async function checkEditorPageBlocks(width) {
   await page.close();
 }
 
+async function checkEditorPageDrag(width) {
+  const label = `${width}px a dragged block in the page editor`;
+  const touch = width < 600;
+  const context = await browser.newContext({ viewport: { width, height: 800 }, locale: 'en-US', hasTouch: touch, isMobile: touch });
+  const page = await context.newPage();
+  page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
+  await openEditor(page, site);
+  const ids = ['one', 'two', 'three', 'four', 'five'];
+  const textOf = ([one, ...rest]) =>
+    ['First.', `::block{#${one}}`, '<!-- Not drawn -->', ...rest.map((id) => `::block{#${id}}`), 'Last.'].join('\n\n');
+  const opened = {
+    page: {
+      '@type': 'WebPage',
+      '@id': 'dragged',
+      url: '/dragged/',
+      name: 'Dragged',
+      text: textOf(ids),
+      dateModified: '2026-12-01T09:00:00.000Z',
+    },
+    rows: ids.map((id) => ({
+      '@type': 'ItemList',
+      '@id': id,
+      componentType: 'FilledCard',
+      itemListElement: [1, 2, 3].map((position) => ({
+        '@type': 'ListItem',
+        '@id': `${id}-${position}`,
+        position,
+        item: { '@type': 'Thing', name: `${id} ${position}`, description: 'A card with some text' },
+      })),
+    })),
+    status: 'changed',
+    shells: ['/blocks/cards/'],
+  };
+  await openPageEditor(page, opened, (action, sent) => (action === 'save' ? { ...opened, page: sent } : undefined));
+  const frame = page.frameLocator('iframe');
+  const blocks = frame.locator('[data-block]');
+  await blocks.nth(4).waitFor({ state: 'attached' });
+  await page.waitForTimeout(400);
+  const cdp = await context.newCDPSession(page);
+  const finger = (type, x, y) =>
+    cdp.send('Input.dispatchTouchEvent', { type: `touch${type}`, touchPoints: type === 'Start' || type === 'Move' ? [{ x, y }] : [] });
+  const press = async () => {
+    const box = await blocks.first().boundingBox();
+    const [x, y] = [box.x + 60, box.y + 30];
+    if (touch) {
+      await finger('Start', x, y);
+      await page.waitForTimeout(600);
+      return [x, y];
+    }
+    if (!(await page.getByRole('toolbar', { name: '1 block selected' }).count())) await page.mouse.click(x, y);
+    const handle = await page.getByRole('button', { name: /^Drag .+ to move it$/ }).boundingBox();
+    const at = [handle.x + handle.width / 2, handle.y + handle.height / 2];
+    await page.mouse.move(...at);
+    await page.mouse.down();
+    return at;
+  };
+  const to = async (x, y) => {
+    for (const part of [0.5, 1]) await (touch ? finger('Move', x, y - 20 + 20 * part) : page.mouse.move(x, y - 20 + 20 * part));
+    await page.waitForTimeout(100);
+  };
+  const release = async (wait = 800) => {
+    await (touch ? finger('End') : page.mouse.up());
+    await page.waitForTimeout(wait);
+  };
+  const savedText = async () => {
+    const save = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save', { timeout: 5000 });
+    await page.keyboard.press('ControlOrMeta+s');
+    return (await save).postDataJSON().page.text;
+  };
+  const undo = page.getByRole('button', { name: 'Undo', exact: true });
+  const expectStill = async (after) => {
+    if (await undo.isEnabled()) problems.push(`${label}: ${after} changes the page`);
+  };
+  if (touch) {
+    await press();
+    await release();
+    await expectStill('holding a block without moving it');
+    if (await page.getByRole('toolbar', { name: '1 block selected' }).count()) problems.push(`${label}: holding a block selects it`);
+  }
+  const height = (await blocks.nth(1).boundingBox()).y - (await blocks.first().boundingBox()).y;
+  let [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(800);
+  await release();
+  await expectStill('Escape during a drag');
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  const held = await blocks.nth(1).boundingBox();
+  await release();
+  const shown = await blocks.first().boundingBox();
+  const text = await savedText();
+  const [one, two] = ids.map((id) => `::block{#${id}}`);
+  if (!text.includes(`<!-- Not drawn -->\n\n${two}\n\n${one}\n\n`))
+    problems.push(`${label}: dragged past the next block, the text is ${text}`);
+  if (!held || !shown) problems.push(`${label}: a block is gone while another one is dragged`);
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await release();
+  if (!(await undo.isEnabled())) problems.push(`${label}: Undo while a block is held also undoes the change before it`);
+  await undo.click();
+  const back = await savedText();
+  if (back !== opened.page.text) problems.push(`${label}: Undo after a drag gives ${back}`);
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await release(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForTimeout(100);
+  if (await undo.isEnabled()) problems.push(`${label}: Undo does nothing while a dropped block still moves`);
+  [x, y] = await press();
+  const scrolled = () => frame.locator('html').evaluate(() => scrollY);
+  const from = await scrolled();
+  const bounds = await page.locator('iframe').first().boundingBox();
+  await to(x, bounds.y + bounds.height - 4);
+  await page.waitForTimeout(2500);
+  if (!((await scrolled()) > from + 200)) problems.push(`${label}: a block held at the bottom edge doesn't scroll the page`);
+  await release();
+  const last = await savedText();
+  if (!last.endsWith('Last.\n\n::block{#one}')) problems.push(`${label}: a block dragged to the end of the page gives ${last}`);
+  await undo.click();
+  let refuse;
+  const refused = new Promise((resolve) => (refuse = resolve));
+  await page.route(`${site}/api/content/documents`, async (r) => {
+    await refused;
+    return r.fulfill({ status: r.request().postDataJSON().action === 'save' ? 409 : 500, contentType: 'application/json', body: '{}' });
+  });
+  await page.keyboard.press('ControlOrMeta+s');
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  refuse();
+  await page.waitForTimeout(1000);
+  await release();
+  if (await frame.locator('[data-dragged]').count()) problems.push(`${label}: a save conflict leaves a dragged block in the air`);
+  const order = () => blocks.evaluateAll((all) => all.map((el) => el.dataset.block).join());
+  const before = await order();
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await release();
+  if ((await order()) === before) problems.push(`${label}: no block can be dragged after a save conflict`);
+  await context.close();
+}
+
 async function checkScreenNotLoaded() {
   const label = 'a screen that could not be loaded';
   const page = await browser.newPage({ locale: 'en-US' });
@@ -2094,6 +2237,7 @@ async function checkScreenNotLoaded() {
 export function register(unit) {
   unit('checkScreenNotLoaded', checkScreenNotLoaded);
   for (const width of [375, 1280]) unit(`checkEditorPageBlocks ${width}`, () => checkEditorPageBlocks(width));
+  for (const width of [375, 1280]) unit(`checkEditorPageDrag ${width}`, () => checkEditorPageDrag(width));
   for (const [width, height] of [
     [375, 740],
     [1280, 900],

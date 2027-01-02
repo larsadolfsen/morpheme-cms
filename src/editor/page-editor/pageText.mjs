@@ -19,7 +19,7 @@ import { titleFromH1 } from './titleH1.mjs';
  * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node, before: Node) => boolean, topLevel: number }} Region
  * @typedef {{ mark: Mark, from: number, to: number, id?: string, gap: boolean }} Place
  * @typedef {{ cuts: { mark: Mark, from: number, to: number }[], into?: Mark, at?: number, parts?: Node[] }} Change what is taken out, and where it or these `parts` go in
- * @typedef {Change & { ok: true, into: Mark, at: number, place: number, of: number }} Move
+ * @typedef {Change & { ok: true, into: Mark, at: number, first: number, last: number, after: number, place: number, of: number }} Move the places `first`..`last` go after the place `after`
  */
 
 const MARKDOWN = unified().use(remarkParse).use(remarkGfm);
@@ -376,10 +376,13 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
     regions,
     /** The blocks in these documents, in order. @param {Partial<Record<Mark, Node>>} docs */
     blocks: (docs) => placesOf(docs).filter(({ id }) => id),
-    /** Where the blocks with these IDs go when they move past the part above (-1) or below (1) them, or why they can't.
-     * @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @param {-1 | 1} by @returns {Move | { ok: false, why: 'apart' | 'edge' | 'locked' }} */
-    move: (docs, ids, by) => {
-      const places = placesOf(docs);
+    /** Every part of these documents, in order. */
+    places: placesOf,
+    /** Where the blocks with these IDs go when they move past `by` parts, up when it's negative, or why they can't.
+     * @param {Partial<Record<Mark, Node>>} docs @param {string[]} ids @param {number} by @param {(id: string) => boolean} [isLocked]
+     * @returns {Move | { ok: false, why: 'apart' | 'edge' | 'locked' }} */
+    move: (docs, ids, by, isLocked = () => false) => {
+      const places = placesOf(docs).map((place) => ({ ...place, locked: !!place.id && isLocked(place.id) }));
       const plan = groupMove(
         places,
         places.flatMap(({ id }, at) => (ids.includes(id) ? [at] : [])),
@@ -387,7 +390,7 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
       );
       if (!plan.ok) return plan;
       const span = places.slice(plan.first, plan.last + 1);
-      const after = places[by < 0 ? plan.past - 1 : plan.past];
+      const after = by < 0 ? plan.past - 1 : plan.past;
       const isPart = ({ gap }) => !gap;
       return {
         ok: true,
@@ -395,8 +398,11 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
           const own = span.filter((place) => place.mark === mark);
           return own.length ? [{ mark, from: own[0].from, to: own.at(-1).to }] : [];
         }),
-        into: after?.mark ?? places[0].mark,
-        at: after?.to ?? 0,
+        into: (places[after] ?? places[0]).mark,
+        at: places[after]?.to ?? 0,
+        first: plan.first,
+        last: plan.last,
+        after,
         place: places.slice(0, plan.first).filter(isPart).length + 1 + by,
         of: places.filter(isPart).length,
       };

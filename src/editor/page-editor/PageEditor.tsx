@@ -243,6 +243,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   };
   const merge = async (before: Record<string, any>) => {
     const { body } = frame!.contentDocument!;
+    typing?.land();
     body.inert = true;
     setTyping(null);
     try {
