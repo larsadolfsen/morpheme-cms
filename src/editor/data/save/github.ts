@@ -133,17 +133,19 @@ export const openPage = (page: { url: string } | { id: string }): Promise<Opened
 
 export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
-/** `rows` are the blocks that are new to the page or changed, and their media. */
-export const savePage = (page: Record<string, any>, rows: Record<string, any>[]): Promise<SavedPage> =>
-  content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null });
+const savedAtOf = (rows: Record<string, any>[] = []) => Object.fromEntries(rows.map((row) => [row['@id'], row.dateModified]));
 
-const changePage = (action: string, { page, rows = [] }: SavedPage, change = {}): Promise<SavedPage> =>
+/** `rows` are the blocks that are new to the page or changed, and their media. `opened` are those that the page was opened with. */
+export const savePage = (page: Record<string, any>, rows: Record<string, any>[], opened?: Record<string, any>[]): Promise<SavedPage> =>
+  content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null, blocks: savedAtOf(opened) });
+
+const changePage = (action: string, { page, rows }: SavedPage, change = {}): Promise<SavedPage> =>
   content('documents', {
     type: 'WebPage',
     action,
     id: page['@id'],
     openedAt: page.dateModified,
-    blocks: Object.fromEntries(rows.map((row) => [row['@id'], row.dateModified])),
+    blocks: savedAtOf(rows),
     ...change,
   });
 

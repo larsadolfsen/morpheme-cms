@@ -235,11 +235,11 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     keepPicked([edits, newRowsOf({ ...from, ...edits }, from, byId)]).catch((e: Error) => {
       throw new Error(e.message);
     });
-  const saveEdits = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) => {
+  const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>) => {
     const { image } = edits;
     const isNew = image && JSON.stringify(image) !== JSON.stringify(from.image);
     const page = { ...from, ...edits, image: isNew ? wholeImage(image, byId.get(image['@id'])) : image };
-    return savePage(page, newRowsOf(page, from, byId));
+    return savePage(page, newRowsOf(page, from, byId), rows);
   };
   const merge = async (before: Record<string, any>) => {
     const { body } = frame!.contentDocument!;
@@ -254,7 +254,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const theirs = found.page;
       const merged = await mergeSaves(before, mine, theirs, new Map([...byId, ...rowsById(found)]));
       if (!merged) throw new ConflictError();
-      if (!sameEdits(merged, theirs)) await saveEdits(theirs, editsOf(merged));
+      if (!sameEdits(merged, theirs)) await saveEdits({ ...found, page: theirs }, editsOf(merged));
     } catch (e) {
       body.inert = false;
       setTyping(typing);
@@ -287,7 +287,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       };
       if (isDirty(now)) {
         await keepImages(page, edits);
-        keep(await saveEdits(page, edits));
+        keep(await saveEdits(current, edits));
       }
       if (next) keep(await next(current));
       if (copied && !close) await open(now).catch(() => {});

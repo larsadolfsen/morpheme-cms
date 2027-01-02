@@ -1441,6 +1441,10 @@ describe('/api/content', () => {
       assert.equal(rowIn(await list.open({ url: '/about/' })).columnSpan, 2);
       await assert.rejects(published(live), /Someone else saved/, 'a change of a block is not published unseen');
 
+      const { page: typed, openedAt, blocks } = { page: { ...live.page, text: `${document.text}\n\nMore` }, ...versionOf(live) };
+      await assert.rejects(list.save({ page: typed, openedAt, blocks }), /Someone else saved/, 'nor after a save of only the text');
+      await assert.rejects(save(again, changed(rowIn(again), { '@type': 'WebPage', blockType: 'x/y' })), /keeps its type/);
+
       const taken = await list.save({ page: { ...again.page, text: 'Hello' }, openedAt: again.page.dateModified });
       const stale = await save(taken, changed(rowIn(live), { columnSpan: 4 }), document.text);
       const [copyId] = blockIdsOf(stale.page);
