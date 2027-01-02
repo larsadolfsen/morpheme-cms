@@ -1,4 +1,3 @@
-import { motionTiming, type MotionScheme } from '@morphemecms/cms/lib/motion';
 import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs';
 
 /** A part of the page: the boxes it's drawn as, and the panel around it, which grows and shrinks with what it holds. */
@@ -17,9 +16,14 @@ const bottomOf = (boxes: HTMLElement[]) => Math.max(...boxes.map((el) => el.getB
 /** Picks up the parts `first` to `last` of a page, with what `layer` draws over them, and lets the other parts make room. */
 export function liftParts(parts: Part[], first: number, last: number, layer: HTMLElement) {
   const view = layer.ownerDocument.defaultView!;
-  const spring = motionTiming('spatial', 'default', layer.ownerDocument.documentElement.dataset.motionScheme as MotionScheme);
+  const spring = view.getComputedStyle(layer).getPropertyValue('--mo-sys-motion-spring-default-spatial').trim();
+  const [time] = spring.split(' ', 1);
   const isStill = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const timing = { ...spring, ...(isStill && { duration: 0 }), fill: 'forwards' } as const;
+  const timing = {
+    duration: isStill ? 0 : parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),
+    easing: spring.slice(time.length).trim(),
+    fill: 'forwards',
+  } as const;
   const isLifted = (at: number) => at >= first && at <= last;
   const order = parts.flatMap(({ boxes, gap }, at) => (at === first || (boxes.length && !gap && !isLifted(at)) ? [at] : []));
   const place = order.indexOf(first);

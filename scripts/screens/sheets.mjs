@@ -2165,6 +2165,11 @@ async function checkEditorPageDrag(width) {
   if (!text.includes(`<!-- Not drawn -->\n\n${two}\n\n${one}\n\n`))
     problems.push(`${label}: dragged past the next block, the text is ${text}`);
   if (!held || !shown) problems.push(`${label}: a block is gone while another one is dragged`);
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await page.keyboard.press('ControlOrMeta+z');
+  await release();
+  if (!(await undo.isEnabled())) problems.push(`${label}: Undo while a block is held also undoes the change before it`);
   await undo.click();
   const back = await savedText();
   if (back !== opened.page.text) problems.push(`${label}: Undo after a drag gives ${back}`);
@@ -2184,6 +2189,26 @@ async function checkEditorPageDrag(width) {
   await release();
   const last = await savedText();
   if (!last.endsWith('Last.\n\n::block{#one}')) problems.push(`${label}: a block dragged to the end of the page gives ${last}`);
+  await undo.click();
+  let refuse;
+  const refused = new Promise((resolve) => (refuse = resolve));
+  await page.route(`${site}/api/content/documents`, async (r) => {
+    await refused;
+    return r.fulfill({ status: r.request().postDataJSON().action === 'save' ? 409 : 500, contentType: 'application/json', body: '{}' });
+  });
+  await page.keyboard.press('ControlOrMeta+s');
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  refuse();
+  await page.waitForTimeout(1000);
+  await release();
+  if (await frame.locator('[data-dragged]').count()) problems.push(`${label}: a save conflict leaves a dragged block in the air`);
+  const order = () => blocks.evaluateAll((all) => all.map((el) => el.dataset.block).join());
+  const before = await order();
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await release();
+  if ((await order()) === before) problems.push(`${label}: no block can be dragged after a save conflict`);
   await context.close();
 }
 

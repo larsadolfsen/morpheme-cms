@@ -227,7 +227,7 @@ export async function startTyping(
   let picked: Picked | null = null;
   let chosen: string[] = [];
   let blocks: Typed['blocks'] = [];
-  let lift: (ReturnType<typeof liftParts> & { ids: string[]; by: number }) | null = null;
+  let lift: (ReturnType<typeof liftParts> & { ids: string[]; by: number; isDropped?: boolean }) | null = null;
   let stands: Typed['chosen'] = null;
   let actions: ReturnType<typeof actionsNow> | null = null;
   let now: { name: string; text: string | undefined };
@@ -358,15 +358,20 @@ export async function startTyping(
     quietly(() => run(view.state, view.dispatch));
     view.focus();
   };
-  /** Ends a drag at once: a block that isn't dropped yet is back where it was. */
+  const tellNotMoved = (ids: string[]) =>
+    announce(ids.length === 1 ? t.text.blockNotMoved(nameOf(ids[0])) : t.text.blocksNotMoved(ids.length));
+  /** Ends a drag at once. Gives whether that put back blocks that weren't dropped yet. */
   const land = () => {
-    if (!lift) return;
+    if (!lift || !doc.defaultView) return false;
+    const { ids, isDropped } = lift;
     lift.land();
     lift = null;
     tell();
+    if (!isDropped) tellNotMoved(ids);
+    return !isDropped;
   };
   const step = (from: Step[], to: Step[], run: 'undo' | 'redo') => {
-    land();
+    if (land()) return;
     const last = from.pop();
     if (!last) return;
     last[run]();
@@ -449,7 +454,7 @@ export async function startTyping(
   const tellMoved = (ids: string[], by: number, { place, of }: { place: number; of: number }) =>
     announce(ids.length === 1 ? t.text.blockMoved(nameOf(ids[0]), place, of) : t.text.blocksMoved(ids.length, by < 0));
   const move = (by: -1 | 1) => {
-    land();
+    if (land()) return;
     const plan = planOf(chosen, by);
     if (!plan.ok) return;
     make(plan, chosen);
@@ -472,6 +477,7 @@ export async function startTyping(
       return { boxes, home: homeAt(mark, to), gap, locked: !!id && isLocked(id) };
     });
   const pickUp = (ids: string[]) => {
+    if (isOff()) return;
     const plan = planOf(ids, 0);
     if (!plan.ok) return;
     active?.dom.blur();
@@ -492,9 +498,10 @@ export async function startTyping(
   const drop = async (cancelled: boolean) => {
     if (!lift) return;
     const own = lift;
+    own.isDropped = true;
     const { ids, by, settle } = own;
     const plan = planOf(ids, by);
-    if (cancelled) announce(ids.length === 1 ? t.text.blockNotMoved(nameOf(ids[0])) : t.text.blocksNotMoved(ids.length));
+    if (cancelled) tellNotMoved(ids);
     const moves = !cancelled && by && plan.ok;
     await settle(
       moves
@@ -545,7 +552,7 @@ export async function startTyping(
       () => chosen,
     );
   const remove = (ids = chosen) => {
-    land();
+    if (land()) return;
     const { removed } = removal(onPage(), ids, template);
     if (isOff() || !removed.length) return;
     chosen = chosen.filter((id) => !removed.includes(id));
