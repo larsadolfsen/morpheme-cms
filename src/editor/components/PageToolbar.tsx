@@ -9,6 +9,7 @@ export function PageToolbar({
   frame,
   label,
   docked,
+  hidden,
   onScroll,
   children,
 }: {
@@ -16,6 +17,7 @@ export function PageToolbar({
   frame: HTMLIFrameElement;
   label: string;
   docked?: boolean;
+  hidden?: boolean;
   onScroll?: () => void;
   children: ReactNode;
 }) {
@@ -27,7 +29,7 @@ export function PageToolbar({
       ref={part}
       label={label}
       kind="floating"
-      style={{ position: 'absolute', margin: 'var(--mo-ref-space-200)' }}
+      style={{ position: 'absolute', margin: 'var(--mo-ref-space-200)', visibility: hidden ? 'hidden' : undefined }}
       onMouseDown={(e: MouseEvent) => e.preventDefault()}
     >
       {children}

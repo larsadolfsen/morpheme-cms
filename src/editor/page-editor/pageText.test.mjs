@@ -274,6 +274,20 @@ test('selected blocks that stand together move together', () => {
   assert.deepEqual([into, at], ['text', 7]);
 });
 
+test('a dragged block lands several parts away, in the section it is dropped in, and never past a locked one', () => {
+  const text = '# About\n\nHello\n\n::block{#b1}\n\n## Hours\n\nOpen\n\n::block{#b2}\n\nBye';
+  const there = '# About\n\nHello\n\n## Hours\n\nOpen\n\n::block{#b2}\n\n::block{#b1}\n\nBye';
+  for (const places of [undefined, ['heading', 'intro', 'text']]) {
+    assert.equal(moving(text, ['b1'], 3, places), there);
+    assert.equal(moving(there, ['b1'], -3, places), text);
+  }
+  const isLocked = (id) => id === 'b2';
+  const locked = (ids, by) => changing(text, undefined, (opened, docs) => opened.move(docs, ids, by, isLocked));
+  assert.equal(locked(['b1'], 3), 'locked');
+  assert.equal(locked(['b2'], 1), 'locked');
+  assert.match(locked(['b1'], 2), /Open\n\n::block\{#b1\}\n\n::block\{#b2\}/);
+});
+
 test('a section color that no heading follows never reaches a heading when a block moves or goes', () => {
   const color = '<div data-section="primary"></div>';
   const text = `Hi\n\n${color}\n\n::block{#b1}\n\n## Hours\n\nOpen`;

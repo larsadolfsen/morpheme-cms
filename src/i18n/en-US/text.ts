@@ -106,6 +106,8 @@ export const text = {
   blocksNotPasted: (names: string[]) => `This page can’t have another block like this: ${names.join(', ')}`,
   blockMoved: (name: string, place: number, of: number) => `${name} moved to place ${place} of ${of}`,
   blocksMoved: (count: number, up: boolean) => `${count} blocks moved ${up ? 'up' : 'down'}`,
+  blockNotMoved: (name: string) => `${name} not moved`,
+  blocksNotMoved: (count: number) => `${count} blocks not moved`,
   blockRemoved: (name: string) => `${name} removed`,
   blocksRemoved: (count: number) => `${count} blocks removed`,
   focusInText: 'Focus is in the text.',
@@ -123,6 +125,7 @@ export const text = {
     `Remove ${count} ${count === 1 ? 'block' : 'blocks'} (${names.join(', ')})?${kept.length ? ` ${kept.join(', ')} ${kept.length === 1 ? 'stays' : 'stay'}, as the page needs ${kept.length === 1 ? 'it' : 'them'}.` : ''} Undo brings ${count === 1 ? 'it' : 'them'} back.`,
   blockOf: (name: string, place: number, of: number) => `${name} ${place} of ${of}`,
   dragBlock: (name: string) => `Drag ${name} to move it`,
+  dragBlocks: (count: number) => `Drag ${count} blocks to move them`,
   typeHere: 'Write text here…',
   emptyHint: 'Type text, or tap Insert to add a block.',
 };

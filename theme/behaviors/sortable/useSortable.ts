@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { HOLD, canPress, edgeScroll, movedAway } from '../long-press/longPressRules.mjs';
 import { dragSteps } from './blockDrag.mjs';
+import { dragGesture } from './dragGesture';
 import { blockOf, moveInfo, placeAt, placeOf, type SortMove, type SortRow } from './moveTree.mjs';
 
 const LEVEL = 48;
@@ -16,15 +16,8 @@ export type SortOptions = {
   say: (info: SortInfo) => void;
 };
 
-type Press = { id: string; pointer: number; x: number; y: number; timer?: ReturnType<typeof setTimeout> };
-
 type Drag = {
   id: string;
-  pointer: number;
-  startX: number;
-  startY: number;
-  x: number;
-  y: number;
   rows: SortRow[];
   items: HTMLElement[];
   parents: number[];
@@ -35,10 +28,6 @@ type Drag = {
   extent: number;
   reach: [number, number];
   dir: number;
-  box: HTMLElement | null;
-  scroll: number;
-  frame: number;
-  drawn: string;
   containers: Set<number>;
   to: SortMove & { at: number; depth: number };
 };
@@ -83,19 +72,13 @@ function measure(root: HTMLElement, id: string) {
 }
 
 function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: (id: string | null) => void) {
-  let press: Press | null = null;
   let run: Drag | null = null;
-  let hush: ReturnType<typeof setTimeout> | undefined;
 
-  const follow = () => {
+  const follow = (dx: number, dy: number) => {
     if (!run) return;
     const { start, size, extent } = run;
-    const drawn = `${run.x} ${run.y} ${scrolled(run.box)}`;
-    if (drawn === run.drawn) return;
-    run.drawn = drawn;
-    const dy = run.y - run.startY + scrolled(run.box) - run.scroll;
     const at = start + dragSteps(run.centres, start, run.centres[start]! + dy);
-    const depth = run.rows[start]!.depth + Math.trunc(((run.x - run.startX) * run.dir) / LEVEL);
+    const depth = run.rows[start]!.depth + Math.trunc((dx * run.dir) / LEVEL);
     const to = placeAt(run.rows, run.id, at, depth, options.current.levels ?? 0);
     if (to) run.to = { ...to, at };
     const resized = new Map<number, number>();
@@ -129,54 +112,24 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     run.items[start]!.style.marginInlineStart = moved ? `calc(${moved} * var(--mo-comp-list-expand-padding-inline, 1rem))` : '';
   };
 
-  const tick = () => {
-    if (!run) return;
-    const bounds = run.box?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight };
-    const step = edgeScroll(run.y, bounds.top, bounds.bottom);
-    if (step) (run.box ?? window).scrollBy(0, step);
-    follow();
-    run.frame = requestAnimationFrame(tick);
-  };
-
-  const lift = () => {
-    if (!press) return;
-    const { id, pointer, x, y } = press;
-    release();
+  const lift = (id: string) => {
     const found = measure(root, id);
     const box = scrollerOf(root);
-    const now = placeOf(found.rows, id)!;
     run = {
       ...found,
       id,
-      pointer,
-      startX: x,
-      startY: y,
-      x,
-      y,
-      box,
-      scroll: scrolled(box),
       dir: getComputedStyle(root).direction === 'rtl' ? -1 : 1,
-      frame: 0,
-      drawn: '',
-      to: { ...now, at: found.start, depth: found.rows[found.start]!.depth },
+      to: { ...placeOf(found.rows, id)!, at: found.start, depth: found.rows[found.start]!.depth },
     };
-    root.setPointerCapture(pointer);
     root.style.height = `${root.getBoundingClientRect().height}px`;
     root.dataset.sorting = '';
     run.items[run.start]!.dataset.dragged = '';
-    window.addEventListener('click', swallow, true);
     lifted(id);
-    run.frame = requestAnimationFrame(tick);
-  };
-
-  const swallow = (e: MouseEvent) => {
-    if (!e.detail) return;
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  const unswallow = () => window.removeEventListener('click', swallow, true);
-  const quiet = () => {
-    hush = setTimeout(unswallow, 100);
+    return {
+      at: () => scrolled(box),
+      by: (step: number) => (box ?? window).scrollBy(0, step),
+      bounds: () => box?.getBoundingClientRect() ?? { top: 0, bottom: window.innerHeight },
+    };
   };
 
   const settle = (id: string, from: DOMRect) => {
@@ -197,17 +150,15 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     });
   };
 
-  const end = (cancelled: boolean) => {
+  const drop = (cancelled: boolean) => {
     if (!run) return;
-    const { id, rows, start, items, to, frame, pointer } = run;
+    const { id, rows, start, items, to } = run;
     const from = items[start]!.querySelector(ROW)!.getBoundingClientRect();
-    cancelAnimationFrame(frame);
     run = null;
     for (const el of items) el.style.translate = el.style.height = el.style.marginInlineStart = '';
     root.style.height = '';
     delete items[start]!.dataset.dragged;
     delete root.dataset.sorting;
-    if (root.hasPointerCapture(pointer)) root.releasePointerCapture(pointer);
     lifted(null);
     const was = placeOf(rows, id)!;
     const moved = !cancelled && (to.parent !== was.parent || to.before !== was.before);
@@ -216,104 +167,13 @@ function sortable(root: HTMLElement, options: { current: SortOptions }, lifted: 
     settle(id, from);
   };
 
-  const release = () => {
-    clearTimeout(press?.timer);
-    press = null;
-  };
-
-  const down = (e: PointerEvent) => {
-    if (run || press || e.button !== 0) return;
-    clearTimeout(hush);
-    unswallow();
-    const target = e.target as Element;
+  const grip = (target: Element) => {
     const handle = target.closest('[data-sortable-handle]');
     const item = (handle ?? target.closest(ROW))?.closest('li');
-    if (!item || (!handle && (!canPress(e.pointerType, e.isPrimary) || target.closest(NOT_A_GRIP)))) return;
-    press = { id: rowId(item), pointer: e.pointerId, x: e.clientX, y: e.clientY };
-    if (handle) e.preventDefault();
-    else
-      press.timer = setTimeout(() => {
-        navigator.vibrate?.(10);
-        lift();
-      }, HOLD);
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', cancel);
+    return item && (handle || !target.closest(NOT_A_GRIP)) ? { id: rowId(item), handle: !!handle } : null;
   };
 
-  const unlisten = () => {
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', cancel);
-  };
-
-  const move = (e: PointerEvent) => {
-    if (press?.pointer === e.pointerId && movedAway(press, e.clientX, e.clientY)) {
-      if (press.timer === undefined) lift();
-      else {
-        release();
-        unlisten();
-      }
-    }
-    if (run?.pointer === e.pointerId) {
-      run.x = e.clientX;
-      run.y = e.clientY;
-    }
-  };
-
-  const stop = (e: PointerEvent, cancelled: boolean) => {
-    if (e.pointerId !== (run?.pointer ?? press?.pointer)) return;
-    release();
-    if (run) {
-      end(cancelled);
-      quiet();
-    }
-    unlisten();
-  };
-  const up = (e: PointerEvent) => stop(e, false);
-  const cancel = (e: PointerEvent) => stop(e, true);
-
-  const escape = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || !run) return;
-    e.preventDefault();
-    e.stopPropagation();
-    end(true);
-    unlisten();
-    window.addEventListener('pointerup', quiet, { once: true });
-  };
-
-  const lost = (e: PointerEvent) => {
-    if (e.target === root) cancel(e);
-  };
-  const hold = (e: Event) => {
-    if ((run || press?.timer !== undefined) && e.cancelable) e.preventDefault();
-  };
-  const scroll = (e: TouchEvent) => {
-    if (run && e.cancelable) e.preventDefault();
-  };
-  const native = (e: Event) => e.preventDefault();
-
-  root.addEventListener('pointerdown', down);
-  root.addEventListener('lostpointercapture', lost);
-  root.addEventListener('contextmenu', hold);
-  root.addEventListener('dragstart', native);
-  root.addEventListener('touchmove', scroll, { passive: false });
-  window.addEventListener('keydown', escape, true);
-  return () => {
-    release();
-    if (run) cancelAnimationFrame(run.frame);
-    run = null;
-    unlisten();
-    clearTimeout(hush);
-    unswallow();
-    window.removeEventListener('pointerup', quiet);
-    window.removeEventListener('keydown', escape, true);
-    root.removeEventListener('pointerdown', down);
-    root.removeEventListener('lostpointercapture', lost);
-    root.removeEventListener('contextmenu', hold);
-    root.removeEventListener('dragstart', native);
-    root.removeEventListener('touchmove', scroll);
-  };
+  return dragGesture(root, { grip, lift, follow, drop });
 }
 
 export function useSortable(options: SortOptions) {

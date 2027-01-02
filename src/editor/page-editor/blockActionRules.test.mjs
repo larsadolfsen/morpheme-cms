@@ -42,6 +42,9 @@ test('selected blocks move together past one part, not apart, not past an edge o
   assert.deepEqual(groupMove(parts, [0, 3], 1), { ok: false, why: 'apart' });
   assert.deepEqual(groupMove(parts, [0], -1), { ok: false, why: 'edge' });
   assert.deepEqual(groupMove(parts, [4], 1), { ok: false, why: 'locked' });
+  assert.deepEqual(groupMove(parts, [5], -1), { ok: false, why: 'locked' });
+  assert.deepEqual(groupMove(parts, [4], -3), { ok: true, first: 4, last: 4, past: 0, places: [0] });
+  assert.deepEqual(groupMove(parts, [0], 4), { ok: false, why: 'locked' });
 });
 
 test('the last shown block of a kind the page needs stays, and a kind at its limit or not allowed gets no copy', () => {
