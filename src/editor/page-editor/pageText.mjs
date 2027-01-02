@@ -19,7 +19,7 @@ import { titleFromH1 } from './titleH1.mjs';
  * @typedef {{ mark: Mark, doc: Node, allows: (doc: Node, before: Node) => boolean, topLevel: number }} Region
  * @typedef {{ mark: Mark, from: number, to: number, id?: string, gap: boolean }} Place
  * @typedef {{ cuts: { mark: Mark, from: number, to: number }[], into?: Mark, at?: number, parts?: Node[] }} Change what is taken out, and where it or these `parts` go in
- * @typedef {Change & { ok: true, into: Mark, at: number, first: number, last: number, past: number, place: number, of: number }} Move the places `first`..`last` go past the place `past`
+ * @typedef {Change & { ok: true, into: Mark, at: number, first: number, last: number, after: number, place: number, of: number }} Move the places `first`..`last` go after the place `after`
  */
 
 const MARKDOWN = unified().use(remarkParse).use(remarkGfm);
@@ -390,7 +390,7 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
       );
       if (!plan.ok) return plan;
       const span = places.slice(plan.first, plan.last + 1);
-      const after = places[by < 0 ? plan.past - 1 : plan.past];
+      const after = by < 0 ? plan.past - 1 : plan.past;
       const isPart = ({ gap }) => !gap;
       return {
         ok: true,
@@ -398,11 +398,11 @@ export function pageText(page, places, isPlaced, ctx, htmlOf) {
           const own = span.filter((place) => place.mark === mark);
           return own.length ? [{ mark, from: own[0].from, to: own.at(-1).to }] : [];
         }),
-        into: after?.mark ?? places[0].mark,
-        at: after?.to ?? 0,
+        into: (places[after] ?? places[0]).mark,
+        at: places[after]?.to ?? 0,
         first: plan.first,
         last: plan.last,
-        past: plan.past,
+        after,
         place: places.slice(0, plan.first).filter(isPart).length + 1 + by,
         of: places.filter(isPart).length,
       };

@@ -9,7 +9,7 @@ import { DOMParser as ClipboardParser, type Node } from '@milkdown/kit/prose/mod
 import { EditorState, Plugin, Selection, type Transaction } from '@milkdown/kit/prose/state';
 import { Decoration, DecorationSet, EditorView } from '@milkdown/kit/prose/view';
 import checkIcon from 'virtual:icon/check';
-import { dragGesture } from '@theme/behaviors/sortable/dragGesture';
+import { dragGesture, type DragOptions } from '@theme/behaviors/sortable/dragGesture';
 import { announce } from '../../../lib/announce';
 import { blockIdsOf, isBlockRow } from '../../../lib/blocks.mjs';
 import { isHeldRow } from '../../../lib/storage/markdownExport.mjs';
@@ -46,7 +46,7 @@ export type Typed = PostTop & {
   /** The image or the date that is being changed, in the frame's window. */
   picked: { mark: Picked; place: Place } | null;
   /** The page's blocks, where each stands in `Typing`'s `layer`. */
-  blocks: (Place & { id: string; name: string; selected: boolean })[];
+  blocks: (Place & { id: string; name: string; selected: boolean; dragged?: true })[];
   /** Whether a block is in the air. */
   dragging: boolean;
   /** Where the selected blocks stand together, in the frame's window, why they can't move, or can't move up or down, whether they can be copied and cut, whether
@@ -78,6 +78,8 @@ export type Typing = {
   move: (by: -1 | 1) => void;
   /** Lets a button outside the page drag the selected blocks. */
   handle: (button: HTMLElement) => () => void;
+  /** Ends a drag at once. */
+  land: () => void;
   /** Puts a copy of the selected block right after it. */
   duplicate: () => Promise<void>;
   /** Puts the selected blocks on the clipboard, and with `cuts` takes them out of the page, except those it needs. */
@@ -251,10 +253,12 @@ export async function startTyping(
   layer.dataset.editor = 'blocks';
   const viewOf = (mark: string) => views[regions.findIndex((region) => region.mark === mark)];
   const docs = () => Object.fromEntries(regions.map(({ mark }, at) => [mark, views[at].state.doc]));
-  const blocksNow = () => {
+  const boxesOfBlock = ({ mark, to }: { mark: string; to: number }) => boxesOf(viewOf(mark).nodeDOM(to - 1) as HTMLElement);
+  const blocksNow = (): Typed['blocks'] => {
     const from = layer.getBoundingClientRect();
-    return text.blocks(docs()).flatMap(({ mark, to, id }) => {
-      const boxes = boxesOf(viewOf(mark).nodeDOM(to - 1) as HTMLElement);
+    return text.blocks(docs()).flatMap((block) => {
+      const { id } = block;
+      const boxes = boxesOfBlock(block);
       if (!boxes.length) return [];
       const { top, bottom, left, right } = around(boxes.map((el) => el.getBoundingClientRect()));
       const place = { top: top - from.top, bottom: bottom - from.top, left: left - from.left, right: right - from.left };
@@ -274,7 +278,8 @@ export async function startTyping(
     const plan = planOf(chosen, by);
     if (plan.ok) return undefined;
     if (plan.why === 'edge') return t.text[by < 0 ? 'moveAtTop' : 'moveAtBottom'];
-    return t.text[plan.why === 'apart' ? 'moveApart' : 'moveLocked'];
+    if (plan.why === 'apart') return t.text.moveApart;
+    return chosen.some(isLocked) ? t.text.stuckLocked : t.text.moveLocked;
   };
   const actionsNow = () => {
     const here = onPage();
@@ -353,8 +358,16 @@ export async function startTyping(
     quietly(() => run(view.state, view.dispatch));
     view.focus();
   };
+  /** Ends a drag at once: a block that isn't dropped yet is back where it was. */
+  const land = () => {
+    if (!lift) return;
+    lift.land();
+    lift = null;
+    tell();
+  };
   const step = (from: Step[], to: Step[], run: 'undo' | 'redo') => {
-    const last = lift ? undefined : from.pop();
+    land();
+    const last = from.pop();
     if (!last) return;
     last[run]();
     to.push(last);
@@ -436,12 +449,13 @@ export async function startTyping(
   const tellMoved = (ids: string[], by: number, { place, of }: { place: number; of: number }) =>
     announce(ids.length === 1 ? t.text.blockMoved(nameOf(ids[0]), place, of) : t.text.blocksMoved(ids.length, by < 0));
   const move = (by: -1 | 1) => {
+    land();
     const plan = planOf(chosen, by);
-    if (lift || !plan.ok) return;
+    if (!plan.ok) return;
     make(plan, chosen);
     tellMoved(chosen, by, plan);
   };
-  const isOff = () => !!lift || doc.body.inert || !doc.defaultView;
+  const isOff = () => doc.body.inert || !doc.defaultView;
   const homeAt = (mark: string, pos: number) => {
     if (mark === 'intro') return placeOf('intro')!.closest('section') ?? undefined;
     const $pos = viewOf(mark).state.doc.resolve(pos);
@@ -462,9 +476,7 @@ export async function startTyping(
     if (!plan.ok) return;
     active?.dom.blur();
     lift = { ...liftParts(partsNow(), plan.first, plan.last, layer), ids, by: 0 };
-    layer.toggleAttribute('data-sorting', true);
-    for (const el of layer.querySelectorAll<HTMLElement>('[data-block]'))
-      el.toggleAttribute('data-dragged', ids.includes(el.dataset.block!));
+    blocks = blocks.map((block) => ({ ...block, dragged: ids.includes(block.id) || undefined }));
     tellPlaces();
   };
   const follow = (dy: number) => {
@@ -475,11 +487,12 @@ export async function startTyping(
     const plan = planOf(lift.ids, by);
     if (!plan.ok) return;
     lift.by = by;
-    lift.makeRoom(by < 0 ? plan.past - 1 : plan.past, homeAt(plan.into, plan.at));
+    lift.makeRoom(plan.after, homeAt(plan.into, plan.at));
   };
   const drop = async (cancelled: boolean) => {
     if (!lift) return;
-    const { ids, by, settle } = lift;
+    const own = lift;
+    const { ids, by, settle } = own;
     const plan = planOf(ids, by);
     if (cancelled) announce(ids.length === 1 ? t.text.blockNotMoved(nameOf(ids[0])) : t.text.blocksNotMoved(ids.length));
     const moves = !cancelled && by && plan.ok;
@@ -488,39 +501,51 @@ export async function startTyping(
         ? () => {
             make(plan, ids);
             tellMoved(ids, by, plan);
-            return partsNow()
-              .slice(plan.first + by, plan.last + by + 1)
-              .flatMap(({ boxes }) => boxes);
+            return text
+              .blocks(docs())
+              .filter(({ id }) => ids.includes(id!))
+              .flatMap(boxesOfBlock);
           }
         : undefined,
     );
-    lift = null;
-    layer.toggleAttribute('data-sorting', false);
-    if (!isOff()) tell();
+    if (lift === own) land();
   };
-  const windows = [window, doc.defaultView!];
-  const handle = (button: HTMLElement) => {
-    const frame = doc.defaultView!.frameElement as HTMLElement;
-    const scale = () => frame.getBoundingClientRect().width / frame.offsetWidth;
+  /** Lets blocks be dragged by `root`, in the page or around its frame, which can be drawn smaller than the page is. */
+  const drags = (root: HTMLElement, grip: DragOptions['grip'], idsOf: (id: string) => string[]) => {
+    const view = doc.defaultView!;
+    const frame = view.frameElement as HTMLElement;
+    const isInside = root.ownerDocument === doc;
+    let scale = 1;
     return dragGesture(
-      button,
+      root,
       {
-        grip: () => (isOff() ? null : { id: chosen[0], handle: true }),
-        lift: () => {
-          pickUp(chosen);
+        grip: (target) => {
+          land();
+          return isOff() ? null : grip(target);
+        },
+        lift: (id) => {
+          pickUp(idsOf(id));
+          if (!isInside) scale = frame.getBoundingClientRect().width / frame.offsetWidth;
           return {
-            at: () => doc.defaultView!.scrollY * scale(),
-            by: (step) => doc.defaultView!.scrollBy(0, step),
-            bounds: () => frame.getBoundingClientRect(),
+            at: () => view.scrollY * scale,
+            by: (step) => view.scrollBy(0, step / scale),
+            bounds: () => (isInside ? { top: 0, bottom: view.innerHeight } : frame.getBoundingClientRect()),
           };
         },
-        follow: (_, dy) => follow(dy / scale()),
+        follow: (_, dy) => follow(dy / scale),
         drop,
       },
-      windows,
+      [window, view],
     );
   };
+  const handle = (button: HTMLElement) =>
+    drags(
+      button,
+      () => ({ id: chosen[0], handle: true }),
+      () => chosen,
+    );
   const remove = (ids = chosen) => {
+    land();
     const { removed } = removal(onPage(), ids, template);
     if (isOff() || !removed.length) return;
     chosen = chosen.filter((id) => !removed.includes(id));
@@ -532,6 +557,7 @@ export async function startTyping(
   const put = async (ids: string[], behind: () => string[] | null) => {
     ids.forEach((id) => kinds.set(id, kindOf(id)));
     await Promise.all(ids.map((id) => drawPart(`::block{#${id}}`)));
+    land();
     const after = behind();
     if (isOff() || !after) return false;
     const caret = active && { mark: regions[views.indexOf(active)].mark, pos: active.state.selection.head };
@@ -666,10 +692,10 @@ export async function startTyping(
   });
   for (const mark of picks) placeOf(mark)!.addEventListener('click', () => pick(mark));
   doc.addEventListener('pointerdown', ({ target }) => picked && !placeOf(picked)!.contains(target as Element) && pick(null));
-  const moved = () => (selected || picked || chosen.length) && tellPlaces();
+  const moved = () => !lift && (selected || picked || chosen.length) && tellPlaces();
   doc.addEventListener('scroll', moved, { passive: true });
   doc.addEventListener('load', tell, { capture: true });
-  const sizes = new ResizeObserver(tell);
+  const sizes = new ResizeObserver(() => lift || tell());
   for (const place of [doc.body, ...mounts, ...picks.map((mark) => placeOf(mark)!)]) sizes.observe(place);
   const isForPage = (e: Event) =>
     !e.defaultPrevented &&
@@ -702,25 +728,13 @@ export async function startTyping(
       move(by);
     } else undoes(e);
   };
-  const endPress = dragGesture(
+  const endPress = drags(
     layer,
-    {
-      grip: (target) => {
-        const id = target.closest<HTMLElement>('[data-block]')?.dataset.block;
-        return id && !isOff() && !isLocked(id) ? { id, handle: false } : null;
-      },
-      lift: (id) => {
-        pickUp(chosen.includes(id) && planOf(chosen, 0).ok ? chosen : [id]);
-        return {
-          at: () => doc.defaultView!.scrollY,
-          by: (step) => doc.defaultView!.scrollBy(0, step),
-          bounds: () => ({ top: 0, bottom: doc.defaultView!.innerHeight }),
-        };
-      },
-      follow: (_, dy) => follow(dy),
-      drop,
+    (target) => {
+      const id = target.closest<HTMLElement>('[data-block]')?.dataset.block;
+      return id && !isLocked(id) ? { id, handle: false } : null;
     },
-    windows,
+    (id) => (chosen.includes(id) && planOf(chosen, 0).ok ? chosen : [id]),
   );
   const clipboardEvents = regions.length ? (['copy', 'cut', 'paste'] as const) : [];
   for (const place of [doc, document]) {
@@ -744,6 +758,7 @@ export async function startTyping(
     select,
     move,
     handle,
+    land,
     duplicate,
     copy: (cuts) => copy((lines) => navigator.clipboard.writeText(lines), cuts),
     canPaste,

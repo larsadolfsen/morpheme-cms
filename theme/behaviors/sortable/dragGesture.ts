@@ -36,6 +36,8 @@ export function dragGesture(
   let press: Press | null = null;
   let run: Run | null = null;
   let hush: ReturnType<typeof setTimeout> | undefined;
+  let following = new AbortController();
+  const unlisten = () => following.abort();
 
   const tick = () => {
     if (!run) return;
@@ -98,15 +100,12 @@ export function dragGesture(
         navigator.vibrate?.(10);
         pickUp();
       }, HOLD);
-    view.addEventListener('pointermove', move);
-    view.addEventListener('pointerup', up);
-    view.addEventListener('pointercancel', cancel);
-  };
-
-  const unlisten = () => {
-    view.removeEventListener('pointermove', move);
-    view.removeEventListener('pointerup', up);
-    view.removeEventListener('pointercancel', cancel);
+    following = new AbortController();
+    const { signal } = following;
+    view.addEventListener('pointermove', move, { signal });
+    view.addEventListener('pointerup', up, { signal });
+    view.addEventListener('pointercancel', cancel, { signal });
+    for (const each of windows) each.addEventListener('keydown', escape, { capture: true, signal });
   };
 
   const move = (e: PointerEvent) => {
@@ -151,17 +150,19 @@ export function dragGesture(
     if ((run || press?.timer !== undefined) && e.cancelable) e.preventDefault();
   };
   const scroll = (e: TouchEvent) => {
-    if (run && e.cancelable) e.preventDefault();
+    if ((run || (press && press.timer === undefined)) && e.cancelable) e.preventDefault();
   };
   const native = (e: Event) => e.preventDefault();
 
-  root.addEventListener('pointerdown', down);
-  root.addEventListener('lostpointercapture', lost);
-  root.addEventListener('contextmenu', hold);
-  root.addEventListener('dragstart', native);
-  root.addEventListener('touchmove', scroll, { passive: false });
-  for (const each of windows) each.addEventListener('keydown', escape, true);
+  const mounted = new AbortController();
+  const { signal } = mounted;
+  root.addEventListener('pointerdown', down, { signal });
+  root.addEventListener('lostpointercapture', lost, { signal });
+  root.addEventListener('contextmenu', hold, { signal });
+  root.addEventListener('dragstart', native, { signal });
+  root.addEventListener('touchmove', scroll, { passive: false, signal });
   return () => {
+    mounted.abort();
     release();
     if (run) view.cancelAnimationFrame(run.frame);
     run = null;
@@ -169,11 +170,5 @@ export function dragGesture(
     clearTimeout(hush);
     unswallow();
     view.removeEventListener('pointerup', quiet);
-    for (const each of windows) each.removeEventListener('keydown', escape, true);
-    root.removeEventListener('pointerdown', down);
-    root.removeEventListener('lostpointercapture', lost);
-    root.removeEventListener('contextmenu', hold);
-    root.removeEventListener('dragstart', native);
-    root.removeEventListener('touchmove', scroll);
   };
 }

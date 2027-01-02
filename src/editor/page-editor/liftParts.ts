@@ -1,3 +1,4 @@
+import { motionTiming, type MotionScheme } from '@morphemecms/cms/lib/motion';
 import { dragSteps, limitSteps } from '@theme/behaviors/sortable/blockDrag.mjs';
 
 /** A part of the page: the boxes it's drawn as, and the panel around it, which grows and shrinks with what it holds. */
@@ -13,34 +14,34 @@ const surfaceOf = (el: Element): string => {
 const topOf = (boxes: HTMLElement[]) => Math.min(...boxes.map((el) => el.getBoundingClientRect().top));
 const bottomOf = (boxes: HTMLElement[]) => Math.max(...boxes.map((el) => el.getBoundingClientRect().bottom));
 
-/** Picks up the parts `first` to `last` of a page, with what `layer` draws over them, and lets the other parts make room. Only animations move them,
- * because the editor of the text takes a changed attribute for an edit. */
+/** Picks up the parts `first` to `last` of a page, with what `layer` draws over them, and lets the other parts make room. */
 export function liftParts(parts: Part[], first: number, last: number, layer: HTMLElement) {
   const view = layer.ownerDocument.defaultView!;
-  const spring = view.getComputedStyle(layer).getPropertyValue('--mo-sys-motion-spring-default-spatial').trim();
+  const spring = motionTiming('spatial', 'default', layer.ownerDocument.documentElement.dataset.motionScheme as MotionScheme);
   const isStill = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const timing = {
-    duration: isStill ? 0 : parseFloat(spring),
-    easing: spring.slice(spring.indexOf(' ') + 1).trim(),
-    fill: 'forwards',
-  } as const;
+  const timing = { ...spring, ...(isStill && { duration: 0 }), fill: 'forwards' } as const;
   const isLifted = (at: number) => at >= first && at <= last;
-  const shown = parts.flatMap(({ boxes, gap }, at) => (boxes.length && !gap && !isLifted(at) ? [at] : []));
-  const before = shown.filter((at) => at < first).length;
-  const lifted = parts.slice(first, last + 1).flatMap(({ boxes }) => boxes);
+  const order = parts.flatMap(({ boxes, gap }, at) => (at === first || (boxes.length && !gap && !isLifted(at)) ? [at] : []));
+  const place = order.indexOf(first);
+  const isPart = ({ gap }: Part) => !gap;
+  const lifted = parts
+    .slice(first, last + 1)
+    .filter(isPart)
+    .flatMap(({ boxes }) => boxes);
   const [top, bottom] = [topOf(lifted), bottomOf(lifted)];
   const start = top + view.scrollY;
-  const middle = (at: number) => (topOf(parts[at].boxes) + bottomOf(parts[at].boxes)) / 2;
-  const centres = [...shown.slice(0, before).map(middle), (top + bottom) / 2, ...shown.slice(before).map(middle)];
-  const locks = [...shown.slice(0, before).map((at) => parts[at].locked), false, ...shown.slice(before).map((at) => parts[at].locked)];
+  const centres = order.map((at) => (at === first ? top + bottom : topOf(parts[at].boxes) + bottomOf(parts[at].boxes)) / 2);
+  const locks = order.map((at) => parts[at].locked);
   const all = parts.flatMap(({ boxes }) => boxes);
   const reach = [topOf(all) - top, bottomOf(all) - bottom];
 
-  const next = shown[before];
-  const until = next === undefined ? 0 : topOf(parts[next].boxes);
+  const [previous, next] = [parts[order[place - 1]], parts[order[place + 1]]];
+  const scrolled = view.scrollY;
+  const until = next ? topOf(next.boxes) : bottom;
   for (const el of lifted) el.style.position = 'absolute';
-  const room = next === undefined ? bottom - bottomOf(parts[shown[before - 1]]?.boxes ?? lifted) : until - topOf(parts[next].boxes);
+  const room = until - (next ? topOf(next.boxes) : bottomOf(previous?.boxes ?? lifted));
   for (const el of lifted) el.style.position = '';
+  view.scrollTo({ top: scrolled, behavior: 'instant' });
 
   const sizeOf = (el: HTMLElement) => {
     const { height, marginBlockEnd } = getComputedStyle(el);
@@ -101,31 +102,39 @@ export function liftParts(parts: Part[], first: number, last: number, layer: HTM
   const put = (boxes: HTMLElement[], y: number) => {
     for (const el of boxes) el.style.translate = y ? `0 ${y}px` : '';
   };
-  mark(lifted, true);
+  let held = lifted;
+  mark(held, true);
 
   return {
-    /** How many places they have moved when they are `dy` from where they stood. */
-    steps: (dy: number) => limitSteps(locks, before, dragSteps(centres, before, centres[before] + dy)),
+    /** How many parts they have moved past when they are `dy` from where they stood, also those that aren't drawn. */
+    steps: (dy: number) => {
+      const at = order[place + limitSteps(locks, place, dragSteps(centres, place, centres[place] + dy))];
+      return at < first ? -parts.slice(at, first).filter(isPart).length : parts.slice(last + 1, at + 1).filter(isPart).length;
+    },
     follow: (dy: number) => put([...lifted, layer], Math.min(reach[1], Math.max(reach[0], dy))),
     makeRoom,
-    /** Lets them glide to where they stand now: as the boxes that `place` gives, or back where they were. */
-    settle: async (place?: () => HTMLElement[]) => {
+    /** Lets them glide to where they stand now: as the boxes that `drop` gives, or back where they were. */
+    settle: async (drop?: () => HTMLElement[]) => {
       const from = topOf(lifted) + view.scrollY;
-      if (place) {
+      if (drop) {
         for (const animation of running.splice(0)) animation.cancel();
         mark(lifted, false);
       } else makeRoom(last, parts[first].home);
       put([...lifted, layer], 0);
-      const boxes = place?.() ?? lifted;
-      mark(boxes, true);
-      const to = place ? topOf(boxes) + view.scrollY : start;
+      held = drop?.() ?? lifted;
+      mark(held, true);
+      const to = drop ? topOf(held) + view.scrollY : start;
       const glides = [
-        ...boxes.map((el) => animate(el, { translate: [`0 ${from - to}px`, '0 0'] })),
+        ...held.map((el) => animate(el, { translate: [`0 ${from - to}px`, '0 0'] })),
         animate(layer, { translate: [`0 ${from - start}px`, `0 ${to - start}px`] }),
       ];
       await Promise.allSettled(glides.map(({ finished }) => finished));
+    },
+    /** Puts them where they stand now, at once. */
+    land: () => {
       for (const animation of running) animation.cancel();
-      mark(boxes, false);
+      put([...held, layer], 0);
+      mark(held, false);
     },
   };
 }

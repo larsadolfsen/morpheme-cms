@@ -88,6 +88,7 @@ export const text = {
   hideOnPage: 'Hide',
   moveApart: 'Select blocks that are next to each other to move them',
   moveLocked: 'A locked block is in the way',
+  stuckLocked: 'A locked block can’t be moved',
   moveAtTop: 'This block is already first',
   moveAtBottom: 'This block is already last',
   dragOff: 'Drag is off while several blocks are selected',

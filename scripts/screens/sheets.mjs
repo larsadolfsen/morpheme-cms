@@ -2077,13 +2077,15 @@ async function checkEditorPageDrag(width) {
   page.on('pageerror', (e) => problems.push(`${label}: ${e.message}`));
   await openEditor(page, site);
   const ids = ['one', 'two', 'three', 'four', 'five'];
+  const textOf = ([one, ...rest]) =>
+    ['First.', `::block{#${one}}`, '<!-- Not drawn -->', ...rest.map((id) => `::block{#${id}}`), 'Last.'].join('\n\n');
   const opened = {
     page: {
       '@type': 'WebPage',
       '@id': 'dragged',
       url: '/dragged/',
       name: 'Dragged',
-      text: `First.\n\n${ids.map((id) => `::block{#${id}}`).join('\n\n')}\n\nLast.`,
+      text: textOf(ids),
       dateModified: '2026-12-01T09:00:00.000Z',
     },
     rows: ids.map((id) => ({
@@ -2127,9 +2129,9 @@ async function checkEditorPageDrag(width) {
     for (const part of [0.5, 1]) await (touch ? finger('Move', x, y - 20 + 20 * part) : page.mouse.move(x, y - 20 + 20 * part));
     await page.waitForTimeout(100);
   };
-  const release = async () => {
+  const release = async (wait = 800) => {
     await (touch ? finger('End') : page.mouse.up());
-    await page.waitForTimeout(800);
+    await page.waitForTimeout(wait);
   };
   const savedText = async () => {
     const save = page.waitForRequest((r) => r.postDataJSON?.()?.action === 'save', { timeout: 5000 });
@@ -2158,13 +2160,20 @@ async function checkEditorPageDrag(width) {
   const held = await blocks.nth(1).boundingBox();
   await release();
   const shown = await blocks.first().boundingBox();
-  const order = ([a, ...rest]) => ['First.', ...rest.slice(0, 1), a, ...rest.slice(1), 'Last.'].join('\n\n');
   const text = await savedText();
-  if (text !== order(ids.map((id) => `::block{#${id}}`))) problems.push(`${label}: dragged past the next block, the text is ${text}`);
+  const [one, two] = ids.map((id) => `::block{#${id}}`);
+  if (!text.includes(`<!-- Not drawn -->\n\n${two}\n\n${one}\n\n`))
+    problems.push(`${label}: dragged past the next block, the text is ${text}`);
   if (!held || !shown) problems.push(`${label}: a block is gone while another one is dragged`);
   await undo.click();
   const back = await savedText();
   if (back !== opened.page.text) problems.push(`${label}: Undo after a drag gives ${back}`);
+  [x, y] = await press();
+  await to(x, y + height * 1.1);
+  await release(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.waitForTimeout(100);
+  if (await undo.isEnabled()) problems.push(`${label}: Undo does nothing while a dropped block still moves`);
   [x, y] = await press();
   const scrolled = () => frame.locator('html').evaluate(() => scrollY);
   const from = await scrolled();
