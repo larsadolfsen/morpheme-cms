@@ -573,7 +573,7 @@ export async function startTyping(
     !e.defaultPrevented &&
     !doc.body.inert &&
     doc.defaultView!.frameElement!.checkVisibility() &&
-    !(e.target as Element).closest('input:not([type=checkbox]), textarea, dialog, .mo-editor-side-sheet');
+    !(e.target as Element).closest('input:not([type=checkbox]), textarea, dialog, [data-side-sheet-container]');
   const onClipboard = (e: ClipboardEvent) => {
     const { clipboardData } = e;
     if (!clipboardData || !isForPage(e)) return;
