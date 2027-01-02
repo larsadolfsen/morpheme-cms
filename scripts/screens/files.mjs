@@ -178,6 +178,20 @@ async function checkFilesSelection() {
       const t0 = await tiles.nth(0).boundingBox();
       await hold(t0.x + 40, t0.y + 60);
       if ((await on(page)) !== 1) problems.push(`${label}: letting go of a hold where the mark comes up unselects the tile`);
+      await chip.click();
+      const [x2, y2] = await centre(0);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x2, y: y2 }] });
+      await page.waitForTimeout(750);
+      const [x3, y3] = await centre(1);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x3, y: y3 }] });
+      await page.waitForTimeout(100);
+      const dragged = await on(page);
+      const [x4, y4] = await centre(2);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await page.touchscreen.tap(x4, y4);
+      await page.waitForTimeout(300);
+      if (dragged !== 2) problems.push(`${label}: dragging after a hold selected ${dragged} tiles, not 2`);
+      if ((await on(page)) !== dragged + 1) problems.push(`${label}: a tap right after a drag does not select the tile`);
     } else {
       const [x0, y0] = await centre(0);
       await page.mouse.move(x0, y0);
