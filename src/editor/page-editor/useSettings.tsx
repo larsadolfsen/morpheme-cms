@@ -25,22 +25,21 @@ type Rows = Map<string, Row>;
 type Level = 'page' | 'block';
 
 const say = t.blockSettings.tabs;
-const PAGE_FIELDS = ['description'];
 
 function BlockSettings({
   row,
-  rows,
+  props,
   made,
   data,
   onChange,
 }: {
   row: Row;
-  rows: Rows;
+  props: BlockProps;
   made: SiteBlock;
   data: BlockData;
   onChange: (row: Row) => void;
 }) {
-  const shown = () => savedValue(made.fields, shownBlockOf(row, rows).block!.props);
+  const shown = () => savedValue(made.fields, props);
   const [values, setValues] = useState<BlockProps>(shown);
   const written = useRef(row);
   useEffect(() => {
@@ -70,6 +69,7 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
   const headlineId = useId();
   const isMedium = useAtLeast('medium');
   const isExpanded = useAtLeast('expanded');
+  const Sheet = isMedium ? ModalSideSheet : FullScreenDialog;
 
   const chosen = typed?.blocks.filter(({ selected }) => selected) ?? [];
   const id = chosen.length === 1 ? chosen[0].id : undefined;
@@ -77,16 +77,15 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
     setFollowed(id);
     setTapped(null);
   }
-  const row = id ? rows.get(id) : undefined;
-  const { made } = shownBlockOf(row, rows);
-  const block = made?.fields.length ? made : undefined;
-  const levels: Level[] = block ? ['page', 'block'] : ['page'];
-  const level = levels.find((each) => each === tapped) ?? levels.at(-1)!;
+  const row = isOpen && id ? rows.get(id) : undefined;
+  const { block, made } = shownBlockOf(row, rows);
+  const levels: Level[] = made?.fields.length ? ['page', 'block'] : ['page'];
+  const level: Level = made?.fields.length && tapped !== 'page' ? 'block' : 'page';
 
   useEffect(() => () => setOpen(false), [typing]);
   const isShown = isOpen && !!typing && !!typed;
   const groupOf = () => steps.current.change(typedIn()).group;
-  const headline = level === 'block' ? block!.label : t.common.parts.settings;
+  const headline = level === 'block' ? made!.label : t.common.parts.settings;
   const content = isShown && (
     <>
       <Tabs kind="primary" scrollable={false} label={say.label} onKeyDown={tabKeys(levels, level, setTapped)}>
@@ -99,10 +98,17 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
       <TabPanel id={tabsId} value={level}>
         <SheetBody inPane>
           {level === 'block' ? (
-            <BlockSettings key={id} row={row!} rows={rows} made={block!} data={data} onChange={(next) => typing.change(next, groupOf())} />
+            <BlockSettings
+              key={id}
+              row={row!}
+              props={block!.props}
+              made={made!}
+              data={data}
+              onChange={(next) => typing.change(next, groupOf())}
+            />
           ) : (
             <FieldList
-              fields={pageFields.filter(({ name }) => PAGE_FIELDS.includes(name))}
+              fields={pageFields.filter(({ name }) => name === 'description')}
               value={typed}
               onChange={(next) => typing.edit({ description: (next as Typed).description || undefined }, groupOf())}
             />
@@ -128,10 +134,12 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
   );
   const close = useCallback(async () => {
     const sheet = dialog.current;
-    if (!sheet) pane.close();
-    sheet?.close();
-    if (sheet) await siteSheetLeft(sheet);
-    if (!sheet?.open) setOpen(false);
+    if (sheet) {
+      sheet.close();
+      await siteSheetLeft(sheet);
+      if (sheet.open) return;
+    } else pane.close();
+    setOpen(false);
   }, []);
   useSheetBack(isShown, close, 'page-settings');
   return {
@@ -145,15 +153,10 @@ export function useSettings(typing: Typing | null, typed: Typed | null, rows: Ro
     panel: (
       <>
         {pane.portal}
-        {isShown && !isMedium && (
-          <FullScreenDialog dialog={dialog} headline={headline} onClose={close}>
+        {isShown && !isExpanded && (
+          <Sheet dialog={dialog} headline={headline} onClose={close}>
             {content}
-          </FullScreenDialog>
-        )}
-        {isShown && isMedium && !isExpanded && (
-          <ModalSideSheet dialog={dialog} headline={headline} onClose={close}>
-            {content}
-          </ModalSideSheet>
+          </Sheet>
         )}
       </>
     ),
