@@ -1331,7 +1331,7 @@ describe('/api/content', () => {
           ['First', 'Second'],
         ],
       );
-      const kept = await change(first, [card('first', 'Not its text'), card('unused', 'Unused')]);
+      const kept = await change(first, [card('unused', 'Unused')]);
       assert.deepEqual([kept.ids, names(kept)], [['first'], ['First']]);
       assert.equal((await gateway.get(writer, { id: 'unused' })).value, null);
 
@@ -1396,6 +1396,50 @@ describe('/api/content', () => {
       const lost = { ...gateway, history: async () => ({ ok: true, value: [{ data: null }] }) };
       const about = (await list.open({ url: '/about/' })).page;
       await pageList(lost, { writer }).save({ page: { ...about, text: first }, openedAt: about.dateModified });
+    }
+  });
+
+  test('a page is saved with a changed block, unless someone else changed the block first', async () => {
+    const entry = (name) => ({ '@type': 'ListItem', '@id': 'first-1', position: 1, item: { '@type': 'Thing', name } });
+    const first = { '@type': 'ItemList', '@id': 'first', componentType: 'FilledCard', itemListElement: [entry('First')] };
+    const document = { '@type': 'WebPage', '@id': 'about', name: 'About', url: '/about/', text: 'Hello\n\n::block{#first}' };
+    const storage = openStorage(sqliteConnection(':memory:'));
+    await storage.setup();
+    for (const provider of [storage, githubProvider(repository({}))]) {
+      const inFiles = provider !== storage;
+      const gateway = { ...gatewayStorage(provider), schedule: gatewaySchedule(provider) };
+      const made = await gateway.save(
+        writer,
+        [document, first].map((each) => ({ document: each, openedAt: null })),
+      );
+      assert.ok(made.ok, made.error?.message);
+      const list = pageList(gateway, { writer });
+      const rowIn = ({ rows }, id = 'first') => rows.find((each) => each['@id'] === id);
+      const changed = (row, change) => ({ ...row, ...change });
+      const save = ({ page }, row, text = page.text) => list.save({ page: { ...page, text }, rows: [row], openedAt: page.dateModified });
+      const published = async (version) => list.publish({ id: 'about', openedAt: version.page.dateModified });
+
+      const opened = await published(await list.open({ url: '/about/' }));
+      assert.equal(opened.status, 'published');
+      const saved = await save(opened, changed(rowIn(opened), { componentType: 'OutlinedCard' }));
+      assert.equal(saved.status, 'changed');
+      assert.equal(rowIn(saved).componentType, 'OutlinedCard', 'the answer has the block as it is saved');
+      assert.deepEqual(rowIn(saved).itemListElement, [entry('First')]);
+      assert.deepEqual(rowIn(await list.open({ url: '/about/' })), rowIn(saved));
+      if (!inFiles) assert.equal((await gateway.history(writer, 'first')).value.length, 2);
+
+      const live = await published(saved);
+      assert.equal(live.status, 'published');
+      const again = await save(live, changed(rowIn(live), { columnSpan: 2 }));
+      assert.equal(rowIn(again).columnSpan, 2);
+      await assert.rejects(save({ page: again.page }, changed(rowIn(live), { columnSpan: 3 })), /Someone else saved/);
+      assert.equal(rowIn(await list.open({ url: '/about/' })).columnSpan, 2);
+
+      const gone = await list.save({ page: { ...again.page, text: 'Hello' }, openedAt: again.page.dateModified });
+      const without = await published(gone);
+      const back = await save(without, changed(rowIn(again), { columnSpan: 4 }), document.text);
+      assert.deepEqual([blockIdsOf(back.page), rowIn(back).columnSpan], [['first'], 4], 'a removed block comes back as it was changed');
+      assert.notEqual(rowIn(back).creativeWorkStatus, 'Archived');
     }
   });
 

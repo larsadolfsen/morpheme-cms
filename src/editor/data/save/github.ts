@@ -133,7 +133,7 @@ export const openPage = (page: { url: string } | { id: string }): Promise<Opened
 
 export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
-/** `rows` are the blocks that are new to the page, and their media. */
+/** `rows` are the blocks that are new to the page or changed, and their media. */
 export const savePage = (page: Record<string, any>, rows: Record<string, any>[]): Promise<SavedPage> =>
   content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null });
 
