@@ -383,8 +383,7 @@ async function checkTabsAdapt(width, height) {
         barWidth: bar.width,
         headingLeft: heading && rect(heading).width ? rect(heading).left : null,
         lineHeight: line.height,
-        lineLeft: parseFloat(line.left),
-        lineRight: parseFloat(line.right),
+        lineTop: rect(el).bottom - 1,
         page: document.documentElement.scrollWidth - window.innerWidth,
       };
     });
@@ -397,7 +396,13 @@ async function checkTabsAdapt(width, height) {
       if (m.widths[0] > m.need + 1) problems.push(`${label}: a tab is ${m.widths[0]} wide, over the widest tab's ${m.need}`);
       if (m.headingLeft !== null && Math.abs(m.first - m.headingLeft) > 1)
         problems.push(`${label}: the first tab starts at ${m.first}, not at the content's ${m.headingLeft}`);
-      if (m.lineLeft > -m.first + m.barLeft + 1) problems.push(`${label}: the divider does not reach the bar's start`);
+      const pixel = (x, y) => page.screenshot({ clip: { x, y, width: 1, height: 1 } });
+      for (const [side, x] of [
+        ['start', m.barLeft + 1],
+        ['end', m.barLeft + m.barWidth - 2],
+      ])
+        if ((await pixel(x, m.lineTop)).equals(await pixel(x, m.lineTop - 4)))
+          problems.push(`${label}: the divider does not reach the bar's ${side}`);
     }
     const w = await list.evaluate((el) => el.querySelector('[role="tab"]').getBoundingClientRect().height);
     if (w < 47.5) problems.push(`${label}: a tab is ${w} dp high, under 48`);
