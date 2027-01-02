@@ -133,16 +133,25 @@ export const openPage = (page: { url: string } | { id: string }): Promise<Opened
 
 export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> };
 
-/** `rows` are the blocks that are new to the page, and their media. */
-export const savePage = (page: Record<string, any>, rows: Record<string, any>[]): Promise<SavedPage> =>
-  content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null });
+const savedAtOf = (rows: Record<string, any>[] = []) => Object.fromEntries(rows.map((row) => [row['@id'], row.dateModified]));
 
-const changePage = (action: string, { '@id': id, dateModified: openedAt }: Record<string, any>, change = {}): Promise<SavedPage> =>
-  content('documents', { type: 'WebPage', action, id, openedAt, ...change });
+/** `rows` are the blocks that are new to the page or changed, and their media. `opened` are those that the page was opened with. */
+export const savePage = (page: Record<string, any>, rows: Record<string, any>[], opened?: Record<string, any>[]): Promise<SavedPage> =>
+  content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null, blocks: savedAtOf(opened) });
 
-export const publishPage = (page: Record<string, any>) => changePage('publish', page);
-export const scheduleVersion = (page: Record<string, any>, times: ChangedTimes) => changePage('schedule', page, { times });
-export const unpublishVersion = (page: Record<string, any>, redirect?: string) => changePage('unpublish', page, { redirect });
+const changePage = (action: string, { page, rows }: SavedPage, change = {}): Promise<SavedPage> =>
+  content('documents', {
+    type: 'WebPage',
+    action,
+    id: page['@id'],
+    openedAt: page.dateModified,
+    blocks: savedAtOf(rows),
+    ...change,
+  });
+
+export const publishPage = (saved: SavedPage) => changePage('publish', saved);
+export const scheduleVersion = (saved: SavedPage, times: ChangedTimes) => changePage('schedule', saved, { times });
+export const unpublishVersion = (saved: SavedPage, redirect?: string) => changePage('unpublish', saved, { redirect });
 
 export const redirectsFor = async ({ '@id': id }: Record<string, any>): Promise<Record<string, any>[] | null> =>
   (await content<{ pages: Record<string, any>[] | null }>('documents', { type: 'WebPage', action: 'redirects', id })).pages;
