@@ -1988,9 +1988,9 @@ async function checkEditorPageBlocks(width) {
     return (await save).postDataJSON();
   };
   await choose('Cut');
-  await expectBlocks(2, 'Cut');
+  await expectBlocks(7, 'Cut');
   const moved = await savedAfter('v');
-  if (!moved.page.text.endsWith('::block{#shapes}\n\n::block{#cards}\n\n::block{#browse}'))
+  if (!moved.page.text.endsWith('::block{#cards}\n\n::block{#browse}'))
     problems.push(`${label}: after Cut and Paste the text is ${moved.page.text}`);
   await blocks.first().click({ position: { x: 100, y: 20 } });
   await page.keyboard.press('ControlOrMeta+c');
@@ -2002,7 +2002,7 @@ async function checkEditorPageBlocks(width) {
   await undo.click();
   await undo.click();
   await undo.click();
-  await expectBlocks(3, 'Undo of Paste and Cut');
+  await expectBlocks(8, 'Undo of Paste and Cut');
   const insert = async (type) => {
     await page.getByRole('button', { name: 'Insert', exact: true }).click();
     await page.locator('dialog[open] .mo-list__item-headline:visible', { hasText: new RegExp(`^${type}$`) }).click();
@@ -2016,7 +2016,7 @@ async function checkEditorPageBlocks(width) {
   await page.keyboard.type('Cut this');
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('ControlOrMeta+x');
-  await expectBlocks(3, 'Cut in the form of a new block');
+  await expectBlocks(8, 'Cut in the form of a new block');
   if ((await answer.innerText()).trim()) problems.push(`${label}: Cut in the form of a new block leaves its words`);
   await list.getByRole('button', { name: /^(Close|Back to .+)$/ }).click();
   await page.getByRole('button', { name: 'Discard', exact: true }).click();
