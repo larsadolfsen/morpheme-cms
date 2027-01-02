@@ -137,12 +137,19 @@ export type SavedPage = Omit<OpenedPage, 'page'> & { page: Record<string, any> }
 export const savePage = (page: Record<string, any>, rows: Record<string, any>[]): Promise<SavedPage> =>
   content('documents', { type: 'WebPage', action: 'save', page, rows, openedAt: page.dateModified ?? null });
 
-const changePage = (action: string, { '@id': id, dateModified: openedAt }: Record<string, any>, change = {}): Promise<SavedPage> =>
-  content('documents', { type: 'WebPage', action, id, openedAt, ...change });
+const changePage = (action: string, { page, rows = [] }: SavedPage, change = {}): Promise<SavedPage> =>
+  content('documents', {
+    type: 'WebPage',
+    action,
+    id: page['@id'],
+    openedAt: page.dateModified,
+    blocks: Object.fromEntries(rows.map((row) => [row['@id'], row.dateModified])),
+    ...change,
+  });
 
-export const publishPage = (page: Record<string, any>) => changePage('publish', page);
-export const scheduleVersion = (page: Record<string, any>, times: ChangedTimes) => changePage('schedule', page, { times });
-export const unpublishVersion = (page: Record<string, any>, redirect?: string) => changePage('unpublish', page, { redirect });
+export const publishPage = (saved: SavedPage) => changePage('publish', saved);
+export const scheduleVersion = (saved: SavedPage, times: ChangedTimes) => changePage('schedule', saved, { times });
+export const unpublishVersion = (saved: SavedPage, redirect?: string) => changePage('unpublish', saved, { redirect });
 
 export const redirectsFor = async ({ '@id': id }: Record<string, any>): Promise<Record<string, any>[] | null> =>
   (await content<{ pages: Record<string, any>[] | null }>('documents', { type: 'WebPage', action: 'redirects', id })).pages;

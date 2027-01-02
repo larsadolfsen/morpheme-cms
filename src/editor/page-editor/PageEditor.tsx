@@ -270,18 +270,18 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   };
   const collection = collectionsFor(env.files).find((c) => c.id === list) as MarkdownCollection;
   const named = kindAndName(collection.singular, typed?.name || page?.name);
-  const change = async (next?: (page: Record<string, any>) => Promise<SavedPage>, done?: string, close = false) => {
+  const change = async (next?: (saved: SavedPage) => Promise<SavedPage>, done?: string, close = false) => {
     const now = nowTyped.current;
     if (saving || !page || !now) return false;
     const edits = editsOf(now);
     setWork({ is: 'saving' });
-    let current = page;
+    let current: SavedPage = { ...opened, page };
     try {
       let copied = false;
       const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
-        current = { ...saved.page, ...edits };
-        setOpened({ ...opened, ...saved, page: current });
+        current = { ...opened, ...saved, page: { ...saved.page, ...edits } };
+        setOpened(current);
         showSaved(savedTimeOf(saved) ?? new Date());
         changed.current = true;
       };
@@ -302,7 +302,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         return false;
       };
       if (!(e instanceof ConflictError)) return failed(e as Error);
-      return merge(current).then(() => {
+      return merge(current.page).then(() => {
         setWork({ is: 'ready', close: close && !next });
         env.notify({ text: next ? merging.changed : merging.saved });
         return !next;

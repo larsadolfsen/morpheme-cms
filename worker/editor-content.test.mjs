@@ -31,6 +31,11 @@ const NEW = 'a'.repeat(40);
 const STALE = 'b'.repeat(40);
 const COMMIT = 'c'.repeat(40);
 const writer = { kind: 'account', id: 'u5n2' };
+const versionOf = ({ page, rows }) => ({
+  id: page['@id'],
+  openedAt: page.dateModified,
+  blocks: Object.fromEntries(rows.map((row) => [row['@id'], row.dateModified])),
+});
 
 describe('/api/content', () => {
   let handleContent;
@@ -850,8 +855,8 @@ describe('/api/content', () => {
         'the version to publish is the one that was saved',
       );
       const last = { page: { ...saved.page, name: 'New name' }, openedAt: saved.page.dateModified };
-      const { page: renamed } = await (await act('save', last)).json();
-      const published = await (await act('publish', { id: renamed['@id'], openedAt: renamed.dateModified })).json();
+      const renamed = await (await act('save', last)).json();
+      const published = await (await act('publish', versionOf(renamed))).json();
       assert.deepEqual([published.page.name, published.page.text, published.status], ['New name', change.page.text, 'published']);
       assert.equal((await act('save', { page: { ...block, '@type': 'Person' }, openedAt: null })).status, 422);
     }
@@ -986,7 +991,7 @@ describe('/api/content', () => {
       assert.notEqual(copy, 'b1abc');
       assert.deepEqual([rows[0]['@id'], rows[0].name, rows[0].itemListElement[0].name], [copy, 'Hours', 'Mon']);
       assert.deepEqual(await act('open', { url: '/about/' }), before);
-      const { status, page: published } = await act('publish', { id: saved['@id'], openedAt: saved.dateModified });
+      const { status, page: published } = await act('publish', versionOf({ page: saved, rows }));
       assert.equal(status, 'published', 'the website shows the copy too');
       if (asking === ask) continue;
       const [fromLive] = blockIdsOf((await save('::block{#b2abc}', published.dateModified)).page);
@@ -1034,7 +1039,7 @@ describe('/api/content', () => {
     const add = async (url, id) => {
       const { page } = await list.open({ url });
       const saved = await list.save({ page: { ...page, text: `${page.text}\n\n::block{#${id}}` }, openedAt: page.dateModified });
-      return () => list.publish({ id: page['@id'], openedAt: saved.page.dateModified });
+      return () => list.publish(versionOf(saved));
     };
     const visitorsGet = async (id) => (await gateway.get({ kind: 'visitor' }, { id })).value;
     const [picture] = [...idsIn((await visitorsGet('b1abc')).itemListElement)].filter((id) => id !== 'b1abc');
@@ -1417,7 +1422,7 @@ describe('/api/content', () => {
       const rowIn = ({ rows }, id = 'first') => rows.find((each) => each['@id'] === id);
       const changed = (row, change) => ({ ...row, ...change });
       const save = ({ page }, row, text = page.text) => list.save({ page: { ...page, text }, rows: [row], openedAt: page.dateModified });
-      const published = async (version) => list.publish({ id: 'about', openedAt: version.page.dateModified });
+      const published = (version) => list.publish(versionOf(version));
 
       const opened = await published(await list.open({ url: '/about/' }));
       assert.equal(opened.status, 'published');
@@ -1434,12 +1439,18 @@ describe('/api/content', () => {
       assert.equal(rowIn(again).columnSpan, 2);
       await assert.rejects(save({ page: again.page }, changed(rowIn(live), { columnSpan: 3 })), /Someone else saved/);
       assert.equal(rowIn(await list.open({ url: '/about/' })).columnSpan, 2);
+      await assert.rejects(published(live), /Someone else saved/, 'a change of a block is not published unseen');
 
-      const gone = await list.save({ page: { ...again.page, text: 'Hello' }, openedAt: again.page.dateModified });
-      const without = await published(gone);
-      const back = await save(without, changed(rowIn(again), { columnSpan: 4 }), document.text);
-      assert.deepEqual([blockIdsOf(back.page), rowIn(back).columnSpan], [['first'], 4], 'a removed block comes back as it was changed');
-      assert.notEqual(rowIn(back).creativeWorkStatus, 'Archived');
+      const taken = await list.save({ page: { ...again.page, text: 'Hello' }, openedAt: again.page.dateModified });
+      const stale = await save(taken, changed(rowIn(live), { columnSpan: 4 }), document.text);
+      const [copyId] = blockIdsOf(stale.page);
+      assert.equal(rowIn(stale, copyId).columnSpan, 4, 'a block put back with other content keeps that content');
+      if (!inFiles) assert.notEqual(copyId, 'first', 'and never takes the place of what is saved');
+
+      const gone = await published(await list.save({ page: { ...stale.page, text: 'Hello' }, openedAt: stale.page.dateModified }));
+      const back = await save(gone, changed(rowIn(again), { columnSpan: 5 }), document.text);
+      assert.equal(rowIn(back, blockIdsOf(back.page)[0]).columnSpan, 5);
+      if (!inFiles) assert.equal((await gateway.get(writer, { id: 'first' })).value.columnSpan, 2, 'an archived block stays as it was');
     }
   });
 
