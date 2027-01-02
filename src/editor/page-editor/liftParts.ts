@@ -17,7 +17,7 @@ const bottomOf = (boxes: HTMLElement[]) => Math.max(...boxes.map((el) => el.getB
 export function liftParts(parts: Part[], first: number, last: number, layer: HTMLElement) {
   const view = layer.ownerDocument.defaultView!;
   const spring = view.getComputedStyle(layer).getPropertyValue('--mo-sys-motion-spring-default-spatial').trim();
-  const [time] = spring.split(' ', 1);
+  const [time] = spring.split(/\s/, 1);
   const isStill = view.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const timing = {
     duration: isStill ? 0 : parseFloat(time) * (time.endsWith('ms') ? 1 : 1000),

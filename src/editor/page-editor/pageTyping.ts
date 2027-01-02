@@ -552,7 +552,7 @@ export async function startTyping(
       () => chosen,
     );
   const remove = (ids = chosen) => {
-    if (land()) return;
+    land();
     const { removed } = removal(onPage(), ids, template);
     if (isOff() || !removed.length) return;
     chosen = chosen.filter((id) => !removed.includes(id));
