@@ -2167,6 +2167,20 @@ async function checkEditorBlockSettings(width) {
     await panel.getByRole('button', { name: 'Close', exact: true }).click();
     await panel.waitFor({ state: 'detached' });
   };
+  const openSteps = async () => {
+    await button('Insert').click();
+    await page
+      .locator('dialog[open]', { hasText: 'Steps' })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: Insert doesn't open`));
+    await page.waitForTimeout(400);
+    await page.locator('dialog[open]').getByText('Steps', { exact: true }).click();
+    await button('Add step').waitFor();
+    await page.waitForTimeout(400);
+    const size = await panel.evaluate((el) => el.offsetWidth);
+    const expected = width >= 840 ? 360 : width / 2;
+    if (width >= 600 && size !== expected) problems.push(`${label}: the form of a new block is ${size} px wide, not ${expected}`);
+  };
   const save = async () => {
     const answer = page.waitForResponse((r) => r.request().postDataJSON?.()?.action === 'save');
     await page.keyboard.press('ControlOrMeta+s');
@@ -2258,14 +2272,7 @@ async function checkEditorBlockSettings(width) {
     await choose('Elevated');
     await shown('elevated', 'One', 'after a change that follows another selection');
     await choose('Filled');
-    await button('Insert').click();
-    await page
-      .locator('dialog[open]', { hasText: 'Steps' })
-      .waitFor({ timeout: 4000 })
-      .catch(() => problems.push(`${label}: Insert doesn't open while the settings are open`));
-    await page.waitForTimeout(400);
-    await page.locator('dialog[open]').getByText('Steps', { exact: true }).click();
-    await button('Add step').waitFor();
+    await openSteps();
     await button('Settings').click();
     await panel
       .getByRole('tab', { name: 'Block', exact: true })
@@ -2282,6 +2289,11 @@ async function checkEditorBlockSettings(width) {
       .catch(() => problems.push(`${label}: the draft's settings stay open beside Published`));
     await page.getByRole('tab', { name: 'Draft', exact: true }).click();
     await selected.waitFor({ timeout: 4000 }).catch(() => problems.push(`${label}: the selected block lost its toolbar beside Published`));
+  }
+
+  if (width === 700) {
+    await openSteps();
+    await close();
   }
 
   const other = '2026-12-03T09:00:00.000Z';
