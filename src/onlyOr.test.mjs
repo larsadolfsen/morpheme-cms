@@ -19,7 +19,7 @@ await build({
   logLevel: 'silent',
   alias: { '@site/config': stub, '@site/texts': stub },
 });
-const { inUse } = await import(pathToFileURL(outfile).href);
+const { check, inUse } = await import(pathToFileURL(outfile).href);
 
 const fields = [
   { name: 'a', type: 'text' },
@@ -57,4 +57,10 @@ test('`atLeast` counts the items of a list', () => {
   assert.equal(inUse(f, fields, { a: [1, 2] }), true);
   assert.equal(inUse(f, fields, { a: [1] }), false);
   assert.equal(inUse(f, fields, {}), false);
+});
+
+test('an image with its own alt text is right, and another object is not', () => {
+  const image = [{ name: 'image', label: 'Image', type: 'image' }];
+  assert.equal(check(image, { image: { '@type': 'ImageObject', contentUrl: '/cake.webp', description: 'A cake' } }), null);
+  assert.notEqual(check(image, { image: { text: 'A cake' } }), null);
 });

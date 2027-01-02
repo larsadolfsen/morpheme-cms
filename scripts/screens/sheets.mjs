@@ -2087,10 +2087,10 @@ async function checkEditorBlockSettings(width) {
       '@id': 'offers',
       url: '/offers/',
       name: 'Offers',
-      text: 'First.\n\n::block{#cards}\n\nLast.',
+      text: 'First.\n\n::block{#cards}\n\nLast.\n\n::block{#find}',
       dateModified: '2026-12-01T09:00:00.000Z',
     },
-    rows: [row],
+    rows: [row, { '@type': 'SearchAction', '@id': 'find', componentType: 'SearchBar', name: 'Find' }],
     status: 'changed',
     shells: ['/blocks/cards/'],
   });
@@ -2117,7 +2117,7 @@ async function checkEditorBlockSettings(width) {
       return r.fulfill({ status: 409, contentType: 'application/json', body: '{"error":"conflict"}' });
     }
     const made = rows.map((row) => ({ ...row, dateModified: `2026-12-02T09:00:0${saves.length}.000Z` }));
-    stored = { ...stored, page: sent, rows: made.length ? made : stored.rows };
+    stored = { ...stored, page: sent, rows: [...made, ...stored.rows.filter((row) => !made.some((m) => m['@id'] === row['@id']))] };
     if (newId) stored = JSON.parse(JSON.stringify(stored).replace(/"cards"|(?<=#)cards(?=})/g, (id) => id.replace('cards', newId)));
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(stored) });
   });
@@ -2158,6 +2158,8 @@ async function checkEditorBlockSettings(width) {
   const problem = frame.locator('.mo-outlined-card', { hasText: 'Cards 2 › Heading' });
   if (!(await frame.locator('.mo-filled-card', { hasText: 'No heading' }).isVisible()) || !(await problem.isVisible()))
     problems.push(`${label}: a block with a card without a heading doesn't show both the cards and the problem`);
+  if ((await frame.locator('.mo-outlined-card', { hasText: 'Fill in' }).count()) > 1)
+    problems.push(`${label}: a field that is filled in by default shows as a problem`);
   if (await button('Settings').isEnabled()) problems.push(`${label}: Settings is on with nothing selected`);
   await openSettings();
   const isModal = (await page.locator('dialog:modal').count()) > 0;

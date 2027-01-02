@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { headingIdOf, parseBlock, splitBlocks } from '../lib/blocks.mjs';
@@ -13,10 +13,9 @@ import { decorativeOf, splitPicture } from '../lib/crop.mjs';
 import { altAt, resolveAlt } from './imageAlt.mjs';
 import { isPostPage, leadFill } from './editor/blocks/preview/postLead.mjs';
 import { aboutUnknown, preview as drawBlock, siteBlocks } from './editor/data/blocks/registry';
-import { check } from './editor/data/save/check';
+import { check, savedValue } from './editor/data/save/check';
 import { shownAt } from './images';
-import { Svg } from './icon';
-import { SiteCard } from './themeUi';
+import { BlockNote } from './editor/components/BlockNote';
 import { pageH1 } from './sections.mjs';
 import { setH1Panel } from './editor/blocks/preview/pageH1Panel.mjs';
 import type { BlockData } from './blocks';
@@ -86,22 +85,6 @@ export function htmlOf(drawn: ReactNode, onUncaughtError: (error: unknown) => vo
 const blockHtml = (type: string, props: Record<string, unknown>, data: BlockData, headingId?: string) =>
   htmlOf(drawBlock(type, props, data, true, headingId));
 
-const ERROR_COLORS = {
-  '--mo-comp-card-icon-color': 'var(--mo-sys-color-error)',
-  '--mo-comp-card-supporting-color': 'var(--mo-sys-color-error)',
-} as CSSProperties;
-
-const noteHtml = (name: string, about: string, isWrong = false) =>
-  htmlOf(
-    <SiteCard
-      className="mo-is-not-prose mo-is-in-text"
-      style={isWrong ? ERROR_COLORS : undefined}
-      icon={isWrong && <Svg name="error" size={24} />}
-      headline={name}
-      supporting={about}
-    />,
-  );
-
 /** Whether a drawn block has nothing to see. */
 export const isBlank = (drawn: ParentNode & Node) =>
   !drawn.textContent?.trim() && !drawn.querySelector('img, svg, video, audio, canvas, iframe, input, select, textarea, hr');
@@ -115,10 +98,11 @@ const blockOrNoteHtml: typeof blockHtml = (type, props, data, headingId) => {
     console.error(error);
   });
   const { label, fields } = siteBlocks.find((block) => block.type === type)!;
-  const problem = check(fields, props);
-  const note = problem && noteHtml(label, problem, true);
+  const problem = check(fields, savedValue(fields, props));
+  const note = problem && htmlOf(<BlockNote name={label} about={problem} isWrong />);
   if (!failed && !isBlank(box.content)) return box.innerHTML + (note ?? '');
-  return note ?? noteHtml(label, t.blocks[failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow']);
+  const why = failed ? 'notDrawn' : props.entryMode === 'dynamic' ? 'shownOnSite' : 'nothingToShow';
+  return note ?? htmlOf(<BlockNote name={label} about={t.blocks[why]} />);
 };
 
 /** An image's address in a page's frame, where the site's policy allows no `blob:` address. */
@@ -225,7 +209,7 @@ export async function partNodes(markdown: string, data: BlockData): Promise<Docu
   const section = parseMarker(markdown);
   box.innerHTML = section ? sectionImage(section) : partHtml(await pageHtml(markdown, data.path ?? ''), data, blockOrNoteHtml);
   for (const block of box.content.querySelectorAll('[data-block]')) {
-    block.outerHTML = noteHtml(t.blocks.unknown.label, aboutUnknown(block.getAttribute('data-block')!));
+    block.outerHTML = htmlOf(<BlockNote name={t.blocks.unknown.label} about={aboutUnknown(block.getAttribute('data-block')!)} />);
   }
   await frameImages(box.content);
   return box.content;
