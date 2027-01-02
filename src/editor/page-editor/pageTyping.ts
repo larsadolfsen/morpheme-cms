@@ -543,6 +543,7 @@ export async function startTyping(
       moves
         ? () => {
             make(plan, ids);
+            select(ids);
             tellMoved(ids, by, plan);
             return text
               .blocks(docs())
@@ -740,7 +741,7 @@ export async function startTyping(
   const endHold =
     picks.includes('image') &&
     dragGesture(placeOf('image')!, {
-      grip: () => (isOff() ? null : { id: 'image', handle: false }),
+      grip: () => (isOff() || picked === 'image' ? null : { id: 'image', handle: false }),
       lift: () => {
         pick('image');
         return { at: () => 0, by: () => {}, bounds: () => ({ top: -Infinity, bottom: Infinity }) };
@@ -792,8 +793,9 @@ export async function startTyping(
       return id ? { id, handle: false } : null;
     },
     (id) => {
+      const moved = chosen.includes(id) && planOf(chosen, 0).ok ? chosen : [id];
       if (!chosen.includes(id)) select([...chosen, id]);
-      return planOf(chosen, 0).ok ? chosen : [id];
+      return moved;
     },
   );
   const clipboardEvents = regions.length ? (['copy', 'cut', 'paste'] as const) : [];

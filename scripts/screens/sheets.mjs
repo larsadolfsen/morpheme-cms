@@ -2375,6 +2375,15 @@ async function checkEditorPageDrag(width) {
   if (!text.includes(`<!-- Not drawn -->\n\n${two}\n\n${one}\n\n`))
     problems.push(`${label}: dragged past the next block, the text is ${text}`);
   if (!held || !shown) problems.push(`${label}: a block is gone while another one is dragged`);
+  const order = () => blocks.evaluateAll((all) => all.map((el) => el.dataset.block).join());
+  if (touch) {
+    [x, y] = await press();
+    await to(x, y + height * 1.4);
+    await release();
+    const now = await order();
+    if (now !== ids.join()) problems.push(`${label}: dragged past the block that was dragged before, the order is ${now}`);
+    else await undo.click();
+  }
   [x, y] = await press();
   await to(x, y + height * 1.1);
   await page.keyboard.press('ControlOrMeta+z');
@@ -2413,7 +2422,6 @@ async function checkEditorPageDrag(width) {
   await page.waitForTimeout(1000);
   await release();
   if (await frame.locator('[data-dragged]').count()) problems.push(`${label}: a save conflict leaves a dragged block in the air`);
-  const order = () => blocks.evaluateAll((all) => all.map((el) => el.dataset.block).join());
   const before = await order();
   [x, y] = await press();
   await to(x, y + height * 1.1);
@@ -2454,6 +2462,19 @@ async function checkEditorImageHold(width) {
   await page.waitForTimeout(600);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await tools.waitFor({ timeout: 2000 }).catch(() => problems.push(`${label}: a long press doesn't select it`));
+  await tools.getByRole('button', { name: 'Crop' }).click();
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  const drawn = () => image.locator('img').getAttribute('style');
+  const before = await drawn();
+  const box = await image.boundingBox();
+  const [atX, atY] = [box.x + box.width / 2, box.y + box.height / 2];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: atX, y: atY }] });
+  await page.waitForTimeout(600);
+  for (const by of [10, 20, 30])
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: atX + by, y: atY + by }] });
+  await page.waitForTimeout(100);
+  if ((await drawn()) === before) problems.push(`${label}: after a hold, a drag doesn't crop it`);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await context.close();
 }
 
