@@ -2096,10 +2096,13 @@ async function checkEditorBlockSettings(width) {
   });
   let stored = openedWith(rowOf('FilledCard', 'One', '2026-12-01T09:00:00.000Z'));
   let fails = false;
+  let newId = '';
+  let isLost = false;
   const saves = [];
   await openPageEditor(page, stored, (action) => (action === 'redirects' ? undefined : stored));
   await page.route(`${site}/api/content/documents`, (r) => {
     const { action, page: sent, rows, blocks } = JSON.parse(r.request().postData());
+    if (isLost && action === 'open') return r.abort();
     if (action !== 'save') return r.fallback();
     saves.push({ rows, blocks });
     if (fails) {
@@ -2108,6 +2111,7 @@ async function checkEditorBlockSettings(width) {
     }
     const made = rows.map((row) => ({ ...row, dateModified: `2026-12-02T09:00:0${saves.length}.000Z` }));
     stored = { ...stored, page: sent, rows: made.length ? made : stored.rows };
+    if (newId) stored = JSON.parse(JSON.stringify(stored).replace(/"cards"|(?<=#)cards(?=})/g, (id) => id.replace('cards', newId)));
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify(stored) });
   });
   const frame = page.frameLocator('iframe');
@@ -2176,6 +2180,17 @@ async function checkEditorBlockSettings(width) {
     await page.waitForTimeout(400);
     await page.keyboard.press('Escape');
     await page.locator('dialog[open]').waitFor({ state: 'detached' });
+
+    await openSettings();
+    await page.getByRole('tab', { name: 'Published', exact: true }).click();
+    await panel
+      .waitFor({ state: 'detached', timeout: 4000 })
+      .catch(() => problems.push(`${label}: the draft's settings stay open beside Published`));
+    await page.getByRole('tab', { name: 'Draft', exact: true }).click();
+    await page
+      .getByRole('toolbar', { name: '1 block selected' })
+      .waitFor({ timeout: 4000 })
+      .catch(() => problems.push(`${label}: the selected block lost its toolbar beside Published`));
   }
 
   const other = '2026-12-03T09:00:00.000Z';
@@ -2204,6 +2219,24 @@ async function checkEditorBlockSettings(width) {
   await asked.getByRole('button', { name: 'Save', exact: true }).click();
   await shown('outlined', 'Uno', 'after keeping your version');
   if (saves.length !== before + 2) problems.push(`${label}: ${saves.length - before} saves for a question, not 2`);
+
+  await page.waitForTimeout(600);
+  await openSettings();
+  await choose('Elevated');
+  await close();
+  isLost = true;
+  newId = 'copied';
+  await save();
+  if (await button('Save').isEnabled()) problems.push(`${label}: a page is unsaved after a save that gave its block a new ID`);
+  isLost = false;
+  await openSettings();
+  await choose('Filled');
+  await close();
+  await save();
+  await frame
+    .locator('[data-block="copied"]')
+    .waitFor({ state: 'attached', timeout: 4000 })
+    .catch(() => problems.push(`${label}: a page doesn't open again after a save that gave its block a new ID`));
   await page.close();
 }
 

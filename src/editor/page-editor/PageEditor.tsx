@@ -173,6 +173,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     if (from && (!sameEdits(from, nowTyped.current!) || changedIn(from, byId, sent).length)) return;
     setOpened(found);
     savedTime(found, env).then(showSaved, () => {});
+    setTyping(null);
     setDrawing(({ times }) => ({ html, times: times + 1, byId: rowsById(found) }));
   };
   useEffect(() => {
@@ -234,8 +235,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
   const dirty = isDirty(typed);
   const saving = work.is === 'saving';
   const changed = useRef(false);
-  const keepImages = (from: Record<string, any>, edits: ReturnType<typeof editsOf>) =>
-    keepPicked([edits, newRowsOf({ ...from, ...edits }, from, byId, stored)]).catch((e: Error) => {
+  const keepImages = (from: Record<string, any>, edits: ReturnType<typeof editsOf>, held = byId) =>
+    keepPicked([edits, newRowsOf({ ...from, ...edits }, from, held, stored)]).catch((e: Error) => {
       throw new Error(e.message);
     });
   const saveEdits = ({ page: from, rows }: SavedPage, edits: ReturnType<typeof editsOf>, held = byId) => {
@@ -287,7 +288,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
       const sent = new Map(byId);
       const keep = (saved: SavedPage) => {
         copied ||= `${blockIdsOf(saved.page)}` !== `${blockIdsOf(edits)}`;
-        current = { ...opened, ...saved, page: { ...saved.page, ...edits } };
+        const rows = new Map([...[...sent].filter(([id]) => blockIdsOf(edits).includes(id)), ...rowsById(saved)]);
+        current = { ...opened, ...saved, rows: [...rows.values()], page: { ...saved.page, ...edits } };
         setOpened(current);
         for (const [id, row] of rowsById(saved)) {
           if (byId.get(id) !== sent.get(id)) continue;
@@ -298,8 +300,8 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
         changed.current = true;
       };
       if (isDirty(now)) {
-        await keepImages(page, edits);
-        keep(await saveEdits(current, edits));
+        await keepImages(page, edits, sent);
+        keep(await saveEdits(current, edits, sent));
       }
       if (next) keep(await next(current));
       if (copied && !close) await open(now, sent).catch(() => {});
@@ -367,7 +369,7 @@ export default function PageEditor({ url, env }: { url: string; env: Env }) {
     allFields: true,
     back: typed?.name || page?.name,
   });
-  const toggleSettings = useBlockSettings(blockAsk, typing, typed, byId);
+  const toggleSettings = useBlockSettings(blockAsk, reading ? null : typing, typed, byId);
   const insert = async () => {
     const answer = await blockAsk.choose({ have: typing!.types() });
     const block = answer && newBlockOf(answer.type, answer.props);

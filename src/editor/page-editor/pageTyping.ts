@@ -460,26 +460,27 @@ export async function startTyping(
     tell();
   };
   const isOff = () => doc.body.inert || !doc.defaultView;
-  const putRow = async (row: Record<string, any>) => {
+  const drawRow = async (row: Record<string, any>) => {
     const id = row['@id'];
     const source = `::block{#${id}}`;
     rows.set(id, row);
     kinds.set(id, kindOf(id));
     const part = await partOf(source);
-    if (isOff() || rows.get(id) !== row) return;
+    if (!doc.defaultView || rows.get(id) !== row) return;
     land();
     drawn.set(source, part);
     views.forEach((view) => view.updateState(view.state));
     tell();
   };
+  const putRow = (row: Record<string, any>) => void drawRow(row).catch((e: Error) => notify({ text: e.message, error: true }));
   const changeBlock = (row: Record<string, any>, joins: number) => {
     const before = rows.get(row['@id'])!;
     const again = (each: Record<string, any>) => () => {
-      void putRow(each);
+      putRow(each);
       show([each['@id']]);
     };
     record({ joins, undo: again(before), redo: again(row) });
-    void putRow(row);
+    putRow(row);
     tell();
   };
   const tellMoved = (ids: string[], by: number, { place, of }: { place: number; of: number }) =>

@@ -52,14 +52,9 @@ async function askVersion(title: string, post: boolean, mine: Shown, theirs: Sho
 export function chooseBlock(post: boolean, mine: Row, theirs: Row, rows: Map<string, Row>) {
   const [own, other] = [mine, theirs].map((row) => parseBlock(blockDivOf(row['@id'], new Map([...rows, [row['@id'], row]])) ?? '')!);
   const made = siteBlocks.find(({ type }) => type === own.type);
-  const fields = made?.fields ?? [];
-  const show = (a: Row, b: Row) => ({ text: inParagraphs(blockLines(fields, a, b).join('\n')) });
-  return askVersion(
-    say.blockTitle(made?.label ?? t.blocks.unknown.label),
-    post,
-    show(own.props, other.props),
-    show(other.props, own.props),
-  );
+  const label = made?.label ?? t.blocks.unknown.label;
+  const show = (a: Row, b: Row) => ({ text: inParagraphs(blockLines(made?.fields ?? [], a, b).join('\n')) || label });
+  return askVersion(say.blockTitle(label), post, show(own.props, other.props), show(other.props, own.props));
 }
 
 /** Shows both versions of what two people changed on the same page, and asks which one to keep. `imageOf` gives what to show for an

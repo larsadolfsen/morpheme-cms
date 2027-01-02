@@ -22,4 +22,11 @@ test('two versions of a block show only the fields that differ, by the names a p
   assert.deepEqual(blockLines(fields, theirs, mine), ['Variant: Outlined', 'Numbers: Off', 'Title: Deux']);
   const turned = { ...mine, items: [{ title: 'Two' }, { title: 'One' }] };
   assert.deepEqual(blockLines(fields, mine, turned), ['Cards: One, Two']);
+  const rows = (time) => ({
+    rows: [
+      ['Day', 'Hours'],
+      ['Monday', time],
+    ],
+  });
+  assert.deepEqual(blockLines(fields, rows('9-17'), rows('10-12')), ['Monday · 9-17']);
 });

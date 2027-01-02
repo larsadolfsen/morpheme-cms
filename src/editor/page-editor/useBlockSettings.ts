@@ -17,14 +17,14 @@ export function useBlockSettings(ask: BlockAsk, typing: Typing | null, typed: Ty
   const panel = useRef<Panel | null>(null);
   const chosen = typed?.blocks.filter(({ selected }) => selected) ?? [];
   const id = chosen.length === 1 ? chosen[0].id : undefined;
-  const block = id ? parseBlock(blockDivOf(id, rows) ?? '') : null;
+  const block = id && rows.has(id) ? parseBlock(blockDivOf(id, rows) ?? '') : null;
   const made = siteBlocks.find(({ type }) => type === block?.type);
   useEffect(() => {
     const open = panel.current;
     if (!open) return;
-    const row = rows.get(open.id)!;
-    if (open.id !== id) open.show(null);
-    else if (!hasSameContent(row, open.row)) open.show(block!.props);
+    if (open.id !== id || !block) return open.show(null);
+    const row = rows.get(id)!;
+    if (!hasSameContent(row, open.row)) open.show(block.props);
     open.row = row;
   }, [typed]);
   useEffect(() => () => panel.current?.show(null), [typing, rows]);

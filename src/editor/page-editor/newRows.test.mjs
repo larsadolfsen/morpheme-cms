@@ -91,3 +91,46 @@ test('a changed setting keeps the IDs, the order and the fields of a block that 
   assert.equal(typedOn.itemListElement[1]['@id'], made);
   assert.equal(typedOn.itemListElement[1].item.name, 'Newer');
 });
+
+test("a table's rows keep their IDs and other fields when its header row is turned off and on", () => {
+  const row = {
+    '@type': 'ItemList',
+    '@id': 'hours',
+    componentType: 'DataTable',
+    itemListElement: ['Mon', 'Tue'].map((name, at) => ({
+      '@type': 'ListItem',
+      '@id': name,
+      position: at + 1,
+      later: at,
+      item: { '@type': 'Thing', name, additionalProperty: [{ '@type': 'PropertyValue', '@id': `${name}1`, name: 'Hours', value: '9-17' }] },
+    })),
+  };
+  const turn = (from, header) => {
+    const { props } = parseBlock(blockDiv(from));
+    return changedBlockOf(from, props, { ...props, header });
+  };
+  const off = turn(row, false);
+  assert.deepEqual(
+    off.itemListElement.slice(1).map(({ '@id': id, later, item }) => [id, later, item.additionalProperty[0]['@id']]),
+    [
+      ['Mon', 0, 'Mon1'],
+      ['Tue', 1, 'Tue1'],
+    ],
+  );
+  assert.deepEqual(turn(off, true), row);
+});
+
+test('an image keeps its other fields when it gets an alt text, and when it loses it', () => {
+  const image = { '@type': 'ImageObject', contentUrl: '/images/a.png', width: 600 };
+  const rowWith = (image) => ({
+    '@type': 'ItemList',
+    '@id': 'cards',
+    componentType: 'FilledCard',
+    itemListElement: [{ '@type': 'ListItem', '@id': 'one', position: 1, item: { '@type': 'Thing', name: 'One', image } }],
+  });
+  const plain = parseBlock(blockDiv(rowWith(image))).props;
+  const described = { ...plain, items: [{ ...plain.items[0], alt: 'A cat' }] };
+  const withAlt = { ...image, description: 'A cat' };
+  assert.deepEqual(changedBlockOf(rowWith(image), plain, described), rowWith(withAlt));
+  assert.deepEqual(changedBlockOf(rowWith(withAlt), described, plain), rowWith(image));
+});

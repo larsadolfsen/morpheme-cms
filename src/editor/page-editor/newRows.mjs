@@ -38,27 +38,42 @@ export const newId = () => crypto.randomUUID().slice(0, 8);
  * @param {string} type @param {Record<string, any>} props */
 export const newBlockOf = (type, props) => ({ ...withEntryIds(storedForm(type, props), newId), '@id': newId() });
 
+const withoutPlace = (entry) => (isObject(entry) ? { ...entry, position: undefined } : entry);
+const nameOf = (entry) => entry?.item?.name ?? entry?.name;
+const SAME_ENTRY = [
+  (was, now) => (now?.['@id'] ? was?.['@id'] === now['@id'] : same(withoutPlace(was), withoutPlace(now))),
+  (was, now) => !now?.['@id'] && Boolean(nameOf(now)) && nameOf(was) === nameOf(now),
+];
+
+/** An image that is only an address, as the object it is stored as. */
+const asImage = (value, held) =>
+  typeof value === 'string' && held.contentUrl === value ? { '@type': held['@type'], contentUrl: value } : value;
+
 /** `held` with what differs between `from` and `to`. What neither of them has stays as it is, and so does the ID of a list's entry. */
 function patched(held, from, to) {
   if (same(from, to)) return held;
   if ([held, from, to].every(Array.isArray)) {
     const left = new Set(from.keys());
-    const take = (fits) => {
-      const at = [...left].find((each) => fits(from[each], each)) ?? -1;
-      left.delete(at);
-      return at;
-    };
-    const places = to.map((each) => take((was) => (each?.['@id'] ? was?.['@id'] === each['@id'] : same(was, each))));
+    const places = new Map();
+    for (const fits of [...SAME_ENTRY, (_was, _now, at, place) => from.length === to.length && at === place])
+      to.forEach((each, place) => {
+        const at = places.has(place) ? undefined : [...left].find((at) => fits(from[at], each, at, place));
+        if (at === undefined) return;
+        left.delete(at);
+        places.set(place, at);
+      });
     return to.map((each, place) => {
-      const at = places[place] < 0 && from.length === to.length ? take((_, was) => was === place) : places[place];
-      if (at < 0) return each;
+      const at = places.get(place);
+      if (at === undefined) return each;
       const { '@id': id } = Object(from[at]);
       return patched(held[at], from[at], id && isObject(each) ? { '@id': id, ...each } : each);
     });
   }
-  if (![held, from, to].every(isObject) || from.contentUrl !== to.contentUrl) return to;
-  const keys = [...new Set([...Object.keys(held), ...Object.keys(to)])].filter((key) => key in to || !(key in from));
-  return Object.fromEntries(keys.map((key) => [key, patched(held[key], from[key], to[key])]));
+  if (!isObject(held)) return to;
+  const [was, now] = [from, to].map((each) => asImage(each, held));
+  if (![was, now].every(isObject) || was.contentUrl !== now.contentUrl) return to;
+  const keys = [...new Set([...Object.keys(held), ...Object.keys(now)])].filter((key) => key in now || !(key in was));
+  return Object.fromEntries(keys.map((key) => [key, patched(held[key], was[key], now[key])]));
 }
 
 /** A stored block with what a person changed in its settings, `from` what they were `to` what they are.
