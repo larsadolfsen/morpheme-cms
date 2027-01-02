@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { test } from 'node:test';
-import { inlineRowsOf, sourceOf } from './rows.mjs';
+import { inlineRowsOf, isDynamic, sourceOf } from './rows.mjs';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 
@@ -17,6 +17,15 @@ test('a stored list is On: its `from` still reads its list, and no other key is 
     ['One'],
   );
   assert.equal(inlineRowsOf({}, items), undefined);
+});
+
+test('a block is dynamic by its `entryMode`, and a List, which has none, by its `from`', () => {
+  const list = [{ name: 'from' }, { name: 'items' }];
+  assert.equal(isDynamic(list, { from: 'posts', items: [] }), true);
+  assert.equal(isDynamic(list, { from: '', items: [] }), false);
+  const cards = [{ name: 'entryMode' }, ...list];
+  assert.equal(isDynamic(cards, { entryMode: 'dynamic' }), true);
+  assert.equal(isDynamic(cards, { entryMode: 'static', from: '/blog/' }), false);
 });
 
 test('the switch is over `from`, and `Rows from` shows only while it has a list and offers no "None"', () => {

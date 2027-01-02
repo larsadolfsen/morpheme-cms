@@ -46,6 +46,7 @@ import { drop as dropCopy, keep as keepCopy, matches as copyMatches, take as tak
 import { safeImageSrc } from '../lib/safe-url.mjs';
 import { materialIcon } from './icon';
 import { ListItem } from '@theme/ui/List';
+import { isDynamic } from './standard/rows/rows.mjs';
 
 export type EditFocus = 'alt';
 
@@ -367,7 +368,8 @@ export function useBlockDialog(
   };
 
   const changeFields = (next: BlockProps) => {
-    const entries = values.entryMode !== 'dynamic' && next.entryMode === 'dynamic' && Array.isArray(next.items) ? next.items.length : 0;
+    const fields = block?.fields ?? [];
+    const entries = !isDynamic(fields, values) && isDynamic(fields, next) && Array.isArray(next.items) ? next.items.length : 0;
     const warnings = [
       ...(entries ? [{ title: t.blocks.dynamicBlock.showDynamic, text: t.blocks.dynamicBlock.keepsEntries(entries) }] : []),
       ...(block?.warnings?.(values, next, data) ?? []),
